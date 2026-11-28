@@ -8,6 +8,9 @@ Each specialist sees the rules, its own strategy block and the full candidate ta
 returns a ranked shortlist of k = 3 shot ids with one short reason each. The coordinator
 sees the rules, all three strategy blocks, the candidate table and the nominations, and must
 choose from the union of the shortlists.
+
+`build_graph` takes one client for every role, or a dict with one client per role (keys
+offense, position, safety, coordinator), e.g. a separately fine-tuned model per role.
 """
 
 from __future__ import annotations
@@ -104,14 +107,27 @@ def _coordinator_node(client: LLMClient):
     return node
 
 
-def build_graph(client: LLMClient):
+ROLES = (*P.PERSPECTIVES, "coordinator")
+
+
+def role_clients(client: LLMClient | dict[str, LLMClient]) -> dict[str, LLMClient]:
+    if isinstance(client, dict):
+        missing = [r for r in ROLES if r not in client]
+        if missing:
+            raise ValueError(f"no client for roles {missing}")
+        return {r: client[r] for r in ROLES}
+    return {r: client for r in ROLES}
+
+
+def build_graph(client: LLMClient | dict[str, LLMClient]):
+    clients = role_clients(client)
     g = StateGraph(MAState)
     for s in P.PERSPECTIVES:
-        g.add_node(s, _specialist_node(client, s))
+        g.add_node(s, _specialist_node(clients[s], s))
         g.add_edge(START, s)
     g.add_node("join", _join)
     g.add_edge(list(P.PERSPECTIVES), "join")
-    g.add_node("coordinator", _coordinator_node(client))
+    g.add_node("coordinator", _coordinator_node(clients["coordinator"]))
     g.add_conditional_edges("join", _route, ["coordinator", END])
     g.add_edge("coordinator", END)
     return g.compile()

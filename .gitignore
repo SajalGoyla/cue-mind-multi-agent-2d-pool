@@ -32,3 +32,7 @@ Thumbs.db
 
 # Per-experiment raw shot logs (large; summaries in games.jsonl are committed)
 results/**/raw/
+
+# LoRA pipeline (gcp/): adapter weights and launch state stay local
+results/lora3b_artifacts/adapters/
+gcp/.last_launch

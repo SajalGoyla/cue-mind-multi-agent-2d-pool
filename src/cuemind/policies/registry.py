@@ -8,6 +8,8 @@ LLM policies accept keyword arguments from experiment configs:
     model: override CUEMIND_OLLAMA_MODEL (default qwen2.5:3b-instruct)
     temperature: sampling temperature (default 0.7)
     offline: true -> cache-only (no model calls)
+    role_models (ma only): {offense, position, safety, coordinator: model name}, one model per
+        role (e.g. a fine-tuned adapter per role); every other setting is shared
 """
 
 from __future__ import annotations
@@ -41,9 +43,16 @@ def _sa(**kw):
 
 
 def _ma(**kw):
+    from cuemind.agents.graph_multi import ROLES
     from cuemind.policies.multi_agent import MultiAgent
 
-    return MultiAgent(make_llm_client(**kw))
+    role_models = kw.pop("role_models", None)
+    if not role_models:
+        return MultiAgent(make_llm_client(**kw))
+    unknown = set(role_models) - set(ROLES)
+    if unknown or set(role_models) != set(ROLES):
+        raise ValueError(f"role_models needs exactly the roles {ROLES}; got {sorted(role_models)}")
+    return MultiAgent({r: make_llm_client(**{**kw, "model": role_models[r]}) for r in ROLES})
 
 
 _BUILDERS = {

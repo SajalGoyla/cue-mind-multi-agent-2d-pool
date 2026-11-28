@@ -1,0 +1,10 @@
+# LoRA training positions (docs/PLAN_LORA_3B.md, section 2): Stat vs Stat on new seeds.
+# Seeds 20000-20269 are training positions, 20270-20299 the held-out gate. Never 9000-9029.
+exp_id: lora_datagen
+pairings:
+  - [stat, stat]
+seeds: {start: 20000, count: 300}
+noise_levels: [none]
+max_shots: 150
+prep: {n_forecast: 3, forecast_noise: low}
+workers: 8

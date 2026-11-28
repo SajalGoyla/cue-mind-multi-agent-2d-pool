@@ -15,7 +15,9 @@ from cuemind.policies.base import Decision, DecisionContext, fallback_choice, in
 class MultiAgent:
     name = "MA"
 
-    def __init__(self, client: LLMClient):
+    def __init__(self, client: LLMClient | dict[str, LLMClient]):
+        """`client`: one client for all roles, or one per role (offense, position, safety,
+        coordinator)."""
         self.client = client
         self.graph = build_graph(client)
 
