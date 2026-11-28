@@ -31,11 +31,12 @@ sync_out() {
   return 0
 }
 
-finish() {  # final status, upload everything, stop the VM
+finish() {  # final status, upload everything, stop the VM (and the spot restart job, if any)
   echo "$1" > $ROOT/STATUS
   progress "STATUS $1"
   sync_out
   up $ROOT/STATUS STATUS
+  gcloud scheduler jobs pause cuemind-restart --location us-central1 --quiet > /dev/null 2>&1 || true
   sleep 5
   shutdown -h now
   exit 0

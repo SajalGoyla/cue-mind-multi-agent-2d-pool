@@ -12,6 +12,8 @@ for r in $(gcloud compute routers list --project "$P" --filter="name=cuemind-rou
   q gcloud compute routers delete cuemind-router --region "$r" && echo "deleted router + NAT in $r"
 done
 q gcloud compute firewall-rules delete allow-iap-ssh > /dev/null 2>&1 && echo "deleted firewall rule"
+q gcloud scheduler jobs delete cuemind-restart --location us-central1 > /dev/null 2>&1 && echo "deleted restart job"
+q gcloud iam service-accounts delete "cuemind-restarter@$P.iam.gserviceaccount.com" > /dev/null 2>&1 && echo "deleted restarter account"
 q gcloud compute project-info remove-metadata --keys ssh-keys > /dev/null 2>&1
 if [ "${1:-}" = --bucket ]; then q gcloud storage rm -r "gs://$B" > /dev/null && echo "deleted bucket"; fi
 echo "remaining: instances=$(gcloud compute instances list --project "$P" --format='value(name)' | wc -l) \
