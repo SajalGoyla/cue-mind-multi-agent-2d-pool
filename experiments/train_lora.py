@@ -13,6 +13,7 @@ Runs in its own environment (torch, transformers, peft); does not import cuemind
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import math
 import random
@@ -97,6 +98,9 @@ def main(argv: list[str] | None = None) -> int:
           f"{total_steps} optimizer steps, {n_tok} tokens, device {device}", flush=True)
 
     model = load_model(a.base, device)
+    fwd = inspect.signature(model.forward).parameters
+    keep_arg = next((k for k in ("logits_to_keep", "num_logits_to_keep") if k in fwd), None)
+    print(f"logits only for answer positions: {keep_arg or 'not supported, full logits'}", flush=True)
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.enable_input_require_grads()
@@ -136,15 +140,18 @@ def main(argv: list[str] | None = None) -> int:
         n_target = sum(sum(1 for t in data[i][1] if t != -100) for i in batch)
         for i in batch:
             ids, labels = data[i]
+            n_c = sum(1 for t in labels if t != -100)  # the answer is the last n_c tokens
             x = torch.tensor([ids], device=device)
-            y = torch.tensor([labels], device=device)
-            logits = model(input_ids=x).logits[:, :-1].float()
+            if keep_arg:  # logits only where they are needed: positions predicting the answer
+                logits = model(input_ids=x, **{keep_arg: n_c + 1}).logits[:, :-1].float()
+            else:
+                logits = model(input_ids=x).logits[:, -n_c - 1:-1].float()
+            target = x[:, -n_c:]
             loss_sum = torch.nn.functional.cross_entropy(
-                logits.reshape(-1, logits.size(-1)), y[:, 1:].reshape(-1), ignore_index=-100,
-                reduction="sum")
+                logits.reshape(-1, logits.size(-1)), target.reshape(-1), reduction="sum")
             (loss_sum / n_target).backward()  # mean over the batch's answer tokens
             run_loss += loss_sum.item()
-            run_n += sum(1 for t in labels if t != -100)
+            run_n += n_c
             tok_since += len(ids)
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
