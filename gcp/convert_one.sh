@@ -15,4 +15,4 @@ rm -rf "$W/merged/$role" "$W/gguf/$role-f16.gguf"
 sed "s|^FROM .*|FROM $W/gguf/$role-$Q.gguf|" "$W/base.Modelfile" > "$W/gguf/$role.Modelfile"
 ollama rm "$name" > /dev/null 2>&1 || true
 ollama create "$name" -f "$W/gguf/$role.Modelfile"
-ollama show "$name" | head -12
+ollama show "$name" > "$W/gguf/$role.show.txt" && head -12 "$W/gguf/$role.show.txt"
