@@ -31,6 +31,10 @@ def main() -> None:
         print("0) Gate (held-out positions, before any game)\n   " +
               gate.read_text(encoding="utf-8").strip().replace("\n", "\n   ") + "\n")
 
+    if not (ROOT / "results" / "v2_lora3b" / "games.jsonl").exists():
+        print("No LoRA games (results/v2_lora3b): the gate failed, so the plan stops here. "
+              "See docs/RESULTS_LORA_3B.md.")
+        return
     wins = {(m, s): A.per_seed_wins(exp, s) for m, (exp, _) in RUNS.items() for s in ("sa", "ma")}
     print("1) Win rate against Stat (zero playing noise; 30 seeds x 2 seat orders = 60 games)")
     for (model, system), w in wins.items():

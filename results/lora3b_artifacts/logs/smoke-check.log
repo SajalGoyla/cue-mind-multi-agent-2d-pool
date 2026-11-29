@@ -1,0 +1,10 @@
+4 games in total, 0 already done, 4 to run with 2 workers
+[1/4] v2_lora3b_smoke_stat_vs_sa_none_s9000: finished winner=P2 shots=17 (4.5 min left)
+[2/4] v2_lora3b_smoke_sa_vs_stat_none_s9000: finished winner=P1 shots=20 (1.7 min left)
+[3/4] v2_lora3b_smoke_stat_vs_ma_none_s9000: finished winner=P1 shots=13 (1.1 min left)
+[4/4] v2_lora3b_smoke_ma_vs_stat_none_s9000: finished winner=P2 shots=16 (0.0 min left)
+noise system opponent  games  win_rate  win_rate_ci  paired_mean  sign_test_p  mean_shots  pot_success  fouls_per_game  safety_rate  errors  shot_cap
+ none   stat       sa      2       0.0 (0.0, 0.658)         -1.0          1.0        18.5        1.000             0.0        0.312       0         0
+ none     sa     stat      2       1.0 (0.342, 1.0)          1.0          1.0        18.5        1.000             0.0        0.211       0         0
+ none   stat       ma      2       1.0 (0.342, 1.0)          1.0          1.0        14.5        1.000             0.0        0.118       0         0
+ none     ma     stat      2       0.0 (0.0, 0.658)         -1.0          1.0        14.5        0.875             0.5        0.200       0         0

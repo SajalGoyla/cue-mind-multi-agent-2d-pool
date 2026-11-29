@@ -1,0 +1,13 @@
+{"system": "SA base", "positions": 200, "agree_best": 0.15, "agree_best_ci": [0.107, 0.206], "fallback_rate": 0.005, "calls_per_decision": 1.01, "cached_calls": 0}
+{"system": "SA base, our conversion", "positions": 200, "agree_best": 0.15, "agree_best_ci": [0.107, 0.206], "fallback_rate": 0.005, "calls_per_decision": 1.04, "cached_calls": 0}
+{"system": "SA LoRA", "positions": 200, "agree_best": 0.19, "agree_best_ci": [0.142, 0.25], "fallback_rate": 0.0, "calls_per_decision": 1.0, "cached_calls": 0}
+{"system": "MA base", "positions": 200, "agree_best": 0.16, "agree_best_ci": [0.116, 0.217], "fallback_rate": 0.0, "calls_per_decision": 3.94, "cached_calls": 0, "offense_first_agree": 0.145, "offense_top3_overlap": 0.325, "position_first_agree": 0.1, "position_top3_overlap": 0.328, "safety_first_agree": 0.235, "safety_top3_overlap": 0.358, "unanimous_rate": 0.2}
+{"system": "MA LoRA", "positions": 200, "agree_best": 0.09, "agree_best_ci": [0.058, 0.138], "fallback_rate": 0.0, "calls_per_decision": 3.97, "cached_calls": 0, "offense_first_agree": 0.335, "offense_top3_overlap": 0.557, "position_first_agree": 0.22, "position_top3_overlap": 0.363, "safety_first_agree": 0.195, "safety_top3_overlap": 0.5, "unanimous_rate": 0.03}
+Gate positions: 200; threshold for SA LoRA: 0.35
+Geometric rule (no LLM)    agrees with Stat 16.5% (0.12, 0.223), fallbacks 0.0%, 0.0 calls
+SA base                    agrees with Stat 15.0% (0.107, 0.206), fallbacks 0.5%, 1.01 calls
+SA base, our conversion    agrees with Stat 15.0% (0.107, 0.206), fallbacks 0.5%, 1.04 calls
+SA LoRA                    agrees with Stat 19.0% (0.142, 0.25), fallbacks 0.0%, 1.0 calls
+MA base                    agrees with Stat 16.0% (0.116, 0.217), fallbacks 0.0%, 3.94 calls | first pick = role label: offense 14%, position 10%, safety 24%
+MA LoRA                    agrees with Stat 9.0% (0.058, 0.138), fallbacks 0.0%, 3.97 calls | first pick = role label: offense 34%, position 22%, safety 20%
+GATE_FAIL

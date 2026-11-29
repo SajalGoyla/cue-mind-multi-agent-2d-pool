@@ -1,0 +1,104 @@
+{
+  "gate_file": "/opt/cm/work/sft/gate.jsonl",
+  "threshold": 0.35,
+  "passed": false,
+  "models": {
+    "base": "qwen2.5:3b-instruct",
+    "control": "cuemind-base",
+    "sa": "cuemind-sa",
+    "roles": {
+      "offense": "cuemind-offense",
+      "position": "cuemind-position",
+      "safety": "cuemind-risk",
+      "coordinator": "cuemind-coordinator"
+    }
+  },
+  "results": [
+    {
+      "system": "Geometric rule (no LLM)",
+      "positions": 200,
+      "agree_best": 0.165,
+      "agree_best_ci": [
+        0.12,
+        0.223
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 0.0,
+      "cached_calls": 0
+    },
+    {
+      "system": "SA base",
+      "positions": 200,
+      "agree_best": 0.15,
+      "agree_best_ci": [
+        0.107,
+        0.206
+      ],
+      "fallback_rate": 0.005,
+      "calls_per_decision": 1.01,
+      "cached_calls": 0
+    },
+    {
+      "system": "SA base, our conversion",
+      "positions": 200,
+      "agree_best": 0.15,
+      "agree_best_ci": [
+        0.107,
+        0.206
+      ],
+      "fallback_rate": 0.005,
+      "calls_per_decision": 1.04,
+      "cached_calls": 0
+    },
+    {
+      "system": "SA LoRA",
+      "positions": 200,
+      "agree_best": 0.19,
+      "agree_best_ci": [
+        0.142,
+        0.25
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 1.0,
+      "cached_calls": 0
+    },
+    {
+      "system": "MA base",
+      "positions": 200,
+      "agree_best": 0.16,
+      "agree_best_ci": [
+        0.116,
+        0.217
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 3.94,
+      "cached_calls": 0,
+      "offense_first_agree": 0.145,
+      "offense_top3_overlap": 0.325,
+      "position_first_agree": 0.1,
+      "position_top3_overlap": 0.328,
+      "safety_first_agree": 0.235,
+      "safety_top3_overlap": 0.358,
+      "unanimous_rate": 0.2
+    },
+    {
+      "system": "MA LoRA",
+      "positions": 200,
+      "agree_best": 0.09,
+      "agree_best_ci": [
+        0.058,
+        0.138
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 3.97,
+      "cached_calls": 0,
+      "offense_first_agree": 0.335,
+      "offense_top3_overlap": 0.557,
+      "position_first_agree": 0.22,
+      "position_top3_overlap": 0.363,
+      "safety_first_agree": 0.195,
+      "safety_top3_overlap": 0.5,
+      "unanimous_rate": 0.03
+    }
+  ]
+}
