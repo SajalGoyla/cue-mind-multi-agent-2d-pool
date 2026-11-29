@@ -119,6 +119,25 @@ def test_coordinator_outside_union_falls_back(ctx):
     assert d.fallback
 
 
+def test_one_client_per_role_routes_each_call(ctx):
+    a, b, c = (x.shot_id for x in ctx.candidates[:3])
+    firsts = {"offense": a, "position": b, "safety": c}
+    clients = {r: Scripted(firsts, coord=b) for r in ("offense", "position", "safety", "coordinator")}
+    d = MultiAgent(clients).decide(ctx)
+    assert d.shot_id == b
+    for role, cl in clients.items():
+        assert cl.calls == [role]  # every role used only its own client
+    with pytest.raises(ValueError):
+        MultiAgent({"offense": clients["offense"]})
+
+
+def test_registry_role_models():
+    roles = {"offense": "m-off", "position": "m-pos", "safety": "m-risk", "coordinator": "m-coord"}
+    assert hasattr(make_policy("ma", llm="fake", role_models=roles), "decide")
+    with pytest.raises(ValueError):
+        make_policy("ma", llm="fake", role_models={"offense": "m-off"})
+
+
 def test_clean_picks_filters_dedupes_and_trims():
     sl = Shortlist(picks=[Pick(shot_id="S01", reason=" ".join(["w"] * 30)),
                           Pick(shot_id="S99", reason="invalid"), Pick(shot_id="S01", reason="dup"),

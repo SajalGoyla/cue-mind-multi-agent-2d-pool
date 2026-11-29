@@ -232,3 +232,11 @@ Finished 04:13 (352.9 min; 300 games, 0 errors, 20 Ollama watchdog restarts). Re
 - Dev check (8 games, dev seeds): no errors or fallbacks; agents cite hints/forecasts.
 - Main runs: v3a_main 300 games (117 min), v3b_main 300 games (235 min), 0 errors. Results in `docs/RESULTS_V3.md`: SA vs MA not distinguishable in any condition; forecasts for everyone close most of the gap to Stat.
 - Raw logs: `results/raw_logs_v3.zip`.
+
+## 2026-11-27: model-size check, Qwen 2.5 14B (branch `scale-14b`)
+
+Plan and predictions written first (`docs/PLAN_SCALE_14B.md`). 120 games (Stat vs SA and Stat vs MA, seeds 9000–9029, both seats, zero noise) on a GCP spot L4; 0 errors, 0 fallbacks; preempted twice, resumed. Results (`docs/RESULTS_SCALE_14B.md`): against Stat, SA 32 % [21, 44] and MA 35 % [24, 48] at 14B, compared with 22 % and 25 % at 3B. MA − SA +0.07 wins per seed [−0.20, +0.33], p = 0.61, the same as at 3B. Bigger model: +0.20 wins per seed for both systems (not significant). The team still shows no detectable benefit; model size helps more than adding agents. All cloud resources deleted; cost ≈ $3.
+
+## 2026-11-29: role-specific LoRA fine-tuning, Qwen 2.5 3B (branch `lora-3b`)
+
+Plan and predictions written first (`docs/PLAN_LORA_3B.md`). One run on a GCP spot L4 (16:44 to 04:58 UTC, no preemption): 300 new Stat-vs-Stat games for data, five adapters (SA, offense, position, risk, coordinator; 9.3 GPU-hours), conversion to Ollama, then the pre-registered gate on 200 held-out positions. **Gate failed:** SA-LoRA picks Stat's exact shot in 19 % [14, 25] (needed ≥ 35 %; base SA 15 %, geometric rule 16.5 %); MA-LoRA 9 % [6, 14] (base MA 16 %). As planned, no games were played. The specialists did learn their roles (offense first pick 14 → 34 %), but the trained team agreed with itself less (unanimous 20 → 3 %) and the coordinator, trained on perfect nominations, likely leaned on a shortcut (follow the position specialist) that fails with real ones. A text-only ranking model fitted to the same training data reaches 17.5 % on the gate, so the v2 prompt (no forecasts) limits what training can teach. Results: `docs/RESULTS_LORA_3B.md`. All cloud resources deleted; cost ≈ $6 (estimate).
