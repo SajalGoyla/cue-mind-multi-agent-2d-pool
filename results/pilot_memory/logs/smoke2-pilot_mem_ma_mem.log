@@ -1,0 +1,6 @@
+2 games in total, 0 already done, 2 to run with 8 workers
+[1/2] pilot_mem_ma_mem_stat_vs_ma_none_s30000: finished winner=P1 shots=20 (2.5 min left)
+[2/2] pilot_mem_ma_mem_ma_vs_stat_none_s30000: finished winner=P2 shots=21 (0.0 min left)
+noise system opponent  games  win_rate  win_rate_ci  paired_mean  sign_test_p  mean_shots  pot_success  fouls_per_game  safety_rate  errors  shot_cap
+ none   stat       ma      2       1.0 (0.342, 1.0)          1.0          1.0        20.5        1.000             0.5        0.333       0         0
+ none     ma     stat      2       0.0 (0.0, 0.658)         -1.0          1.0        20.5        0.833             0.0        0.333       0         0
