@@ -1,0 +1,2 @@
+## Game log
+The user message also lists every turn of this game so far: the shot played, the reason given when it was your team's turn, and what happened (balls potted, fouls, whether the turn passed, where the cue ball stopped). Use it like an experienced player: repeat what worked, avoid shots like the ones that failed earlier, and take the game situation into account (how many balls each side has left, how close the opponent is to winning).

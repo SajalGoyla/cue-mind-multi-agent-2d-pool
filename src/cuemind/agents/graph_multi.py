@@ -11,6 +11,11 @@ choose from the union of the shortlists.
 
 `build_graph` takes one client for every role, or a dict with one client per role (keys
 offense, position, safety, coordinator), e.g. a separately fine-tuned model per role.
+
+With `memory=True` (memory pilot) a game analyst runs first: it reads the whole game so far and
+writes a short briefing that is added to every specialist's and the coordinator's context.
+
+    START ──► analyst ──► offense / position / safety ──► join ──► (coordinator) ──► END
 """
 
 from __future__ import annotations
@@ -23,7 +28,7 @@ from langgraph.graph import END, START, StateGraph
 from cuemind.agents.common import call_with_check
 from cuemind.llm import promptlib as P
 from cuemind.llm.client import LLMClient
-from cuemind.llm.schemas import CoordinatorDecision, Shortlist
+from cuemind.llm.schemas import Briefing, CoordinatorDecision, Shortlist
 
 K = 3
 
@@ -37,6 +42,8 @@ class MAState(TypedDict, total=False):
     attempts: Annotated[list[dict], operator.add]
     decision: dict | None
     unanimous: bool
+    analyst_user: str
+    briefing: str
 
 
 def clean_picks(sl: Shortlist, valid: set[str]) -> list[dict]:
@@ -63,6 +70,22 @@ def _specialist_node(client: LLMClient, perspective: str, info: str):
                                    repeat_idx=state.get("sample_idx", 0))
         picks = clean_picks(res.parsed, valid) if res.parsed is not None else []
         return {"shortlists": {perspective: picks}, "attempts": att}
+
+    return node
+
+
+def _analyst_node(client: LLMClient, info: str):
+    system = P.system_analyst(info)
+
+    def node(state: MAState) -> dict[str, Any]:
+        res, att = call_with_check(client, system=system, user=state["analyst_user"], schema=Briefing,
+                                   agent="analyst", valid_ids=set(),
+                                   is_valid=lambda b: bool(b.briefing.strip()),
+                                   repeat_idx=state.get("sample_idx", 0))
+        if res.parsed is None or not res.parsed.briefing.strip():
+            return {"attempts": att, "briefing": ""}
+        text = " ".join(res.parsed.briefing.split()[:60])
+        return {"attempts": att, "briefing": text, "ctx_text": P.with_briefing(state["ctx_text"], text)}
 
     return node
 
@@ -119,12 +142,16 @@ def role_clients(client: LLMClient | dict[str, LLMClient]) -> dict[str, LLMClien
     return {r: client for r in ROLES}
 
 
-def build_graph(client: LLMClient | dict[str, LLMClient], info: str = "geometry"):
+def build_graph(client: LLMClient | dict[str, LLMClient], info: str = "geometry", memory: bool = False):
     clients = role_clients(client)
     g = StateGraph(MAState)
+    if memory:
+        analyst = client.get("analyst", clients["coordinator"]) if isinstance(client, dict) else client
+        g.add_node("analyst", _analyst_node(analyst, info))
+        g.add_edge(START, "analyst")
     for s in P.PERSPECTIVES:
         g.add_node(s, _specialist_node(clients[s], s, info))
-        g.add_edge(START, s)
+        g.add_edge("analyst" if memory else START, s)
     g.add_node("join", _join)
     g.add_edge(list(P.PERSPECTIVES), "join")
     g.add_node("coordinator", _coordinator_node(clients["coordinator"], info))

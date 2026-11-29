@@ -1,0 +1,13 @@
+# Game-memory pilot (docs/PLAN_MEMORY_PILOT.md). SA with game memory (every turn so far: shot, own reason, result).
+# Qwen 2.5 3B, v2 information (no forecasts), against Stat, both seats, practice seeds 30000-30019
+# (never used before), zero playing noise.
+exp_id: pilot_mem_sa_mem
+pairings:
+  - [stat, sa]
+seeds: {start: 30000, count: 20}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: geometry, n_forecast: 3, forecast_noise: low}
+workers: 8
+policy_kwargs:
+  sa: {llm: ollama, model: "qwen2.5:3b-instruct", memory: true}

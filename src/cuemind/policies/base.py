@@ -24,6 +24,7 @@ class DecisionContext:
     request_tag: str = ""       # stable id of this decision (logging only)
     sample_idx: int = 0         # >0 draws an independent LLM sample (decision-variance runs)
     info: str = "geometry"      # what the candidate lines contain: geometry | hints | forecasts
+    game_log: list[dict] = field(default_factory=list)  # every shot of this game so far (memory runs)
 
     def by_id(self, shot_id: str) -> Candidate | None:
         return next((c for c in self.candidates if c.shot_id == shot_id), None)

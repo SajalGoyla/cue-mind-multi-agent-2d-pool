@@ -156,6 +156,9 @@ class FakeLLM:
         usage = {"input_tokens": len(system + user) // 4, "output_tokens": 40}
         if self.mode == "error":
             return LLMResult(None, "", "stop", usage, error="fake error", model=self.model)
+        if schema.__name__ == "Briefing":  # game analyst: no candidate table in its prompt
+            return LLMResult(schema.model_validate({"briefing": "fake briefing: play the easiest pot"}),
+                             "", "stop", usage, 0.0, model=self.model)
         rows = _ROW.findall(user)
         if not rows:
             return LLMResult(None, "", "stop", usage, error="no candidates", model=self.model)
