@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Launch the LoRA 3B pipeline on GCP in one go (run locally from the repo root, branch lora-3b).
+# Launch the v3-B fine-tuning pipeline (docs/PLAN_LORA_V3B.md) on GCP in one go (run locally from
+# the repo root, branch lora-v3b). Needs results/lora3b_artifacts/adapters/sa (the v2 SA adapter).
 #   bash gcp/launch.sh
 # Creates: bucket, IAP SSH firewall rule, one L4 VM (on-demand first, spot only if no on-demand
-# capacity), Cloud NAT in the VM's region. The VM runs gcp/pipeline.sh by itself and shuts down
-# when finished. Remove everything afterwards with gcp/teardown.sh.
+# capacity), Cloud NAT in the VM's region, and for a spot VM a Cloud Scheduler job that starts the
+# VM again every 10 minutes if it was preempted (the pipeline pauses it when done). The VM runs
+# gcp/pipeline.sh by itself and shuts down when finished. Remove everything with gcp/teardown.sh.
 set -euo pipefail
 P=${PROJECT:-cuemind-516017}; B=${BUCKET:-$P-lora}; VM=cuemind-lora
 ZONES="us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d us-west1-a us-west1-b us-west4-a us-west4-c europe-west4-a europe-west4-b europe-west4-c"
@@ -21,10 +23,13 @@ q gcloud storage buckets add-iam-policy-binding "gs://$B" --member "serviceAccou
 
 # 2. code + pipeline
 TMP=$(mktemp -d)
-git bundle create "$TMP/cuemind.bundle" lora-3b 2> /dev/null
+git bundle create "$TMP/cuemind.bundle" lora-v3b 2> /dev/null
 q gcloud storage cp "$TMP/cuemind.bundle" "gs://$B/code/cuemind.bundle"
 q gcloud storage cp gcp/pipeline.sh "gs://$B/pipeline.sh"
 echo "code: $(git log -1 --format='%h %s')"
+A=results/lora3b_artifacts/adapters/sa
+test -f $A/adapter_model.safetensors || { echo "missing $A (the v2 SA adapter)"; exit 1; }
+q gcloud storage rsync -r $A "gs://$B/inputs/sa_v2" > /dev/null
 
 # 3. SSH through IAP (for inspection only; the VM has no public IP)
 gcloud compute firewall-rules describe allow-iap-ssh --project "$P" > /dev/null 2>&1 \
@@ -57,5 +62,24 @@ gcloud compute routers describe cuemind-router --region "$REGION" --project "$P"
 gcloud compute routers nats describe cuemind-nat --router cuemind-router --region "$REGION" --project "$P" > /dev/null 2>&1 \
   || q gcloud compute routers nats create cuemind-nat --router cuemind-router --region "$REGION" \
        --auto-allocate-nat-external-ips --nat-all-subnet-ip-ranges
+# 6. spot only: restart the VM after a preemption (Cloud Scheduler, every 10 minutes)
+if [ "$MODEL" = SPOT ]; then
+  R=$REGION; RS=cuemind-restarter@$P.iam.gserviceaccount.com
+  q gcloud services enable cloudscheduler.googleapis.com
+  gcloud iam service-accounts describe $RS --project "$P" > /dev/null 2>&1 \
+    || q gcloud iam service-accounts create cuemind-restarter --display-name "Restart the CueMind spot VM"
+  for i in $(seq 1 12); do  # a new service account takes a moment to become usable in IAM
+    q gcloud projects add-iam-policy-binding "$P" --member "serviceAccount:$RS" \
+        --role roles/compute.instanceAdmin.v1 --condition=None > /dev/null 2>&1 && break
+    sleep 10
+  done
+  q gcloud projects add-iam-policy-binding "$P" --member "serviceAccount:$SA" \
+      --role roles/cloudscheduler.admin --condition=None > /dev/null
+  gcloud scheduler jobs delete cuemind-restart --location us-central1 --project "$P" --quiet < /dev/null > /dev/null 2>&1 || true
+  q gcloud scheduler jobs create http cuemind-restart --location us-central1 --schedule "*/10 * * * *" \
+    --uri "https://compute.googleapis.com/compute/v1/projects/$P/zones/$ZONE/instances/$VM/start" \
+    --http-method POST --oauth-service-account-email "$RS" > /dev/null
+  echo "restart job: $(gcloud scheduler jobs describe cuemind-restart --location us-central1 --project "$P" --format='value(state,schedule)' < /dev/null)"
+fi
 echo "ZONE=$ZONE MODEL=$MODEL BUCKET=$B" | tee gcp/.last_launch
 echo "progress: gcloud storage cat gs://$B/progress.txt"

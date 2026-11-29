@@ -1,0 +1,12 @@
+# docs/PLAN_LORA_V3B.md, section 4B. MA, v3-B prompts, prompted base model for every role.
+# Against Stat, both seat orders, seeds 9000-9059, zero playing noise; menu as in v2/v3-B.
+exp_id: ft_v3b_ma_prompted
+pairings:
+  - [stat, ma]
+seeds: {start: 9000, count: 60}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 8
+policy_kwargs:
+  ma: {llm: ollama, model: "qwen2.5:3b-instruct"}

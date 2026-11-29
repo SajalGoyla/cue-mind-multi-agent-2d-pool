@@ -70,8 +70,10 @@ teammates. Here the coordinator is trained in a second step, on the nominations 
 
 **Training settings** (identical to the v2 run): LoRA rank 16 on all linear layers, 1 epoch,
 4,000 examples per adapter, learning rate 1e-4, effective batch 16, answer-only loss. One change:
-maximum length 4,096 tokens, because v3-B prompts are longer (the build stops if more than 1 % of
-examples would be cut). Serving is unchanged: merge, convert to GGUF, Q4_K_M like the base model,
+maximum length 4,608 tokens, because v3-B prompts are longer (coordinator prompts in the logged
+v3-B games reach 4,474 tokens); training stops if more than 1 % of examples would be cut. The
+coordinator gets at most 3,000 examples (positions where the trained specialists disagree), to
+keep its training time close to the others'. Serving is unchanged: merge, convert to GGUF, Q4_K_M like the base model,
 Ollama with the base model's template.
 
 **Data.** Training positions: the same 4,000 non-test positions as the v2 run, with the prompts
@@ -97,8 +99,9 @@ GPU-hours. The ceiling is 50 %: a perfect copy of Stat wins half its games again
 
 **No performance gate this time.** The v2 run stopped on a performance bar and produced no game
 results. Here the games are the measurement, so they are always played. The run stops only on a
-technical failure: our conversion of the untouched base model must agree with the base model on
-the held-out positions (within 3 points), and every system must have at most 5 % fallbacks.
+technical failure: our conversion of the untouched base model must not agree with Stat
+differently from the base model on the held-out positions (paired McNemar test, p ≥ 0.01), and
+every system must have at most 5 % fallbacks.
 
 ## 5. Predictions (stated before training)
 
