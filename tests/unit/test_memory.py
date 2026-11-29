@@ -5,7 +5,6 @@ from cuemind.game.runner import play_game
 from cuemind.llm import promptlib as P
 from cuemind.llm.client import FakeLLM
 from cuemind.policies.multi_agent import MultiAgent
-from cuemind.policies.search_bot import SearchBot
 from cuemind.policies.single_agent import SingleAgent
 
 FAST = PrepConfig(n_forecast=1)
@@ -33,16 +32,16 @@ def test_game_log_text_from_each_side():
 
 
 def test_memory_game_sa_sees_whole_game_and_baseline_unchanged():
-    fake = FakeLLM("best")
-    res = play_game({"P1": SingleAgent(fake, memory=True), "P2": SearchBot()}, seed=4, noise="none",
-                    prep=FAST, max_shots=12)
+    # the tested system holds both seats, so every decision is its own whatever the game's course
+    mem = SingleAgent(FakeLLM("best"), memory=True)
+    res = play_game({"P1": mem, "P2": mem}, seed=4, noise="none", prep=FAST, max_shots=8)
     sa = [r for r in res.records if r.get("system") == "SA" and r["kind"] == "decision"]
     assert sa, "SA made no decision"
     last = sa[-1]["trace"]["user_prompt"]
     assert "## This game so far" in last and "## Recent shots" not in last
     assert last.count("- Turn ") == sa[-1]["shot_index"]  # every earlier shot is listed
-    base = play_game({"P1": SingleAgent(FakeLLM("best")), "P2": SearchBot()}, seed=4, noise="none",
-                     prep=FAST, max_shots=12)
+    plain = SingleAgent(FakeLLM("best"))
+    base = play_game({"P1": plain, "P2": plain}, seed=4, noise="none", prep=FAST, max_shots=4)
     first = next(r for r in base.records if r.get("system") == "SA" and r["kind"] == "decision")
     assert "## Recent shots" in first["trace"]["user_prompt"]
     assert "Game log" not in P.system_single("geometry") and "Game log" in P.system_single("geometry", True)
@@ -50,8 +49,8 @@ def test_memory_game_sa_sees_whole_game_and_baseline_unchanged():
 
 def test_memory_team_analyst_briefs_every_specialist():
     fake = FakeLLM("first")
-    res = play_game({"P1": MultiAgent(fake, memory=True), "P2": SearchBot()}, seed=4, noise="none",
-                    prep=FAST, max_shots=8)
+    team = MultiAgent(fake, memory=True)
+    res = play_game({"P1": team, "P2": team}, seed=4, noise="none", prep=FAST, max_shots=6)
     ma = [r for r in res.records if r.get("system") == "MA" and r["kind"] == "decision"]
     assert ma
     t = ma[0]["trace"]

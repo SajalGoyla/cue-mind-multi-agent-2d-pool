@@ -44,5 +44,5 @@ ollama show qwen2.5:3b-instruct
 
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 $PYT -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
-.venv/bin/python -m pytest -q -m "not slow" tests/unit 2>&1 | tail -2
+.venv/bin/python -m pytest -q -m "not slow" tests/unit 2>&1 | tail -40
 echo SETUP_OK
