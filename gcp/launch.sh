@@ -6,8 +6,10 @@
 # capacity), Cloud NAT in the VM's region, and for a spot VM a Cloud Scheduler job that starts the
 # VM again every 10 minutes if it was preempted (the pipeline pauses it when done). The VM runs
 # gcp/pipeline.sh by itself and shuts down when finished. Remove everything with gcp/teardown.sh.
+#   PIPELINE=gcp/pipeline_pilot.sh BRANCH=game-memory bash gcp/launch.sh   # the memory pilot
 set -euo pipefail
 P=${PROJECT:-cuemind-516017}; B=${BUCKET:-$P-lora}; VM=cuemind-lora
+PIPE=${PIPELINE:-gcp/pipeline.sh}; BRANCH=${BRANCH:-lora-v3b}
 ZONES="us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d us-west1-a us-west1-b us-west4-a us-west4-c europe-west4-a europe-west4-b europe-west4-c"
 q() { "$@" --project "$P" --quiet < /dev/null; }
 
@@ -23,9 +25,10 @@ q gcloud storage buckets add-iam-policy-binding "gs://$B" --member "serviceAccou
 
 # 2. code + pipeline
 TMP=$(mktemp -d)
-git bundle create "$TMP/cuemind.bundle" lora-v3b 2> /dev/null
+git bundle create "$TMP/cuemind.bundle" "$BRANCH" 2> /dev/null
 q gcloud storage cp "$TMP/cuemind.bundle" "gs://$B/code/cuemind.bundle"
-q gcloud storage cp gcp/pipeline.sh "gs://$B/pipeline.sh"
+q gcloud storage cp "$PIPE" "gs://$B/pipeline.sh"
+echo "pipeline: $PIPE, branch: $BRANCH"
 echo "code: $(git log -1 --format='%h %s')"
 A=results/lora3b_artifacts/adapters/sa
 test -f $A/adapter_model.safetensors || { echo "missing $A (the v2 SA adapter)"; exit 1; }

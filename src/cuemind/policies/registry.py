@@ -41,7 +41,7 @@ def make_llm_client(**kw: Any):
 def _sa(**kw):
     from cuemind.policies.single_agent import SingleAgent
 
-    return SingleAgent(make_llm_client(**kw))
+    return SingleAgent(make_llm_client(**kw), memory=bool(kw.get("memory", False)))
 
 
 def _ma(**kw):
@@ -49,12 +49,13 @@ def _ma(**kw):
     from cuemind.policies.multi_agent import MultiAgent
 
     role_models = kw.pop("role_models", None)
+    memory = bool(kw.pop("memory", False))
     if not role_models:
-        return MultiAgent(make_llm_client(**kw))
+        return MultiAgent(make_llm_client(**kw), memory=memory)
     unknown = set(role_models) - set(ROLES)
     if unknown or set(role_models) != set(ROLES):
         raise ValueError(f"role_models needs exactly the roles {ROLES}; got {sorted(role_models)}")
-    return MultiAgent({r: make_llm_client(**{**kw, "model": role_models[r]}) for r in ROLES})
+    return MultiAgent({r: make_llm_client(**{**kw, "model": role_models[r]}) for r in ROLES}, memory=memory)
 
 
 _BUILDERS = {

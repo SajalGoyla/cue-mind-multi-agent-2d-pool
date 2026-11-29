@@ -28,3 +28,7 @@ class CoordinatorDecision(BaseModel):
     shot_id: str
     rationale: str
     followed: list[AgentLit]
+
+
+class Briefing(BaseModel):  # game analyst (memory pilot)
+    briefing: str

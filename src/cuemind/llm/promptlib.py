@@ -10,7 +10,7 @@ import hashlib
 from functools import lru_cache
 from pathlib import Path
 
-from cuemind.candidates.describe import state_summary
+from cuemind.candidates.describe import state_summary, where
 from cuemind.candidates.model import Candidate
 from cuemind.sim.state import TableState
 
@@ -39,8 +39,9 @@ def rules_for(info: str = "geometry") -> str:
     return _read("rules") + "\n\n" + _read(f"info_{info}")
 
 
-def system_single(info: str = "geometry") -> str:
-    return "\n\n".join([rules_for(info), all_knowledge(), _read("role_single")])
+def system_single(info: str = "geometry", memory: bool = False) -> str:
+    rules = rules_for(info) + ("\n\n" + _read("memory/info_memory") if memory else "")
+    return "\n\n".join([rules, all_knowledge(), _read("role_single")])
 
 
 # The safety specialist is presented to the model as the "risk" specialist: a 3B model told it
@@ -116,3 +117,83 @@ def user_coordinator(ctx_text: str, shortlists: dict[str, list[dict]],
         parts.append(f"### {name} specialist\n{lines or '  (no valid nominations)'}")
     return (f"{ctx_text}\n\n## Specialist nominations\n" + "\n".join(parts)
             + f"\n\nChoose one of the nominated shots: {', '.join(nominated)}.")
+
+
+# --- Game memory (pilot, docs/PLAN_MEMORY_PILOT.md). Prompt files live in prompts/memory/, outside
+# the prompt_version hash, so runs without memory keep their logged prompt version.
+
+BRIEFING_HEADER = "## Game briefing from your team's game analyst"
+
+
+def memory_prompt_version() -> str:
+    h = hashlib.sha256()
+    for p in sorted((PROMPT_DIR / "memory").glob("*.md")):
+        h.update(p.name.encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()[:12]
+
+
+def _trim(text: str, words: int) -> str:
+    w = " ".join(text.split()).replace('"', "'").split(" ")
+    return " ".join(w[:words]) + (" ..." if len(w) > words else "")
+
+
+def _result_line(e: dict, who: str, other: str) -> str:
+    if e["foul"]:
+        res = f"FOUL ({e['foul']}); {other} got ball in hand"
+    else:
+        if e["kind"] == "break":
+            res = "potted " + ", ".join(e["potted"]) if e["potted"] else "nothing potted"
+        elif e["called_made"]:
+            res = "potted " + ", ".join(e["potted"]) + " (the called ball)"
+        elif e["potted"]:
+            res = "potted " + ", ".join(e["potted"]) + " but not the called ball"
+        else:
+            res = "nothing potted"
+        res += f"; turn passed to {other}" if e["turn_over"] else f"; {who} shot again"
+    cue = f"cue ball stopped at {where(tuple(e['cue_end']))}" if e["cue_end"] else "cue ball pocketed"
+    return f"{res}; {cue}"
+
+
+def game_log_text(log: list[dict], shooter: str) -> str:
+    """Every shot of this game so far, from the shooter's point of view."""
+    if not log:
+        return "No shots yet in this game."
+    lines = []
+    for e in log:
+        mine = e["seat"] == shooter
+        who, other = ("you", "the opponent") if mine else ("the opponent", "you")
+        line = f"- Turn {e['turn']}, {'you' if mine else 'opponent'}: {e['shot']}"
+        if mine and e["kind"] == "decision":
+            line += (" Your reason: (none; the fallback rule chose this shot)." if e["fallback"]
+                     else f' Your reason: "{_trim(e["reason"], 30)}"')
+        lines.append(f"{line} Result: {_result_line(e, who, other)}.")
+    return "\n".join(lines)
+
+
+def memory_context_text(state: TableState, cands: list[Candidate], log: list[dict],
+                        ball_in_hand: bool = False) -> str:
+    """Like decision_context_text, with the whole game so far instead of the last 3 shots."""
+    parts = ["## Position", state_summary(state)]
+    if ball_in_hand:
+        parts.append("You had ball in hand; the cue ball has already been placed.")
+    parts += ["## This game so far", game_log_text(log, state.shooter),
+              "## Candidate shots", candidate_table(cands)]
+    return "\n".join(parts)
+
+
+def system_analyst(info: str = "geometry") -> str:
+    rules = rules_for(info) + "\n\n" + _read("memory/info_memory")
+    return "\n\n".join([rules, all_knowledge(), _read("memory/role_analyst")])
+
+
+def user_analyst(state: TableState, log: list[dict], ball_in_hand: bool = False) -> str:
+    parts = ["## Position", state_summary(state)]
+    if ball_in_hand:
+        parts.append("We had ball in hand; the cue ball has already been placed.")
+    parts += ["## This game so far", game_log_text(log, state.shooter)]
+    return "\n".join(parts) + "\n\nBrief your teammates for this turn."
+
+
+def with_briefing(ctx_text: str, briefing: str) -> str:
+    return f"{ctx_text}\n{BRIEFING_HEADER}\n{briefing}"
