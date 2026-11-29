@@ -1,0 +1,3 @@
+noise,system,opponent,games,score,win_rate,win_rate_ci,paired_seeds,paired_mean,paired_ci,sign_test_p,errors,shot_cap,mean_shots,pot_success,fouls_per_game,scratches_per_game,safety_rate,safety_success,balls_per_game,fallback_rate,balls_per_inning,calls_per_decision,input_tokens_per_decision,output_tokens_per_decision,latency_s_per_decision,unanimous_rate
+none,stat,ma,2,2.0,1.0,"(0.342, 1.0)",1,1.0,"(1.0, 1.0)",1.0,0,0,20.5,1.0,0.5,0.0,0.3333333333333333,0.42857142857142855,7.0,0.0,1.75,0.0,0.0,0.0,0.0,0.0
+none,ma,stat,2,0.0,0.0,"(0.0, 0.658)",1,-1.0,"(-1.0, -1.0)",1.0,0,0,20.5,0.8333333333333334,0.0,0.0,0.3333333333333333,0.3333333333333333,6.0,0.0,1.7142857142857142,4.666666666666667,8835.444444444445,697.7222222222222,8.604166666666668,0.4444444444444444
