@@ -1,0 +1,8 @@
+Gate positions: 200; threshold for SA LoRA: 0.35
+Geometric rule (no LLM)    agrees with Stat 16.5% (0.12, 0.223), fallbacks 0.0%, 0.0 calls
+SA base                    agrees with Stat 15.0% (0.107, 0.206), fallbacks 0.5%, 1.01 calls
+SA base, our conversion    agrees with Stat 15.0% (0.107, 0.206), fallbacks 0.5%, 1.04 calls
+SA LoRA                    agrees with Stat 19.0% (0.142, 0.25), fallbacks 0.0%, 1.0 calls
+MA base                    agrees with Stat 16.0% (0.116, 0.217), fallbacks 0.0%, 3.94 calls | first pick = role label: offense 14%, position 10%, safety 24%
+MA LoRA                    agrees with Stat 9.0% (0.058, 0.138), fallbacks 0.0%, 3.97 calls | first pick = role label: offense 34%, position 22%, safety 20%
+GATE_FAIL

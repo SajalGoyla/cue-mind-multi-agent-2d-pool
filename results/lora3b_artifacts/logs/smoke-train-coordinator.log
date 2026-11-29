@@ -1,0 +1,6 @@
+32 examples (0 longer than 3072 dropped), 32 micro-batches, 2 optimizer steps, 75113 tokens, device cuda
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  7.79it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  8.94it/s]
+logits only for answer positions: num_logits_to_keep
+trainable params: 29,933,568 || all params: 3,115,872,256 || trainable%: 0.9607
+step 2/2 loss 2.9023 lr 2.00e-05 1056 tok/s, eta 0.0 min
+saved /opt/cm/work_smoke/adapters/coordinator after 2 steps, 1.2 min
