@@ -37,3 +37,5 @@ results/**/raw/
 results/lora3b_artifacts/adapters/
 gcp/.last_launch
 results/lora3b_artifacts/sft/
+results/ft_v3b_artifacts/adapters/
+results/ft_v3b_artifacts/sft/

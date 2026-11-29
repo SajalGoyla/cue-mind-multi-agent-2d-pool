@@ -1,15 +1,19 @@
-"""Supervised fine-tuning examples, one set per adapter (docs/PLAN_LORA_3B.md, section 1).
+"""Supervised fine-tuning examples, one set per adapter (docs/PLAN_LORA_3B.md, section 1;
+docs/PLAN_LORA_V3B.md for the v3-B prompts).
 
-Inputs are the exact prompts each agent sees in play (cuemind.llm.promptlib); targets follow
-the frozen output schemas (cuemind.llm.schemas), with keys in schema order. Reasons and
-rationales are fixed templates that never mention forecast numbers (the models never see them).
+Inputs are the exact prompts each agent sees in play (cuemind.llm.promptlib) at the given
+information level: "geometry" (v2: candidate lines without forecasts) or "forecasts" (v3-B: the
+forecast statistics in every candidate line). Targets follow the frozen output schemas
+(cuemind.llm.schemas), with keys in schema order. Reasons and rationales are fixed templates.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import json
 
 from cuemind.agents.graph_multi import K
+from cuemind.candidates.pipeline import describe_for
 from cuemind.llm import promptlib as P
 from cuemind.llm.schemas import CoordinatorDecision, Shortlist, SingleDecision
 from cuemind.policies.base import DecisionContext
@@ -45,24 +49,50 @@ def teacher_shortlists(lab: Labels) -> dict[str, list[dict]]:
             for r in P.PERSPECTIVES}
 
 
-def examples(ctx: DecisionContext) -> tuple[Labels, dict[str, list[dict]]]:
-    """Training examples for one position: adapter -> messages (the coordinator only when the
-    three first picks differ, as in play)."""
+def with_info(ctx: DecisionContext, info: str, force: bool = False) -> DecisionContext:
+    """The context as a game at this information level would present it (candidate lines
+    rendered by the same code as in play). At the v2 level the logged lines are kept unless
+    `force`."""
+    if info == "geometry" and ctx.info == "geometry" and not force:
+        return ctx
+    cands = [c.model_copy(update={"description": describe_for(c, info)}) for c in ctx.candidates]
+    return dataclasses.replace(ctx, candidates=cands, info=info)
+
+
+def coordinator_example(ctx: DecisionContext, lab: Labels, shortlists: dict[str, list[dict]],
+                        info: str = "geometry") -> list[dict] | None:
+    """The coordinator's example for these nominations, or None where play skips the coordinator
+    (all three first picks equal) or nothing was nominated. Target: the highest-EV nominated shot."""
+    firsts = [sl[0]["shot_id"] for sl in shortlists.values() if sl]
+    nominated = sorted({p["shot_id"] for sl in shortlists.values() for p in sl})
+    if not nominated or (len(firsts) == len(P.PERSPECTIVES) and len(set(firsts)) == 1):
+        return None
+    best = lab.best_among(set(nominated))
+    followed = [r for r, sl in shortlists.items() if any(p["shot_id"] == best for p in sl)]
+    ctx_text = P.decision_context_text(ctx.state, ctx.candidates, ctx.history, ctx.ball_in_hand)
+    user = P.user_coordinator(ctx_text, shortlists, nominated,
+                              {c.shot_id: c.description for c in ctx.candidates})
+    return _msgs(P.system_coordinator(info), user,
+                 {"shot_id": best, "rationale": COORD_RATIONALE, "followed": followed},
+                 CoordinatorDecision)
+
+
+def examples(ctx: DecisionContext, info: str = "geometry",
+             teacher_coordinator: bool = True) -> tuple[Labels, dict[str, list[dict]]]:
+    """Training examples for one position: adapter -> messages. With `teacher_coordinator`, the
+    coordinator's example uses perfect nominations (the v2 run); otherwise it is left out and
+    built later from the trained specialists' real nominations (coordinator_example)."""
+    ctx = with_info(ctx, info)
     lab = labels(ctx.candidates)
     ctx_text = P.decision_context_text(ctx.state, ctx.candidates, ctx.history, ctx.ball_in_hand)
-    out = {"sa": _msgs(P.system_single(), P.user_single(ctx_text),
+    out = {"sa": _msgs(P.system_single(info), P.user_single(ctx_text),
                        {"shot_id": lab.best, "rationale": sa_rationale(lab)}, SingleDecision)}
     shortlists = teacher_shortlists(lab)
     for r in P.PERSPECTIVES:
-        out[r] = _msgs(P.system_specialist(r), P.user_specialist(ctx_text, r),
+        out[r] = _msgs(P.system_specialist(r, info), P.user_specialist(ctx_text, r),
                        {"picks": shortlists[r]}, Shortlist)
-    if not lab.unanimous:
-        nominated = sorted({p["shot_id"] for sl in shortlists.values() for p in sl})
-        best = lab.best_among(set(nominated))
-        followed = [r for r in P.PERSPECTIVES if best in lab.top[r]]
-        user = P.user_coordinator(ctx_text, shortlists, nominated,
-                                  {c.shot_id: c.description for c in ctx.candidates})
-        out["coordinator"] = _msgs(P.system_coordinator(), user,
-                                   {"shot_id": best, "rationale": COORD_RATIONALE,
-                                    "followed": followed}, CoordinatorDecision)
+    if teacher_coordinator:
+        ex = coordinator_example(ctx, lab, shortlists, info)
+        if ex is not None:
+            out["coordinator"] = ex
     return lab, out

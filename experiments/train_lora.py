@@ -64,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--save-every", type=int, default=50)
     ap.add_argument("--max-steps", type=int, default=0, help="stop early (smoke runs)")
     ap.add_argument("--limit", type=int, default=0, help="use only the first N examples (smoke runs)")
+    ap.add_argument("--max-drop-frac", type=float, default=0.01,
+                    help="stop if more than this fraction of examples exceeds --max-len")
     a = ap.parse_args(argv)
 
     out = Path(a.out)
@@ -86,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
             dropped += 1
         else:
             data.append(e)
+    if dropped > a.max_drop_frac * max(len(rows), 1):
+        print(f"{dropped} of {len(rows)} examples are longer than {a.max_len} tokens; stopping", flush=True)
+        return 4
     order = list(range(len(data)))
     random.Random(a.seed).shuffle(order)
     n_micro = int(len(order) * a.epochs)
