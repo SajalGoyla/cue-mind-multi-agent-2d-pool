@@ -110,14 +110,14 @@ def main() -> None:
                "pot_success": mean_of(dec, "made", lambda x: x["pot"]), "scratch": mean_of(dec, "scratch"),
                "safety_rate": 1 - mean_of(dec, "pot"), "fallback": mean_of(dec, "fallback"),
                "calls": mean_of(dec, "calls"), "input_tokens": mean_of(dec, "in"),
-               "seconds": st.mean([x["s"] for v in dec.values() for x in v if x["s"] is not None] or [float("nan")])}
+               "seconds": st.median([x["s"] for v in dec.values() for x in v if x["s"] is not None] or [float("nan")])}
         row["by_phase"] = {name: mean_of(dec, "regret", lambda x, lo=lo, hi=hi: lo <= x["own_idx"] < hi)
                            for lo, hi, name in PHASES}
         summary[exp] = row
         say(f"   {ARMS[exp][0]:<30} {n} decisions: regret {row['regret']:.3f}, Stat's best {row['stat_best']:.0%}, "
             f"pot success {row['pot_success']:.0%}, scratch {row['scratch']:.1%}, safeties {row['safety_rate']:.0%}, "
             f"fallbacks {row['fallback']:.1%}; {row['calls']:.2f} calls, {row['input_tokens']:.0f} input tokens, "
-            f"{row['seconds']:.1f} s")
+            f"{row['seconds']:.1f} s median")
         say("      regret by phase: " + ", ".join(f"{k} {v:.3f}" for k, v in row["by_phase"].items()))
 
     say("\n2) Paired comparisons over seeds (difference a - b; bootstrap 95% CI)")

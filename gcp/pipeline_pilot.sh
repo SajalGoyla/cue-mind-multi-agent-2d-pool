@@ -89,9 +89,9 @@ main() {
   run setup bash $REPO/gcp/setup_vm.sh
   cd $REPO
   for a in pilot_mem_sa_mem pilot_mem_ma_mem; do  # smoke: one seed, both memory systems
-    run smoke-$a $PYG experiments/run_tournament.py --config experiments/configs/$a.yaml --seeds 1 \
-        --out results/${a}_smoke
-    run smoke-verify-$a $PYG gcp/check_games.py results/${a}_smoke 2 0.05
+    run smoke2-$a $PYG experiments/run_tournament.py --config experiments/configs/$a.yaml --seeds 1 \
+        --out results/${a}_smoke2
+    run smoke2-verify-$a $PYG gcp/check_games.py results/${a}_smoke2 2 0.05
   done
   for a in $ARMS; do
     run pilot-$a $PYG experiments/run_tournament.py --config experiments/configs/$a.yaml --out results/$a
