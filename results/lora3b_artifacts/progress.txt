@@ -1,0 +1,73 @@
+2026-11-28T16:44:53Z boot; code 22629bf train_lora: compute logits only for the answer positions (same loss, far less memory)
+2026-11-28T16:44:55Z start setup
+2026-11-28T16:53:53Z done setup
+2026-11-28T16:53:56Z start smoke-datagen
+2026-11-28T16:55:52Z done smoke-datagen
+2026-11-28T16:55:56Z start smoke-build
+2026-11-28T16:56:04Z done smoke-build
+2026-11-28T16:56:14Z start smoke-train-sa
+2026-11-28T16:57:23Z done smoke-train-sa
+2026-11-28T16:57:32Z start smoke-train-offense
+2026-11-28T16:58:28Z done smoke-train-offense
+2026-11-28T16:58:37Z start smoke-train-position
+2026-11-28T16:59:36Z done smoke-train-position
+2026-11-28T16:59:44Z start smoke-train-safety
+2026-11-28T17:00:44Z done smoke-train-safety
+2026-11-28T17:00:54Z start smoke-train-coordinator
+2026-11-28T17:02:14Z done smoke-train-coordinator
+2026-11-28T17:02:23Z start smoke-modelfile
+2026-11-28T17:02:24Z done smoke-modelfile
+2026-11-28T17:02:31Z start smoke-convert-base
+2026-11-28T17:04:59Z FAILED smoke-convert-base (exit 141):     template source     go_template        Capabilities     completion         tools           
+2026-11-28T17:05:01Z STATUS FAILED:smoke-convert-base
+2026-11-28T17:07:11Z boot; code 60115fc gcp/convert_one: avoid SIGPIPE from 'ollama show | head' under pipefail
+2026-11-28T17:07:13Z start smoke-convert-base
+2026-11-28T17:10:07Z done smoke-convert-base
+2026-11-28T17:10:14Z start smoke-convert-sa
+2026-11-28T17:12:59Z done smoke-convert-sa
+2026-11-28T17:13:06Z start smoke-convert-offense
+2026-11-28T17:15:51Z done smoke-convert-offense
+2026-11-28T17:15:58Z start smoke-convert-position
+2026-11-28T17:18:43Z done smoke-convert-position
+2026-11-28T17:18:51Z start smoke-convert-safety
+2026-11-28T17:21:36Z done smoke-convert-safety
+2026-11-28T17:21:44Z start smoke-convert-coordinator
+2026-11-28T17:24:28Z done smoke-convert-coordinator
+2026-11-28T17:24:36Z start smoke-gate
+2026-11-28T17:30:19Z done smoke-gate: Geometric rule (no LLM)    agrees with Stat 20.0% (0.081, 0.416), fallbacks 0.0%, 0.0 calls|SA base                    agrees with Stat 20.0% (0.081, 0.416), fallbacks 0.0%, 1.0 calls|SA base, our conversion    agrees with Stat 20.0% (0.081, 0.416), fallbacks 0.0%, 1.05 calls|SA LoRA                    agrees with Stat 15.0% (0.052, 0.36), fallbacks 0.0%, 1.05 calls|MA base                    agrees with Stat 20.0% (0.081, 0.416), fallbacks 0.0%, 3.85 calls | first pick = role label: offense 25%, position 20%, safety 25%|MA LoRA                    agrees with Stat 20.0% (0.081, 0.416), fallbacks 0.0%, 3.75 calls | first pick = role label: offense 25%, position 15%, safety 25%|GATE_NOT_APPLIED|
+2026-11-28T17:30:26Z start smoke-check
+2026-11-28T17:34:09Z done smoke-check
+2026-11-28T17:34:20Z start smoke-check-verify
+2026-11-28T17:34:21Z done smoke-check-verify
+2026-11-28T17:34:32Z smoke pass complete
+2026-11-28T17:34:33Z start full-datagen
+2026-11-28T18:57:53Z done full-datagen
+2026-11-28T18:58:05Z start full-build
+2026-11-28T18:58:18Z done full-build
+2026-11-28T18:58:35Z start full-train-sa
+2026-11-28T21:01:48Z done full-train-sa
+2026-11-28T21:02:04Z start full-train-offense
+2026-11-28T22:46:09Z done full-train-offense
+2026-11-28T22:46:24Z start full-train-position
+2026-11-29T00:33:45Z done full-train-position
+2026-11-29T00:34:00Z start full-train-safety
+2026-11-29T02:24:14Z done full-train-safety
+2026-11-29T02:24:29Z start full-train-coordinator
+2026-11-29T04:17:19Z done full-train-coordinator
+2026-11-29T04:17:34Z start full-modelfile
+2026-11-29T04:17:35Z done full-modelfile
+2026-11-29T04:17:49Z start full-convert-base
+2026-11-29T04:20:16Z done full-convert-base
+2026-11-29T04:20:30Z start full-convert-sa
+2026-11-29T04:23:14Z done full-convert-sa
+2026-11-29T04:23:27Z start full-convert-offense
+2026-11-29T04:26:12Z done full-convert-offense
+2026-11-29T04:26:26Z start full-convert-position
+2026-11-29T04:29:10Z done full-convert-position
+2026-11-29T04:29:24Z start full-convert-safety
+2026-11-29T04:32:12Z done full-convert-safety
+2026-11-29T04:32:26Z start full-convert-coordinator
+2026-11-29T04:35:11Z done full-convert-coordinator
+2026-11-29T04:35:27Z start full-gate
+2026-11-29T04:57:49Z full-gate: Geometric rule (no LLM)    agrees with Stat 16.5% (0.12, 0.223), fallbacks 0.0%, 0.0 calls|SA base                    agrees with Stat 15.0% (0.107, 0.206), fallbacks 0.5%, 1.01 calls|SA base, our conversion    agrees with Stat 15.0% (0.107, 0.206), fallbacks 0.5%, 1.04 calls|SA LoRA                    agrees with Stat 19.0% (0.142, 0.25), fallbacks 0.0%, 1.0 calls|MA base                    agrees with Stat 16.0% (0.116, 0.217), fallbacks 0.0%, 3.94 calls | first pick = role label: offense 14%, position 10%, safety 24%|MA LoRA                    agrees with Stat 9.0% (0.058, 0.138), fallbacks 0.0%, 3.97 calls | first pick = role label: offense 34%, position 22%, safety 20%|GATE_FAIL|
+2026-11-29T04:57:53Z STATUS GATE_FAIL

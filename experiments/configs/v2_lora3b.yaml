@@ -1,0 +1,16 @@
+# LoRA 3B test games (docs/PLAN_LORA_3B.md, section 5): same as v2_main at zero noise, but SA
+# and every MA role use their own fine-tuned Qwen 2.5 3B (Ollama models built by gcp/pipeline.sh).
+exp_id: v2_lora3b
+pairings:
+  - [stat, sa]
+  - [stat, ma]
+seeds: {start: 9000, count: 30}
+noise_levels: [none]
+max_shots: 150
+prep: {n_forecast: 3, forecast_noise: low}
+workers: 2
+policy_kwargs:
+  sa: {llm: ollama, model: "cuemind-sa"}
+  ma:
+    llm: ollama
+    role_models: {offense: "cuemind-offense", position: "cuemind-position", safety: "cuemind-risk", coordinator: "cuemind-coordinator"}

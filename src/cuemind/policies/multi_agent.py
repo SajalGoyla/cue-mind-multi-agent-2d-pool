@@ -6,7 +6,7 @@ from __future__ import annotations
 import time
 
 from cuemind.agents.common import sum_usage
-from cuemind.agents.graph_multi import build_graph
+from cuemind.agents.graph_multi import build_graph, role_clients
 from cuemind.llm import promptlib as P
 from cuemind.llm.client import LLMClient
 from cuemind.policies.base import Decision, DecisionContext, fallback_choice, intent_of
@@ -15,7 +15,10 @@ from cuemind.policies.base import Decision, DecisionContext, fallback_choice, in
 class MultiAgent:
     name = "MA"
 
-    def __init__(self, client: LLMClient):
+    def __init__(self, client: LLMClient | dict[str, LLMClient]):
+        """`client`: one client for all roles, or one per role (offense, position, safety,
+        coordinator)."""
+        role_clients(client)  # fail early if a role has no client
         self.client = client
         self._graphs: dict[str, object] = {}  # one compiled graph per information level
 

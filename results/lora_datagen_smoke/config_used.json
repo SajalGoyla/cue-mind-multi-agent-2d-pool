@@ -1,0 +1,39 @@
+{
+  "config": {
+    "exp_id": "lora_datagen",
+    "pairings": [
+      [
+        "stat",
+        "stat"
+      ]
+    ],
+    "seeds": {
+      "start": 20000,
+      "count": 300
+    },
+    "noise_levels": [
+      "none"
+    ],
+    "max_shots": 150,
+    "prep": {
+      "n_forecast": 3,
+      "forecast_noise": "low"
+    },
+    "workers": 8
+  },
+  "seeds": [
+    20000,
+    20001,
+    20002,
+    20003,
+    20004,
+    20005
+  ],
+  "git_commit": "22629bf",
+  "prep": {
+    "n_forecast": 3,
+    "forecast_noise": "low",
+    "max_pots": 12,
+    "max_safeties": 3
+  }
+}
