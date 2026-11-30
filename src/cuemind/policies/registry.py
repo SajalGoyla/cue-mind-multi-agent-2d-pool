@@ -20,6 +20,7 @@ from typing import Any
 
 from cuemind.policies.rule_bot import RuleBot
 from cuemind.policies.search_bot import SearchBot
+from cuemind.policies.stat_plus import VARIANTS as STATPLUS_VARIANTS, StatPlus
 from cuemind.policies.simple_bots import GeometricBot
 
 
@@ -60,6 +61,8 @@ def _ma(**kw):
 _BUILDERS = {
     "stat": lambda **kw: SearchBot(),
     "b1": lambda **kw: GeometricBot(),
+    **{name: (lambda cfg, name: (lambda **kw: StatPlus(cfg, name=name)))(cfg, name)
+       for name, cfg in STATPLUS_VARIANTS.items()},
     "rule": lambda **kw: RuleBot(),
     "sa": _sa,
     "ma": _ma,

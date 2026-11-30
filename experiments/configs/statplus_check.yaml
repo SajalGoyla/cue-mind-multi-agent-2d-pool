@@ -1,0 +1,12 @@
+# Stat+ go/no-go check (docs/PLAN_STAT_PLUS.md): does a stronger simulation player beat Stat?
+# Bots only, dev seeds (never the 9000+ test seeds), zero playing noise, seats swapped,
+# the v3-B menu (forecasts at low noise, 3 strokes per shot) for both players.
+exp_id: statplus_check
+pairings:
+  - [statp_rla, stat]
+  - [statp_r, stat]
+seeds: {start: 7000, count: 30}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 4
