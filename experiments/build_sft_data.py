@@ -106,7 +106,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="logs used only to check prompts (never as training data)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--teacher-labels", default=None,
+                    help="Stat+ label file (docs/PLAN_STAT_PLUS.md); default: Stat's choice")
     a = ap.parse_args(argv)
+    from cuemind.train.labels import set_teacher
+    set_teacher(a.teacher_labels)
     gate_seeds = seed_range(a.gate_seeds)
     assert not set(gate_seeds) & set(TEST_SEEDS)
 

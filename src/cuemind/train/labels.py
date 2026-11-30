@@ -58,11 +58,36 @@ class Labels:
         return len({v[0] for v in self.top.values()}) == 1
 
 
-def labels(cands: list[Candidate], k: int = K) -> Labels:
+# Optional teacher (docs/PLAN_STAT_PLUS.md): Stat+ labels keyed by "game_id:shot_index".
+_TEACHER: dict[str, dict] = {}
+
+
+def set_teacher(path: str | None) -> int:
+    """Load Stat+ labels (experiments/relabel_statplus.py output). With a teacher loaded, the
+    overall best shot and the scores (`ev`) come from the teacher for every position it covers;
+    the specialists' per-role targets stay Stat's decomposition of the prompt's forecasts."""
+    import json
+    from pathlib import Path
+
+    _TEACHER.clear()
+    if path:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            x = json.loads(line)
+            _TEACHER[f"{x['game_id']}:{x['shot_index']}"] = x
+    return len(_TEACHER)
+
+
+def labels(cands: list[Candidate], k: int = K, tag: str | None = None) -> Labels:
     p = {c.shot_id: parts(c) for c in cands}
     ids = sorted(p)
     top = {"offense": sorted(ids, key=lambda s: (-p[s].offense, s))[:k],
            "position": sorted(ids, key=lambda s: (-p[s].position, s))[:k],
            "safety": sorted(ids, key=lambda s: (p[s].risk, s))[:k]}  # "safety" = the risk role
     ev = {s: p[s].ev for s in ids}
+    t = _TEACHER.get(tag) if tag else None
+    if t is not None and set(t["final"]) == set(ids):
+        ev = {s: float(t["final"][s]) for s in ids}
+        return Labels(best=t["label"], top=top, ev=ev)
+    if _TEACHER and tag is not None:
+        raise KeyError(f"teacher labels missing or stale for {tag}")
     return Labels(best=min(ids, key=lambda s: (-ev[s], s)), top=top, ev=ev)

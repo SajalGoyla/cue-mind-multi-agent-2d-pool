@@ -83,7 +83,7 @@ def examples(ctx: DecisionContext, info: str = "geometry",
     coordinator's example uses perfect nominations (the v2 run); otherwise it is left out and
     built later from the trained specialists' real nominations (coordinator_example)."""
     ctx = with_info(ctx, info)
-    lab = labels(ctx.candidates)
+    lab = labels(ctx.candidates, tag=ctx.request_tag)
     ctx_text = P.decision_context_text(ctx.state, ctx.candidates, ctx.history, ctx.ball_in_hand)
     out = {"sa": _msgs(P.system_single(info), P.user_single(ctx_text),
                        {"shot_id": lab.best, "rationale": sa_rationale(lab)}, SingleDecision)}

@@ -66,6 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--roles", required=True, help="offense,position,risk model names")
     ap.add_argument("--info", default="forecasts")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--teacher-labels", default=None,
+                    help="Stat+ label file (docs/PLAN_STAT_PLUS.md); default: Stat's choice")
     ap.add_argument("--max-examples", type=int, default=3000)
     ap.add_argument("--limit", type=int, default=0, help="use only the first N positions (smoke runs)")
     ap.add_argument("--workers", type=int, default=8)
@@ -73,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--llm", default="ollama")
     ap.add_argument("--fake-modes", default="best,best,best", help="offline tests: FakeLLM mode per role")
     a = ap.parse_args(argv)
+    from cuemind.train.labels import set_teacher
+    set_teacher(a.teacher_labels)
 
     names, modes = a.roles.split(","), a.fake_modes.split(",")
     clients = {role: make_llm_client(llm=a.llm, model=m, fake_mode=f)
@@ -86,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         ctx = context(r, a.info)
         cap = CaptureCoordinator()
         dec = MultiAgent({**clients, "coordinator": cap}).decide(ctx)
-        lab = labels(ctx.candidates)
+        lab = labels(ctx.candidates, tag=f"{r['game_id']}:{r['shot_index']}")
         shortlists = dec.trace.get("shortlists", {})
         nominated = sorted({p["shot_id"] for sl in shortlists.values() for p in sl})
         out = {"game_id": r["game_id"], "shot_index": r["shot_index"], "shortlists": shortlists,

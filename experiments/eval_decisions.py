@@ -118,7 +118,8 @@ def evaluate(name: str, info: str, policy, rows: list[dict], workers: int) -> tu
         decs = list(ex.map(one, rows))
     picks = []
     for r, d in zip(rows, decs):
-        lab = labels([Candidate.model_validate(c) for c in r["candidates"]])
+        lab = labels([Candidate.model_validate(c) for c in r["candidates"]],
+                     tag=f"{r['game_id']}:{r['shot_index']}")
         sl = d.trace.get("shortlists") if d.trace else None
         picks.append({"system": name, "pos": f"{r['game_id']}:{r['shot_index']}", "shot_id": d.shot_id,
                       "best": lab.best, "hit": d.shot_id == lab.best,
@@ -161,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--positions", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--teacher-labels", default=None,
+                    help="Stat+ label file (docs/PLAN_STAT_PLUS.md); default: Stat's choice")
     ap.add_argument("--system", action="append", default=[], help="name|sa or ma|geometry or forecasts|model(s)")
     ap.add_argument("--compare", action="append", default=[], help="A,B (system names)")
     ap.add_argument("--control", action="append", default=[], help="A,B: must not differ (technical check)")
@@ -169,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--llm", default="ollama", help="ollama, or fake (offline test)")
     ARGS = a = ap.parse_args(argv)
+    from cuemind.train.labels import set_teacher
+    set_teacher(a.teacher_labels)
 
     rows = [json.loads(line) for line in open(a.positions, encoding="utf-8") if line.strip()]
     if a.limit:
