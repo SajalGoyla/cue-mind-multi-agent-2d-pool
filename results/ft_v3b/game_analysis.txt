@@ -1,0 +1,100 @@
+720 games, 4545 LLM decisions, 5203 Stat decisions (all valued with the stored forecasts)
+
+1) Shot selection (all decisions in the games; pots only for speed, pot chance and next-shot ease)
+   SA, numbers hidden, prompted       n  724  Stat's best  15%  regret 0.417 (pot chance 0.197 + position 0.104 + risk 0.117)  safeties 24%  soft 54% firm 16%  pot chance 0.76  next-shot ease 0.44  pot success 88%  forecast-risky choices 10.9%
+   SA, numbers hidden, fine-tuned     n  750  Stat's best  21%  regret 0.382 (pot chance 0.157 + position 0.087 + risk 0.137)  safeties 19%  soft 49% firm 24%  pot chance 0.74  next-shot ease 0.44  pot success 87%  forecast-risky choices 12.4%
+   SA, numbers shown, prompted        n  718  Stat's best  30%  regret 0.238 (pot chance 0.102 + position 0.070 + risk 0.066)  safeties 22%  soft 49% firm 21%  pot chance 0.86  next-shot ease 0.51  pot success 92%  forecast-risky choices 8.4%
+   SA, numbers shown, fine-tuned      n  827  Stat's best  85%  regret 0.011 (pot chance 0.002 + position 0.002 + risk 0.007)  safeties 15%  soft 43% firm 28%  pot chance 0.96  next-shot ease 0.62  pot success 95%  forecast-risky choices 3.4%
+   Team, numbers shown, prompted      n  725  Stat's best  29%  regret 0.177 (pot chance 0.056 + position 0.058 + risk 0.063)  safeties 21%  soft 43% firm 24%  pot chance 0.87  next-shot ease 0.51  pot success 92%  forecast-risky choices 9.0%
+   Team, numbers shown, fine-tuned    n  801  Stat's best  84%  regret 0.012 (pot chance 0.002 + position 0.002 + risk 0.008)  safeties 19%  soft 41% firm 26%  pot chance 0.95  next-shot ease 0.60  pot success 94%  forecast-risky choices 5.1%
+   Stat (all its decisions)           n 5203  Stat's best 100%  regret 0.000 (pot chance 0.000 + position 0.000 + risk 0.000)  safeties 17%  soft 44% firm 26%  pot chance 0.96  next-shot ease 0.62  pot success 94%  forecast-risky choices 3.7%
+
+2) Where the lost value comes from (kind of deviation from Stat's best; share of decisions, EV lost per decision)
+   SA, numbers hidden, prompted       Stat's best 15% (0.000); right pot, other speed/spin 44% (0.209); other ball or pocket 34% (0.125); pot vs safety 6% (0.083)
+   SA, numbers hidden, fine-tuned     Stat's best 21% (0.000); right pot, other speed/spin 51% (0.276); other ball or pocket 28% (0.101); pot vs safety 1% (0.005)
+   SA, numbers shown, prompted        Stat's best 30% (0.000); right pot, other speed/spin 39% (0.115); other ball or pocket 27% (0.071); pot vs safety 4% (0.052)
+   SA, numbers shown, fine-tuned      Stat's best 85% (0.000); right pot, other speed/spin 10% (0.007); other ball or pocket 4% (0.001); pot vs safety 0% (0.002)
+   Team, numbers shown, prompted      Stat's best 29% (0.000); right pot, other speed/spin 45% (0.116); other ball or pocket 25% (0.048); pot vs safety 2% (0.013)
+   Team, numbers shown, fine-tuned    Stat's best 84% (0.000); right pot, other speed/spin 10% (0.007); other ball or pocket 5% (0.003); pot vs safety 0% (0.001)
+   Right pot, other speed/spin: chosen stroke vs Stat's stroke for the same pot
+      SA, numbers hidden, prompted       n 322: pot chance 0.63 vs 0.83, next-shot ease 0.35 vs 0.51, scratch chance 5.2% vs 0.0%
+      SA, numbers hidden, fine-tuned     n 381: pot chance 0.61 vs 0.83, next-shot ease 0.34 vs 0.51, scratch chance 6.9% vs 0.0%
+      SA, numbers shown, prompted        n 278: pot chance 0.75 vs 0.86, next-shot ease 0.38 vs 0.54, scratch chance 2.8% vs 0.0%
+      SA, numbers shown, fine-tuned      n  86: pot chance 0.83 vs 0.84, next-shot ease 0.53 vs 0.56, scratch chance 2.3% vs 0.0%
+      Team, numbers shown, prompted      n 326: pot chance 0.72 vs 0.80, next-shot ease 0.38 vs 0.53, scratch chance 3.1% vs 0.0%
+      Team, numbers shown, fine-tuned    n  84: pot chance 0.79 vs 0.79, next-shot ease 0.46 vs 0.48, scratch chance 2.8% vs 0.4%
+
+3) Picks Stat's best shot, by situation
+   SA, numbers hidden, prompted       open table 11% (regret 0.36, n 54); 3+ balls left 12% (regret 0.42, n 422); 1-2 balls left 21% (regret 0.46, n 146); on the 8 22% (regret 0.61, n 36); ball in hand 20% (regret 0.26, n 66)
+   SA, numbers hidden, fine-tuned     open table 13% (regret 0.22, n 54); 3+ balls left 19% (regret 0.39, n 428); 1-2 balls left 20% (regret 0.45, n 161); on the 8 48% (regret 0.46, n 48); ball in hand 17% (regret 0.26, n 59)
+   SA, numbers shown, prompted        open table 15% (regret 0.26, n 54); 3+ balls left 27% (regret 0.23, n 402); 1-2 balls left 36% (regret 0.26, n 151); on the 8 49% (regret 0.32, n 45); ball in hand 35% (regret 0.14, n 66)
+   SA, numbers shown, fine-tuned      open table 87% (regret 0.01, n 54); 3+ balls left 87% (regret 0.01, n 442); 1-2 balls left 84% (regret 0.02, n 209); on the 8 80% (regret 0.00, n 70); ball in hand 85% (regret 0.00, n 52)
+   Team, numbers shown, prompted      open table 20% (regret 0.15, n 54); 3+ balls left 24% (regret 0.18, n 397); 1-2 balls left 37% (regret 0.19, n 161); on the 8 45% (regret 0.18, n 51); ball in hand 32% (regret 0.12, n 62)
+   Team, numbers shown, fine-tuned    open table 91% (regret 0.01, n 54); 3+ balls left 84% (regret 0.01, n 436); 1-2 balls left 82% (regret 0.01, n 195); on the 8 88% (regret 0.02, n 58); ball in hand 88% (regret 0.00, n 58)
+
+4) List-position bias (the menu is shuffled for every decision; chance accounts for menu length)
+   SA, numbers hidden, prompted       1st listed  11% (chance 13%; when it is not the best 8%)   2nd listed  29% (chance 12%; when not the best 27%)
+   SA, numbers hidden, fine-tuned     1st listed  54% (chance 13%; when it is not the best 48%)   2nd listed  15% (chance 12%; when not the best 15%)
+   SA, numbers shown, prompted        1st listed  14% (chance 13%; when it is not the best 9%)   2nd listed  25% (chance 12%; when not the best 21%)
+   SA, numbers shown, fine-tuned      1st listed  16% (chance 13%; when it is not the best 1%)   2nd listed  11% (chance 11%; when not the best 2%)
+   Team, numbers shown, prompted      1st listed  14% (chance 14%; when it is not the best 8%)   2nd listed  35% (chance 12%; when not the best 32%)
+   Team, numbers shown, fine-tuned    1st listed  19% (chance 14%; when it is not the best 3%)   2nd listed  14% (chance 11%; when not the best 3%)
+   Stat                               1st listed  17% (chance 13%; when it is not the best 0%)   2nd listed  11% (chance 11%; when not the best 0%)
+   Stat's best is tied with another shot in 11% of positions; the label then goes to the lowest id, which a model that cannot see the numbers can pick up as 'choose the first listed'.
+
+5) What the prompted single agent (numbers shown) writes as its reason
+   quotes a percentage in 50% of reasons; the first quoted number is the chosen shot's pot chance in 93% of those
+   mentions position or next shot 84%, scratch 69%, the opponent 87%
+
+6) The team: nominations and the coordinator
+   Team, numbers shown, prompted      specialists unanimous 44%; Stat's best nominated 74%, chosen 29% (nominated but passed over 45%); chosen shot = first pick of offense 67%, position 67%, safety 58%
+   Team, numbers shown, fine-tuned    specialists unanimous 29%; Stat's best nominated 100%, chosen 84% (nominated but passed over 15%); chosen shot = first pick of offense 43%, position 79%, safety 45%
+
+7) Fouls per 100 decisions (LLM | Stat in the same games); share of fouls the forecast did not foresee
+   SA, numbers hidden, prompted       scratch 4.6, wrong ball first 2.3 | Stat 3.3, 3.3; forecast said no foul for 34% of the LLM's fouls
+   SA, numbers hidden, fine-tuned     scratch 5.5, wrong ball first 2.5 | Stat 3.3, 2.5; forecast said no foul for 25% of the LLM's fouls
+   SA, numbers shown, prompted        scratch 4.6, wrong ball first 2.8 | Stat 4.0, 3.1; forecast said no foul for 49% of the LLM's fouls
+   SA, numbers shown, fine-tuned      scratch 3.4, wrong ball first 2.5 | Stat 3.8, 2.2; forecast said no foul for 47% of the LLM's fouls
+   Team, numbers shown, prompted      scratch 3.7, wrong ball first 2.9 | Stat 3.7, 2.9; forecast said no foul for 44% of the LLM's fouls
+   Team, numbers shown, fine-tuned    scratch 3.5, wrong ball first 3.1 | Stat 4.0, 2.6; forecast said no foul for 43% of the LLM's fouls
+   Stat: the forecast said no foul for 52% of its own fouls
+
+8) How the LLM's games end (of 120) and win rate by who breaks
+   SA, numbers hidden, prompted       LLM wins: pots the 8 23, Stat fouls on the 8 7 | Stat wins: pots the 8 86, LLM fouls on the 8 4 | win rate when the LLM breaks 23%, when Stat breaks 27%
+   SA, numbers hidden, fine-tuned     LLM wins: pots the 8 32, Stat fouls on the 8 7 | Stat wins: pots the 8 69, LLM fouls on the 8 12 | win rate when the LLM breaks 30%, when Stat breaks 35%
+   SA, numbers shown, prompted        LLM wins: pots the 8 31, Stat fouls on the 8 10 | Stat wins: pots the 8 72, LLM fouls on the 8 7 | win rate when the LLM breaks 40%, when Stat breaks 28%
+   SA, numbers shown, fine-tuned      LLM wins: pots the 8 61, Stat fouls on the 8 4 | Stat wins: pots the 8 47, LLM fouls on the 8 8 | win rate when the LLM breaks 52%, when Stat breaks 57%
+   Team, numbers shown, prompted      LLM wins: pots the 8 41, Stat fouls on the 8 5 | Stat wins: pots the 8 65, LLM fouls on the 8 9 | win rate when the LLM breaks 38%, when Stat breaks 38%
+   Team, numbers shown, fine-tuned    LLM wins: pots the 8 44, Stat fouls on the 8 10 | Stat wins: pots the 8 62, LLM fouls on the 8 4 | win rate when the LLM breaks 37%, when Stat breaks 53%
+
+9) Turns at the table (95 % interval over seeds)
+   SA, numbers hidden, prompted       259 turns; balls per turn 1.88 [1.69, 2.07]; turns that win the game 9% [6%, 12%]; wins on the turn after Stat hands over 12% [8%, 16%]; Stat wins on the turn after the LLM hands over 35% [30%, 40%]
+      how its turns end: safety 59%, foul 19%, miss 12%, win 9%, loss 2%
+   SA, numbers hidden, fine-tuned     256 turns; balls per turn 2.05 [1.87, 2.24]; turns that win the game 12% [9%, 16%]; wins on the turn after Stat hands over 16% [11%, 20%]; Stat wins on the turn after the LLM hands over 30% [25%, 36%]
+      how its turns end: safety 48%, foul 21%, miss 14%, win 12%, loss 5%
+   SA, numbers shown, prompted        238 turns; balls per turn 2.15 [1.94, 2.38]; turns that win the game 13% [9%, 17%]; wins on the turn after Stat hands over 17% [12%, 23%]; Stat wins on the turn after the LLM hands over 34% [28%, 39%]
+      how its turns end: safety 58%, foul 19%, win 13%, miss 7%, loss 3%
+   SA, numbers shown, fine-tuned      226 turns; balls per turn 2.93 [2.60, 3.33]; turns that win the game 27% [22%, 33%]; wins on the turn after Stat hands over 33% [27%, 40%]; Stat wins on the turn after the LLM hands over 27% [21%, 34%]
+      how its turns end: safety 46%, win 27%, foul 18%, miss 5%, loss 4%
+   Team, numbers shown, prompted      238 turns; balls per turn 2.22 [1.95, 2.52]; turns that win the game 17% [13%, 22%]; wins on the turn after Stat hands over 22% [16%, 29%]; Stat wins on the turn after the LLM hands over 32% [27%, 37%]
+      how its turns end: safety 55%, foul 18%, win 17%, miss 7%, loss 4%
+   Team, numbers shown, fine-tuned    235 turns; balls per turn 2.60 [2.30, 2.94]; turns that win the game 19% [14%, 24%]; wins on the turn after Stat hands over 21% [15%, 28%]; Stat wins on the turn after the LLM hands over 30% [24%, 37%]
+      how its turns end: safety 53%, foul 21%, win 19%, miss 6%, loss 2%
+   Stat, all games: balls per turn 2.65; wins on the turn after the LLM hands over 32%
+   Stat wins on its next turn after the LLM's turn ended in: foul 43%, miss 35%, safety 27%
+
+10) Paired seeds: zero noise makes a seed's game identical in two runs until the first different choice
+   SA, numbers shown, prompted vs SA, numbers shown, fine-tuned: identical games 6, diverged 114 (at the LLM's decision #1, median; caused by Stat 0)
+      at the first different choice, the higher-value shot was SA shown tuned's in 91%, SA shown prompted's in 7% (mean EV gap +0.231); games only one won: SA shown prompted 16, SA shown tuned 40 (sign test p = 0.002)
+   SA, numbers hidden, prompted vs SA, numbers shown, prompted: identical games 7, diverged 113 (at the LLM's decision #1, median; caused by Stat 0)
+      at the first different choice, the higher-value shot was SA shown prompted's in 59%, SA hidden prompted's in 38% (mean EV gap +0.240); games only one won: SA hidden prompted 15, SA shown prompted 26 (sign test p = 0.117)
+   SA, numbers hidden, fine-tuned vs SA, numbers shown, fine-tuned: identical games 8, diverged 112 (at the LLM's decision #1, median; caused by Stat 0)
+      at the first different choice, the higher-value shot was SA shown tuned's in 94%, SA hidden tuned's in 6% (mean EV gap +0.270); games only one won: SA hidden tuned 17, SA shown tuned 43 (sign test p = 0.001)
+   Team, numbers shown, prompted vs Team, numbers shown, fine-tuned: identical games 8, diverged 112 (at the LLM's decision #1, median; caused by Stat 0)
+      at the first different choice, the higher-value shot was Team shown tuned's in 92%, Team shown prompted's in 7% (mean EV gap +0.171); games only one won: Team shown prompted 28, Team shown tuned 36 (sign test p = 0.382)
+   SA, numbers shown, prompted vs Team, numbers shown, prompted: identical games 9, diverged 111 (at the LLM's decision #1, median; caused by Stat 0)
+      at the first different choice, the higher-value shot was Team shown prompted's in 54%, SA shown prompted's in 40% (mean EV gap +0.171); games only one won: SA shown prompted 24, Team shown prompted 29 (sign test p = 0.583)
+   SA, numbers shown, fine-tuned vs Team, numbers shown, fine-tuned: identical games 35, diverged 85 (at the LLM's decision #2, median; caused by Stat 0)
+      at the first different choice, the higher-value shot was Team shown tuned's in 45%, SA shown tuned's in 51% (mean EV gap -0.006); games only one won: SA shown tuned 25, Team shown tuned 14 (sign test p = 0.108)
+
+Figures: results/figures/ft_v3b_lost_value.png, results/figures/ft_v3b_list_position.png, results/figures/ft_v3b_turns.png, results/figures/ft_v3b_divergence.png
