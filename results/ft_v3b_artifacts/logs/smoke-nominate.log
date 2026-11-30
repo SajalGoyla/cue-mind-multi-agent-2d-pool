@@ -1,0 +1,12 @@
+12 positions, 10 coordinator examples
+24 positions, 15 coordinator examples
+{
+  "positions": 24,
+  "coordinator_examples": 12,
+  "unanimous": 0.375,
+  "fallback": 0.0,
+  "stat_best_nominated": 0.875,
+  "offense_first_matches_label": 0.583,
+  "position_first_matches_label": 0.417,
+  "safety_first_matches_label": 0.5
+}

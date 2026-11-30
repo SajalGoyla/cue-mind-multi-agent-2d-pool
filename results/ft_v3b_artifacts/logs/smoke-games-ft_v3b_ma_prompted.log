@@ -1,0 +1,6 @@
+2 games in total, 0 already done, 2 to run with 8 workers
+[1/2] ft_v3b_ma_prompted_smoke_stat_vs_ma_none_s9000: finished winner=P1 shots=16 (2.0 min left)
+[2/2] ft_v3b_ma_prompted_smoke_ma_vs_stat_none_s9000: finished winner=P2 shots=18 (0.0 min left)
+noise system opponent  games  win_rate  win_rate_ci  paired_mean  sign_test_p  mean_shots  pot_success  fouls_per_game  safety_rate  errors  shot_cap
+ none   stat       ma      2       1.0 (0.342, 1.0)          1.0          1.0        17.0        1.000             0.0        0.176       0         0
+ none     ma     stat      2       0.0 (0.0, 0.658)         -1.0          1.0        17.0        0.917             0.5        0.200       0         0

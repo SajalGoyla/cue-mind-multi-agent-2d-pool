@@ -1,0 +1,8 @@
+The cache for model files in Transformers v4.22.0 has been updated. Migrating your old cache. This is a one-time only operation. You can interrupt this and resume the migration later on by calling `transformers.utils.move_cache()`.
+0it [00:00, ?it/s]0it [00:00, ?it/s]
+24 examples (0 longer than 4608 dropped), 24 micro-batches, 2 optimizer steps, 61984 tokens, device cuda
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.21it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.56it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.50it/s]
+logits only for answer positions: num_logits_to_keep
+trainable params: 29,933,568 || all params: 3,115,872,256 || trainable%: 0.9607
+step 2/2 loss 2.2508 lr 2.00e-05 1027 tok/s, eta 0.0 min
+saved /opt/cm/work_smoke/adapters/sa_v3b after 2 steps, 1.0 min

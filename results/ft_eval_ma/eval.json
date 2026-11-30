@@ -1,0 +1,161 @@
+{
+  "positions_file": "/opt/cm/work/sft/gate.jsonl",
+  "n": 398,
+  "results": [
+    {
+      "system": "Geometric rule (no LLM)",
+      "info": "geometry",
+      "positions": 398,
+      "agree_best": 0.166,
+      "agree_best_ci": [
+        0.133,
+        0.206
+      ],
+      "regret": 0.4111,
+      "regret_ci": [
+        0.3558,
+        0.469
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 0.0,
+      "cached_calls": 0
+    },
+    {
+      "system": "Numbers-only rule (no LLM)",
+      "info": "forecasts",
+      "positions": 398,
+      "agree_best": 0.98,
+      "agree_best_ci": [
+        0.961,
+        0.99
+      ],
+      "regret": 0.0,
+      "regret_ci": [
+        0.0,
+        0.0001
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 0.0,
+      "cached_calls": 0
+    },
+    {
+      "system": "SA-v3B prompted",
+      "info": "forecasts",
+      "positions": 398,
+      "agree_best": 0.259,
+      "agree_best_ci": [
+        0.218,
+        0.304
+      ],
+      "regret": 0.2766,
+      "regret_ci": [
+        0.2331,
+        0.3233
+      ],
+      "fallback_rate": 0.003,
+      "calls_per_decision": 1.02,
+      "cached_calls": 404
+    },
+    {
+      "system": "SA-v3B fine-tuned",
+      "info": "forecasts",
+      "positions": 398,
+      "agree_best": 0.832,
+      "agree_best_ci": [
+        0.792,
+        0.865
+      ],
+      "regret": 0.0108,
+      "regret_ci": [
+        0.0058,
+        0.0169
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 1.0,
+      "cached_calls": 398
+    },
+    {
+      "system": "MA-v3B prompted",
+      "info": "forecasts",
+      "positions": 398,
+      "agree_best": 0.254,
+      "agree_best_ci": [
+        0.214,
+        0.299
+      ],
+      "regret": 0.1756,
+      "regret_ci": [
+        0.1454,
+        0.209
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 3.66,
+      "cached_calls": 46,
+      "offense_first_agree": 0.43,
+      "position_first_agree": 0.289,
+      "safety_first_agree": 0.42,
+      "unanimous_rate": 0.455,
+      "stat_best_nominated": 0.741
+    },
+    {
+      "system": "MA-v3B fine-tuned",
+      "info": "forecasts",
+      "positions": 398,
+      "agree_best": 0.844,
+      "agree_best_ci": [
+        0.805,
+        0.877
+      ],
+      "regret": 0.0095,
+      "regret_ci": [
+        0.0056,
+        0.0142
+      ],
+      "fallback_rate": 0.0,
+      "calls_per_decision": 3.75,
+      "cached_calls": 0,
+      "offense_first_agree": 1.0,
+      "position_first_agree": 0.884,
+      "safety_first_agree": 0.937,
+      "unanimous_rate": 0.251,
+      "stat_best_nominated": 1.0
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "MA-v3B fine-tuned",
+      "b": "MA-v3B prompted",
+      "agree_diff": 0.59,
+      "mcnemar_p": 0.0,
+      "regret_diff": -0.1661,
+      "regret_diff_ci": [
+        -0.1995,
+        -0.1359
+      ]
+    },
+    {
+      "a": "MA-v3B fine-tuned",
+      "b": "SA-v3B fine-tuned",
+      "agree_diff": 0.013,
+      "mcnemar_p": 0.62541,
+      "regret_diff": -0.0013,
+      "regret_diff_ci": [
+        -0.0077,
+        0.005
+      ]
+    },
+    {
+      "a": "MA-v3B prompted",
+      "b": "SA-v3B prompted",
+      "agree_diff": -0.005,
+      "mcnemar_p": 0.9036,
+      "regret_diff": -0.101,
+      "regret_diff_ci": [
+        -0.1451,
+        -0.0595
+      ]
+    }
+  ],
+  "controls": [],
+  "technical_failures": []
+}

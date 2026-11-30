@@ -1,0 +1,30 @@
+200 positions, 146 coordinator examples
+400 positions, 286 coordinator examples
+600 positions, 429 coordinator examples
+800 positions, 587 coordinator examples
+1000 positions, 743 coordinator examples
+1200 positions, 888 coordinator examples
+1400 positions, 1038 coordinator examples
+1600 positions, 1177 coordinator examples
+1800 positions, 1330 coordinator examples
+2000 positions, 1487 coordinator examples
+2200 positions, 1636 coordinator examples
+2400 positions, 1780 coordinator examples
+2600 positions, 1926 coordinator examples
+2800 positions, 2071 coordinator examples
+3000 positions, 2225 coordinator examples
+3200 positions, 2373 coordinator examples
+3400 positions, 2527 coordinator examples
+3600 positions, 2664 coordinator examples
+3800 positions, 2801 coordinator examples
+4000 positions, 2950 coordinator examples
+{
+  "positions": 4000,
+  "coordinator_examples": 2950,
+  "unanimous": 0.263,
+  "fallback": 0.0,
+  "stat_best_nominated": 0.995,
+  "offense_first_matches_label": 1.0,
+  "position_first_matches_label": 0.885,
+  "safety_first_matches_label": 0.954
+}
