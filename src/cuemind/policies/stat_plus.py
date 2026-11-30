@@ -162,4 +162,10 @@ VARIANTS = {
     "statp_rl": StatPlusConfig(refine=True, lookahead=True),
     "statp_ra": StatPlusConfig(refine=True, adaptive=True),
     "statp_rla": StatPlusConfig(refine=True, lookahead=True, adaptive=True),
+    # round 2 (PLAN_STAT_PLUS.md step 1): a larger budget, and test strokes that use the real
+    # playing noise ("knows its own skill"; at zero noise one exact stroke per shot suffices)
+    "statp_big": StatPlusConfig(refine=True, lookahead=True, adaptive=True, top_k=6, extra=30,
+                                look_strokes=4),
+    "statp_exact": StatPlusConfig(refine=True, lookahead=True, adaptive=True, top_k=15, extra=1,
+                                  noise="none", look_strokes=1),
 }

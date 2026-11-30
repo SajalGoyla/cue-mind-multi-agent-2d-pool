@@ -1,0 +1,11 @@
+# Stat+ go/no-go, round 2 (docs/PLAN_STAT_PLUS.md step 1): round 1 failed (statp_rla 53%,
+# statp_r 50%). Same seeds and settings; a larger budget, and test strokes at the playing noise.
+exp_id: statplus_check2
+pairings:
+  - [statp_exact, stat]
+  - [statp_big, stat]
+seeds: {start: 7000, count: 30}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 6
