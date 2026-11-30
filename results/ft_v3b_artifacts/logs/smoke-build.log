@@ -1,0 +1,48 @@
+{
+  "n_train_positions": 40,
+  "n_gate_positions": 12,
+  "examples": {
+    "sa": 40,
+    "offense": 40,
+    "position": 40,
+    "safety": 40
+  },
+  "sources": {
+    "zip": [
+      "results/raw_logs_v2.zip",
+      "results/raw_logs_lora_datagen.zip"
+    ],
+    "raw_dir": []
+  },
+  "gate_seeds": "20270-20299",
+  "excluded_test_seeds": "9000-9059",
+  "info": "forecasts",
+  "excluded_runs": [
+    "v2_main",
+    "v2_scale14b",
+    "v3a_main",
+    "v3b_main"
+  ],
+  "check_zip": [
+    "results/raw_logs_v3.zip"
+  ],
+  "prompt_version": "b887c122cdd6",
+  "stats": {
+    "prompts_checked_forecasts": 1763,
+    "from_Stat": 5603,
+    "prompts_checked_geometry": 382,
+    "from_MA": 101,
+    "skipped_dup_or_no_forecast": 571,
+    "from_SA": 206,
+    "skipped_test": 4582,
+    "from_B1_geometric": 739
+  },
+  "sha256_16": {
+    "gate.jsonl": "225ed9cfa8ffbfdd",
+    "offense.jsonl": "221815614592719d",
+    "position.jsonl": "eafd0b7b57a37bba",
+    "sa.jsonl": "9911d36ca7b1f519",
+    "safety.jsonl": "4156d7469ac24106",
+    "train_positions.jsonl": "b871dcee9cee757a"
+  }
+}

@@ -1,0 +1,14 @@
+Held-out positions: 12
+Geometric rule (no LLM)        picks Stat's best 8.3% [0.015, 0.354], EV regret 0.344 [0.1551, 0.5541], fallbacks 0.0%, 0.0 calls
+Numbers-only rule (no LLM)     picks Stat's best 83.3% [0.552, 0.953], EV regret 0.000 [0.0, 0.0002], fallbacks 0.0%, 0.0 calls
+SA-v2 prompted                 picks Stat's best 16.7% [0.047, 0.448], EV regret 0.287 [0.1227, 0.474], fallbacks 0.0%, 1.0 calls
+SA-v2 fine-tuned               picks Stat's best 0.0% [0.0, 0.242], EV regret 0.299 [0.139, 0.483], fallbacks 0.0%, 1.0 calls
+SA-v3B prompted                picks Stat's best 25.0% [0.089, 0.532], EV regret 0.210 [0.032, 0.42], fallbacks 0.0%, 1.0 calls
+SA-v3B prompted (our conversion) picks Stat's best 16.7% [0.047, 0.448], EV regret 0.210 [0.0593, 0.4016], fallbacks 0.0%, 1.0 calls
+SA-v3B fine-tuned              picks Stat's best 16.7% [0.047, 0.448], EV regret 0.179 [0.0529, 0.3631], fallbacks 0.0%, 1.08 calls
+SA-v3B fine-tuned vs SA-v3B prompted: agreement -8.3% (McNemar p = 1.0000), regret -0.031 [-0.1438, 0.0402]
+SA-v2 fine-tuned vs SA-v2 prompted: agreement -16.7% (McNemar p = 0.5000), regret +0.013 [-0.0668, 0.0917]
+SA-v3B prompted vs SA-v2 prompted: agreement +8.3% (McNemar p = 1.0000), regret -0.077 [-0.2105, 0.0349]
+SA-v3B fine-tuned vs SA-v2 fine-tuned: agreement +16.7% (McNemar p = 0.5000), regret -0.121 [-0.261, 0.0274]
+SA-v3B prompted (our conversion) vs SA-v3B prompted: agreement -8.3% (McNemar p = 1.0000), regret -0.000 [-0.0502, 0.041]
+technical checks passed

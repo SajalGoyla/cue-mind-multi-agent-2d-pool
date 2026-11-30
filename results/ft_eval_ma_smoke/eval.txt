@@ -1,0 +1,11 @@
+Held-out positions: 12
+Geometric rule (no LLM)        picks Stat's best 8.3% [0.015, 0.354], EV regret 0.344 [0.1551, 0.5541], fallbacks 0.0%, 0.0 calls
+Numbers-only rule (no LLM)     picks Stat's best 83.3% [0.552, 0.953], EV regret 0.000 [0.0, 0.0002], fallbacks 0.0%, 0.0 calls
+SA-v3B prompted                picks Stat's best 25.0% [0.089, 0.532], EV regret 0.210 [0.032, 0.42], fallbacks 0.0%, 1.0 calls
+SA-v3B fine-tuned              picks Stat's best 16.7% [0.047, 0.448], EV regret 0.179 [0.0529, 0.3631], fallbacks 0.0%, 1.08 calls
+MA-v3B prompted                picks Stat's best 33.3% [0.138, 0.609], EV regret 0.116 [0.0191, 0.289], fallbacks 0.0%, 3.83 calls | first pick = role label: offense 42%, position 33%, safety 42%; unanimous 25%; Stat's best nominated 58%
+MA-v3B fine-tuned              picks Stat's best 25.0% [0.089, 0.532], EV regret 0.059 [0.0235, 0.1002], fallbacks 0.0%, 4.0 calls | first pick = role label: offense 25%, position 42%, safety 33%; unanimous 17%; Stat's best nominated 58%
+MA-v3B fine-tuned vs MA-v3B prompted: agreement -8.3% (McNemar p = 1.0000), regret -0.057 [-0.2289, 0.0565]
+MA-v3B fine-tuned vs SA-v3B fine-tuned: agreement +8.3% (McNemar p = 1.0000), regret -0.120 [-0.2986, -0.0073]
+MA-v3B prompted vs SA-v3B prompted: agreement +8.3% (McNemar p = 1.0000), regret -0.094 [-0.2435, 0.0114]
+technical checks passed
