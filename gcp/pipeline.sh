@@ -7,7 +7,7 @@
 # gs://<bucket>/STATUS (ALL_DONE or FAILED:<stage>), then the VM shuts itself down.
 set -uo pipefail
 B=${1:?usage: pipeline.sh <bucket>}
-BRANCH=lora-v3b
+BRANCH=game-memory  # lora-v3b plus the memory code (unused here) and the cache fix for 8 workers
 ROOT=/opt/cm; REPO=$ROOT/repo; LOGS=$ROOT/logs; STATE=$ROOT/state
 PYG=$REPO/.venv/bin/python; PYT=$ROOT/venv-train/bin/python; HF=$ROOT/hf/qwen2.5-3b-instruct
 BASE=qwen2.5:3b-instruct

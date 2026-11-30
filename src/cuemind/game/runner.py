@@ -86,6 +86,7 @@ def play_game(policies: dict[str, Policy], seed: int, *, noise: str = "medium",
     game_id = game_id or f"{exp_id}_seed{seed}"
     state = start_state if start_state is not None else rack_state(seed)
     history: list[dict] = []
+    game_log: list[dict] = []  # every shot so far, for policies with game memory
     records: list[dict] = []
     fouls: Counter = Counter()
     t_game = time.perf_counter()
@@ -110,7 +111,7 @@ def play_game(policies: dict[str, Policy], seed: int, *, noise: str = "medium",
                 ctx = DecisionContext(state=state, candidates=cands, history=history[-HISTORY_LEN:],
                                       game_id=game_id, rng=rng_for(seed, k, "policy", seat),
                                       ball_in_hand=rec["ball_in_hand"], info=prep.info,
-                                      request_tag=f"{game_id}:{k}")
+                                      request_tag=f"{game_id}:{k}", game_log=list(game_log))
                 t_dec = time.perf_counter()
                 decision = _decide_safely(policies[seat], ctx)
                 decision_s = time.perf_counter() - t_dec
@@ -150,6 +151,13 @@ def play_game(policies: dict[str, Policy], seed: int, *, noise: str = "medium",
                                 "intent": rec["decision"]["intent"],
                                 "result": ("foul: " + j.foul) if j.foul else
                                 ("potted " + ",".join(j.potted) if j.potted else "nothing potted")})
+            game_log.append({
+                "turn": k + 1, "seat": seat, "kind": rec["kind"],
+                "shot": cand.description if rec["kind"] == "decision" else "Break.",
+                "reason": rec["decision"]["rationale"] if rec["kind"] == "decision" else "",
+                "fallback": bool(rec.get("fallback")), "potted": list(j.potted),
+                "called_made": bool(j.called_ball_made), "foul": j.foul, "turn_over": bool(j.turn_over),
+                "cue_end": list(cue_after) if cue_after is not None else None})
             if j.game_over:
                 status, winner = "finished", j.winner
                 break

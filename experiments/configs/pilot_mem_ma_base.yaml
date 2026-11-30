@@ -1,0 +1,13 @@
+# Game-memory pilot (docs/PLAN_MEMORY_PILOT.md). MA without game memory (4 agents, as in every earlier run).
+# Qwen 2.5 3B, v2 information (no forecasts), against Stat, both seats, practice seeds 30000-30019
+# (never used before), zero playing noise.
+exp_id: pilot_mem_ma_base
+pairings:
+  - [stat, ma]
+seeds: {start: 30000, count: 20}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: geometry, n_forecast: 3, forecast_noise: low}
+workers: 8
+policy_kwargs:
+  ma: {llm: ollama, model: "qwen2.5:3b-instruct", memory: false}

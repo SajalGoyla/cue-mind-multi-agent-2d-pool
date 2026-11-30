@@ -1,0 +1,64 @@
+{
+  "config": {
+    "exp_id": "pilot_mem_sa_mem",
+    "pairings": [
+      [
+        "stat",
+        "sa"
+      ]
+    ],
+    "seeds": {
+      "start": 30000,
+      "count": 20
+    },
+    "noise_levels": [
+      "none"
+    ],
+    "max_shots": 150,
+    "prep": {
+      "menu": "forecast",
+      "info": "geometry",
+      "n_forecast": 3,
+      "forecast_noise": "low"
+    },
+    "workers": 8,
+    "policy_kwargs": {
+      "sa": {
+        "llm": "ollama",
+        "model": "qwen2.5:3b-instruct",
+        "memory": true
+      }
+    }
+  },
+  "seeds": [
+    30000,
+    30001,
+    30002,
+    30003,
+    30004,
+    30005,
+    30006,
+    30007,
+    30008,
+    30009,
+    30010,
+    30011,
+    30012,
+    30013,
+    30014,
+    30015,
+    30016,
+    30017,
+    30018,
+    30019
+  ],
+  "git_commit": "e032d83",
+  "prep": {
+    "n_forecast": 3,
+    "forecast_noise": "low",
+    "max_pots": 12,
+    "max_safeties": 3,
+    "menu": "forecast",
+    "info": "geometry"
+  }
+}
