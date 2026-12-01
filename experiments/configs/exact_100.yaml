@@ -1,0 +1,10 @@
+﻿# Does Stat+ "exact" beat Stat at all? Round 2 (seeds 7000-7029) gave 67%, the control on 9000-9029
+# gave 52%. 100 fresh seeds, both seats, zero noise, bots only.
+exp_id: exact_100
+pairings:
+  - [statp_exact, stat]
+seeds: {start: 10000, count: 100}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 6

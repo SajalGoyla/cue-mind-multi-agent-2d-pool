@@ -1,0 +1,10 @@
+﻿# Control for shot_test: statp_exact (all 15 shots tested) on the shot_test seeds. Round 2 gave
+# 67% on seeds 7000-7029; statp_exact6 gave 52% here. Separates seed-set luck from top-6 vs top-15.
+exp_id: shot_test_ctrl
+pairings:
+  - [statp_exact, stat]
+seeds: {start: 9000, count: 30}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 3
