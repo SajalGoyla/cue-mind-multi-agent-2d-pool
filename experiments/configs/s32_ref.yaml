@@ -1,0 +1,11 @@
+﻿# Bot references for s32_shot_test on its extra seeds 9030-9059 (seeds 9000-9029: shot_test and
+# shot_test_ctrl). Zero playing noise, v3-B prep.
+exp_id: s32_ref
+pairings:
+  - [statp_exact, stat]
+  - [statp_exact6, stat]
+seeds: {start: 9030, count: 30}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 6

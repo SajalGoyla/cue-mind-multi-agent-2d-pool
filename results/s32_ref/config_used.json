@@ -1,0 +1,71 @@
+{
+  "config": {
+    "exp_id": "s32_ref",
+    "pairings": [
+      [
+        "statp_exact",
+        "stat"
+      ],
+      [
+        "statp_exact6",
+        "stat"
+      ]
+    ],
+    "seeds": {
+      "start": 9030,
+      "count": 30
+    },
+    "noise_levels": [
+      "none"
+    ],
+    "max_shots": 150,
+    "prep": {
+      "menu": "forecast",
+      "info": "forecasts",
+      "n_forecast": 3,
+      "forecast_noise": "low"
+    },
+    "workers": 6
+  },
+  "seeds": [
+    9030,
+    9031,
+    9032,
+    9033,
+    9034,
+    9035,
+    9036,
+    9037,
+    9038,
+    9039,
+    9040,
+    9041,
+    9042,
+    9043,
+    9044,
+    9045,
+    9046,
+    9047,
+    9048,
+    9049,
+    9050,
+    9051,
+    9052,
+    9053,
+    9054,
+    9055,
+    9056,
+    9057,
+    9058,
+    9059
+  ],
+  "git_commit": "3899602",
+  "prep": {
+    "n_forecast": 3,
+    "forecast_noise": "low",
+    "max_pots": 12,
+    "max_safeties": 3,
+    "menu": "forecast",
+    "info": "forecasts"
+  }
+}
