@@ -1,0 +1,71 @@
+{
+  "config": {
+    "exp_id": "statplus_check2",
+    "pairings": [
+      [
+        "statp_exact",
+        "stat"
+      ],
+      [
+        "statp_big",
+        "stat"
+      ]
+    ],
+    "seeds": {
+      "start": 7000,
+      "count": 30
+    },
+    "noise_levels": [
+      "none"
+    ],
+    "max_shots": 150,
+    "prep": {
+      "menu": "forecast",
+      "info": "forecasts",
+      "n_forecast": 3,
+      "forecast_noise": "low"
+    },
+    "workers": 6
+  },
+  "seeds": [
+    7000,
+    7001,
+    7002,
+    7003,
+    7004,
+    7005,
+    7006,
+    7007,
+    7008,
+    7009,
+    7010,
+    7011,
+    7012,
+    7013,
+    7014,
+    7015,
+    7016,
+    7017,
+    7018,
+    7019,
+    7020,
+    7021,
+    7022,
+    7023,
+    7024,
+    7025,
+    7026,
+    7027,
+    7028,
+    7029
+  ],
+  "git_commit": "dce92c5",
+  "prep": {
+    "n_forecast": 3,
+    "forecast_noise": "low",
+    "max_pots": 12,
+    "max_safeties": 3,
+    "menu": "forecast",
+    "info": "forecasts"
+  }
+}
