@@ -1,0 +1,14 @@
+# Model-size ladder, 32B, experiment 3 (if time allows): v3 condition B (forecasts for everyone,
+# no tool) vs Stat. Same as v3b_main (3B) except the model, zero noise only, 60 seeds.
+exp_id: s32_v3b
+pairings:
+  - [sa, stat]
+  - [ma, stat]
+seeds: {start: 9000, count: 60}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 2
+policy_kwargs:
+  sa: {llm: ollama, model: "qwen2.5:32b-instruct"}
+  ma: {llm: ollama, model: "qwen2.5:32b-instruct"}

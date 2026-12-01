@@ -1,0 +1,14 @@
+# Model-size ladder, 32B (docs/PLAN_SCALE_32B.md), experiment 1: the shot-test tool vs Stat.
+# Same as shot_test.yaml (3B) except the model and 60 seeds instead of 30.
+exp_id: s32_shot_test
+pairings:
+  - [sa_test, stat]
+  - [ma_test, stat]
+seeds: {start: 9000, count: 60}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 2
+policy_kwargs:
+  sa_test: {llm: ollama, model: "qwen2.5:32b-instruct"}
+  ma_test: {llm: ollama, model: "qwen2.5:32b-instruct"}

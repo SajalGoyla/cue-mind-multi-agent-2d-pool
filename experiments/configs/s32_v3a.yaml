@@ -1,0 +1,14 @@
+# Model-size ladder, 32B, experiment 2: v3 condition A (geometry + physics hints, nobody sees
+# forecasts) vs the Rule player. Same as v3a_main (3B) except the model, zero noise only, 60 seeds.
+exp_id: s32_v3a
+pairings:
+  - [sa, rule]
+  - [ma, rule]
+seeds: {start: 9000, count: 60}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: geometric, info: hints}
+workers: 2
+policy_kwargs:
+  sa: {llm: ollama, model: "qwen2.5:32b-instruct"}
+  ma: {llm: ollama, model: "qwen2.5:32b-instruct"}

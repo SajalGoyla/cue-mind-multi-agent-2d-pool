@@ -11,9 +11,9 @@ d, expected, max_fb = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
 games = [json.loads(line) for line in open(f"{d}/games.jsonl") if line.strip()]
 ok = sum(g["status"] in ("finished", "shot_cap") for g in games)
 dec = [r for p in glob.glob(f"{d}/raw/*.jsonl") for r in map(json.loads, open(p))
-       if r["kind"] == "decision" and r["system"] in ("SA", "MA")]
+       if r["kind"] == "decision" and r["system"] in ("SA", "MA", "SA-test", "MA-test")]
 fb = sum(bool(r.get("fallback")) for r in dec) / max(len(dec), 1)
-for system in ("SA", "MA"):
+for system in ("SA", "MA", "SA-test", "MA-test"):
     lat = [r["decision_latency_s"] for r in dec if r["system"] == system]
     if lat:
         print(f"{system}: {len(lat)} decisions, {st.mean(lat):.1f} s/decision")
