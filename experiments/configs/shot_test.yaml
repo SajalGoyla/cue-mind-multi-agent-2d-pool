@@ -1,0 +1,17 @@
+# Shot-test tool (docs/PLAN_SHOT_TEST.md): SA and MA shortlist shots, each shortlisted shot is
+# test-played once (scored like Stat+ "exact"), then SA / MA's coordinator chooses from the
+# results. Same budget (6 tests per decision) for both. statp_exact6 = the same test on Stat's
+# top 6 with no LLM. v3-B information (forecasts for everyone), test seeds, zero playing noise.
+exp_id: shot_test
+pairings:
+  - [statp_exact6, stat]
+  - [sa_test, stat]
+  - [ma_test, stat]
+seeds: {start: 9000, count: 30}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 2
+policy_kwargs:
+  sa_test: {llm: ollama}
+  ma_test: {llm: ollama}

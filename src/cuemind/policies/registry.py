@@ -2,7 +2,8 @@
 
 Names: stat (simulation-based reference player), rule (hint-based reference player, v3-A),
 b1 (easiest pot; pilot only),
-sa (single LLM agent), ma (multi-agent team).
+sa (single LLM agent), ma (multi-agent team),
+sa_test / ma_test (the same with the shot-test tool, budget: tests per decision, default 6).
 
 LLM policies accept keyword arguments from experiment configs:
     llm: "ollama" (default, or CUEMIND_LLM) or "fake" (offline tests)
@@ -59,6 +60,26 @@ def _ma(**kw):
     return MultiAgent({r: make_llm_client(**{**kw, "model": role_models[r]}) for r in ROLES}, memory=memory)
 
 
+def _sa_test(**kw):
+    from cuemind.policies.tool_agents import SingleAgentTest
+
+    budget = int(kw.pop("budget", 6))
+    return SingleAgentTest(make_llm_client(**kw), budget=budget)
+
+
+def _ma_test(**kw):
+    from cuemind.agents.graph_multi import ROLES
+    from cuemind.policies.tool_agents import MultiAgentTest
+
+    budget = int(kw.pop("budget", 6))
+    role_models = kw.pop("role_models", None)
+    if not role_models:
+        return MultiAgentTest(make_llm_client(**kw), budget=budget)
+    if set(role_models) != set(ROLES):
+        raise ValueError(f"role_models needs exactly the roles {ROLES}; got {sorted(role_models)}")
+    return MultiAgentTest({r: make_llm_client(**{**kw, "model": role_models[r]}) for r in ROLES}, budget=budget)
+
+
 _BUILDERS = {
     "stat": lambda **kw: SearchBot(),
     "b1": lambda **kw: GeometricBot(),
@@ -67,6 +88,8 @@ _BUILDERS = {
     "rule": lambda **kw: RuleBot(),
     "sa": _sa,
     "ma": _ma,
+    "sa_test": _sa_test,  # shot-test tool (docs/PLAN_SHOT_TEST.md)
+    "ma_test": _ma_test,
 }
 
 

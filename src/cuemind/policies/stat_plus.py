@@ -168,4 +168,68 @@ VARIANTS = {
                                 look_strokes=4),
     "statp_exact": StatPlusConfig(refine=True, lookahead=True, adaptive=True, top_k=15, extra=1,
                                   noise="none", look_strokes=1),
+    # shot-test baseline (PLAN_SHOT_TEST.md): the same exact test as "exact", on Stat's top 6
+    # only (the LLM agents' test budget), with no LLM
+    "statp_exact6": StatPlusConfig(refine=True, lookahead=True, adaptive=True, top_k=6, extra=1,
+                                   noise="none", look_strokes=1),
 }
+
+
+# --- Shot-test tool for the LLM agents (docs/PLAN_SHOT_TEST.md) -------------------------------
+
+TOOL_CFG = VARIANTS["statp_exact"]
+
+
+def run_shot_test(state: TableState, c: Candidate, key: tuple, w: SearchWeights | None = None,
+                  cfg: StatPlusConfig = TOOL_CFG) -> dict:
+    """One test stroke of a shot, scored exactly like Stat+ "exact" (same lookahead, same
+    situation weights, pooled with the menu forecast). Returns the outcome in words-ready form
+    and the test value. At zero playing noise the test stroke is the real outcome."""
+    from cuemind.candidates.describe import where
+    from cuemind.sim.state import positions_from_system
+
+    w = w or situation_weights(state, SearchWeights())
+    system = to_system(state)
+    nm = get_noise(cfg.noise)
+    me = state.shooter
+    stroke = nm.apply(c.stroke, rng_for(*key, *c.key, 0, "statplus"))
+    j, nxt, shot = _outcome(state, system, c, stroke)
+    out = {"shot_id": c.shot_id, "potted": bool(j.called_ball_made and j.legal), "foul": j.foul,
+           "game_over": bool(j.game_over), "won": bool(j.game_over and j.winner == me),
+           "keep_turn": bool(not j.turn_over and not j.game_over), "next_chance": None,
+           "opp_chance": None, "cue_end": None}
+    try:
+        cue, _ = positions_from_system(shot)
+        out["cue_end"] = where(tuple(cue)) if cue is not None else None
+    except Exception:  # noqa: BLE001
+        pass
+    if not j.game_over and nxt is not None:
+        if out["keep_turn"]:
+            out["next_chance"] = next_pot_chance(nxt, (*key, *c.key, 0, "mine"), cfg)
+        elif j.foul is None:
+            out["opp_chance"] = next_pot_chance(nxt, (*key, *c.key, 0, "opp"), cfg)
+    out["value"] = round(retest(state, c, cfg, key, w), 3)
+    return out
+
+
+def shot_test_text(r: dict, description: str) -> str:
+    """One line per tested shot, as the agents see it."""
+    if r["game_over"]:
+        res = "you WIN the game" if r["won"] else "you LOSE the game"
+    else:
+        parts = ["called ball potted" if r["potted"] else "called ball NOT potted"]
+        if r["foul"]:
+            parts.append(f"FOUL ({r['foul']}), opponent gets ball in hand")
+        elif r["keep_turn"]:
+            parts.append("you keep the turn")
+            if r["next_chance"] is not None:
+                parts.append("your next pot is " + ("makeable" if r["next_chance"] >= 0.5 else "hard or blocked"))
+        else:
+            parts.append("turn passes to the opponent")
+            if r["opp_chance"] is not None:
+                parts.append("the opponent's next pot is " + ("makeable" if r["opp_chance"] >= 0.5
+                                                               else "hard or blocked"))
+        if r["cue_end"]:
+            parts.append(f"cue ball stops {r['cue_end']}")
+        res = "; ".join(parts)
+    return f"{r['shot_id']} ({description}): {res}. Test value {r['value']:+.2f}"
