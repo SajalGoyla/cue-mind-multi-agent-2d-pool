@@ -1,0 +1,69 @@
+2026-12-01T05:39:00Z boot; code 3899602 exact vs Stat on 100 new seeds: 72% [66,78] (pooled 67%); 32B model-size plan, configs and GCP pipeline
+2026-12-01T05:39:03Z start setup
+2026-12-01T05:49:13Z done setup
+2026-12-01T05:49:15Z start smoke-s32_shot_test
+2026-12-01T06:08:28Z done smoke-s32_shot_test
+2026-12-01T06:08:33Z start smoke-verify-s32_shot_test
+2026-12-01T06:08:34Z done smoke-verify-s32_shot_test
+2026-12-01T06:08:38Z start smoke-s32_v3a
+2026-12-01T06:19:03Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-01T06:21:26Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-01T06:21:28Z start smoke-s32_v3a (try 1)
+2026-12-01T06:27:22Z done smoke-s32_v3a
+2026-12-01T06:27:28Z start smoke-verify-s32_v3a (try 1)
+2026-12-01T06:27:29Z done smoke-verify-s32_v3a
+2026-12-01T06:27:34Z start main-s32_shot_test (try 1)
+2026-12-01T08:30:59Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-01T08:33:24Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-01T08:33:26Z start main-s32_shot_test (try 1)
+2026-12-01T21:51:01Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-01T21:53:25Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-01T21:53:27Z start main-s32_shot_test (try 1)
+2026-12-01T23:00:55Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-01T23:03:17Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-01T23:03:19Z start main-s32_shot_test (try 1)
+2026-12-02T00:40:55Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T00:43:16Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T00:43:18Z start main-s32_shot_test (try 1)
+2026-12-02T02:10:52Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T02:13:16Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T02:13:19Z start main-s32_shot_test (try 1)
+2026-12-02T03:14:33Z done main-s32_shot_test
+2026-12-02T03:14:42Z start verify-s32_shot_test (try 1)
+2026-12-02T03:14:45Z done verify-s32_shot_test
+2026-12-02T03:14:52Z start main-s32_v3a (try 1)
+2026-12-02T07:30:55Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T07:33:16Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T07:33:18Z start main-s32_v3a (try 1)
+2026-12-02T08:10:53Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T08:13:16Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T08:13:18Z start main-s32_v3a (try 1)
+2026-12-02T08:50:52Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T08:53:14Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T08:53:16Z start main-s32_v3a (try 1)
+2026-12-02T13:35:23Z done main-s32_v3a
+2026-12-02T13:35:32Z start verify-s32_v3a (try 1)
+2026-12-02T13:35:34Z done verify-s32_v3a
+2026-12-02T13:35:43Z start smoke-s32_v3b (try 1)
+2026-12-02T13:47:20Z done smoke-s32_v3b
+2026-12-02T13:47:30Z start main-s32_v3b (try 1)
+2026-12-02T18:51:02Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T18:53:24Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T18:53:27Z start main-s32_v3b (try 1)
+2026-12-02T20:10:51Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T20:13:14Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T20:13:17Z start main-s32_v3b (try 1)
+2026-12-02T21:50:53Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T21:53:15Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T21:53:18Z start main-s32_v3b (try 1)
+2026-12-02T22:41:11Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-02T22:43:34Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-02T22:43:37Z start main-s32_v3b (try 1)
+2026-12-03T02:31:05Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-03T02:51:13Z boot; code 1ac3724 32B pipeline: 3 parallel games, stage retries, Cloud Logging alerts + email policies; condition B behind a flag
+2026-12-03T02:53:38Z ollama: 3 slots did not fit on the GPU; using 2
+2026-12-03T02:53:41Z start main-s32_v3b (try 1)
+2026-12-03T05:40:56Z done main-s32_v3b
+2026-12-03T05:41:09Z start verify-s32_v3b (try 1)
+2026-12-03T05:41:11Z done verify-s32_v3b
+2026-12-03T05:41:22Z STATUS SCALE_DONE
