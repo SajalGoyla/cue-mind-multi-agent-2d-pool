@@ -33,8 +33,9 @@ src/cuemind/
   llm/          Ollama client, response cache, schemas, prompts (prompts/*.md)
   eval/         tournaments, metrics, statistics
   viz/          2D table rendering
-demo/           Streamlit demo (app.py), demo positions, demo games
-experiments/    run_tournament.py, analyze.py, configs/
+  demo/         archived-log reading, one-seed comparison, the slide deck's theme
+demo/           Streamlit demo (app.py), the comparison tab, demo positions and games
+experiments/    run_tournament.py, analyze.py, pick_demo_seed.py, configs/
 scripts/        check_llm.py, run_queue.py, ollama_watchdog.py
 docs/           PLAN_V2.md, architecture, decisions, progress log
 tests/          unit, integration and demo smoke tests
@@ -62,11 +63,15 @@ On macOS/Linux use `.venv/bin/python`. On Windows set `PYTHONUTF8=1`. The first 
 ```bash
 pytest -q                                   # all tests, offline (fake LLM)
 python scripts/check_llm.py                 # one live single-agent and one team decision
-streamlit run demo/app.py                   # demo: Decide a shot · Replay a game · Results
+streamlit run demo/app.py                   # demo: One seed, every system · Decide a shot · Replay a game · Results
 ```
 
 ### Demo walkthrough
 
+The talk's demo is the **first tab**, and it is scripted act by act in
+[demo/README.md](demo/README.md).
+
+0. **One seed, every system:** one seed fixes the rack, the break and the simulator's random streams, so all fourteen systems meet an identical table. The tab lays out the first decision they all faced, the different strokes they chose and the reasoning behind each, then where those choices led. It replays archived logs, so it needs no model, no GPU and no network — which also makes it the fallback if a live model misbehaves. The seed is chosen by `experiments/pick_demo_seed.py` against published criteria, not by hand.
 1. **Decide a shot:** pick a position, click *Run single agent and multi-agent*, compare the two choices with Stat's, then click *Play shot*. "Offline (fake LLM)" needs no model and only shows the interface; choose "Local model (Ollama)" for real decisions. Sample positions: `demo/sample_inputs.json`.
 2. **Replay a game:** recorded games, numbered 1 to 5, all from the same starting table. Move the slider and click *Animate this shot*. Games 1 and 2 also show which shots the agents tested in the simulator. These games were chosen as examples; win rates are in the Results tab.
 3. **Results:** the main table, the effect of each change, and figures.

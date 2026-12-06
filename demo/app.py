@@ -6,7 +6,10 @@ Modes (sidebar):
 * Offline (fake LLM)   - no model at all; deterministic stand-in (always works).
 * Local model (Ollama) - open-weight model on this machine (default qwen2.5:3b-instruct);
                          decisions made before return instantly and are labelled "cached".
-Tabs: Decide a shot · Replay a game · Results.
+Tabs: One seed, every system · Decide a shot · Replay a game · Results.
+
+The first tab is the talk's demo: it replays one seed through every system in the
+study from the archived traces, so it needs no model at all.
 """
 
 from __future__ import annotations
@@ -14,7 +17,6 @@ from __future__ import annotations
 import glob
 import json
 import sys
-import time
 from pathlib import Path
 
 import pandas as pd
@@ -22,6 +24,9 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+# `streamlit run` adds this directory for us, but the app is also imported by the
+# tests through AppTest, which does not - so put it on the path explicitly.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from cuemind.candidates.model import Candidate  # noqa: E402
 from cuemind.candidates.pipeline import PrepConfig, prepare  # noqa: E402
@@ -33,9 +38,12 @@ from cuemind.sim.execute import Stroke, extract_events, simulate, warm_up  # noq
 from cuemind.sim.noise import get_noise, rng_for  # noqa: E402
 from cuemind.sim.state import TableState, to_system, validate  # noqa: E402
 from cuemind.sim.trajectories import trajectories  # noqa: E402
+from cuemind.demo import theme as cm_theme  # noqa: E402
 from cuemind.viz.table_plot import animation_figure, table_figure  # noqa: E402
 
-st.set_page_config(page_title="CueMind", layout="wide")
+import tab_compare  # noqa: E402  (same directory as this script)
+
+st.set_page_config(page_title="CueMind", layout="wide", page_icon="\U0001F3B1")
 
 
 # ----------------------------------------------------------------------------- cached work
@@ -249,19 +257,28 @@ def tab_results() -> None:
 
 
 def main() -> None:
-    _warm()
-    st.title("CueMind: does a team of LLM agents play better pool than one LLM?")
-    st.caption("Code generates the shot menu; the LLM systems only choose. In 'Decide a shot' they see geometry only; "
-               "the replayed games also cover forecasts, fine-tuning and the shot-test tool.")
+    st.markdown(cm_theme.css(), unsafe_allow_html=True)
     with st.sidebar:
+        st.markdown("### Live decisions")
         mode = st.radio("LLM mode", ["Offline (fake LLM)", "Local model (Ollama)"])
         noise = st.selectbox("Stroke noise when playing a shot", ["low", "none"])
         if mode == "Local model (Ollama)":
             st.caption("Requires `ollama serve` and the model pulled; responses are cached.")
-    t1, t2, t3 = st.tabs(["Decide a shot", "Replay a game", "Results"])
+        st.markdown("---")
+        seed, order = tab_compare.sidebar_controls()
+
+    t0, t1, t2, t3 = st.tabs(["One seed, every system", "Decide a shot",
+                              "Replay a game", "Results"])
+    with t0:
+        tab_compare.render(seed, order)
     with t1:
+        _warm()
+        st.caption("Code generates the shot menu; the LLM systems only choose. Here they "
+                   "see geometry only; the replayed games also cover forecasts, "
+                   "fine-tuning and the shot-test tool.")
         tab_decide(mode, noise)
     with t2:
+        _warm()
         tab_replay()
     with t3:
         tab_results()
