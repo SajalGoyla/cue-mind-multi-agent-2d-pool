@@ -1,0 +1,103 @@
+{
+  "config": {
+    "exp_id": "ft_v2_sa_prompted",
+    "pairings": [
+      [
+        "stat",
+        "sa"
+      ]
+    ],
+    "seeds": {
+      "start": 9000,
+      "count": 60
+    },
+    "noise_levels": [
+      "none"
+    ],
+    "max_shots": 150,
+    "prep": {
+      "menu": "forecast",
+      "info": "geometry",
+      "n_forecast": 3,
+      "forecast_noise": "low"
+    },
+    "workers": 8,
+    "policy_kwargs": {
+      "sa": {
+        "llm": "ollama",
+        "model": "qwen2.5:3b-instruct"
+      }
+    }
+  },
+  "seeds": [
+    9000,
+    9001,
+    9002,
+    9003,
+    9004,
+    9005,
+    9006,
+    9007,
+    9008,
+    9009,
+    9010,
+    9011,
+    9012,
+    9013,
+    9014,
+    9015,
+    9016,
+    9017,
+    9018,
+    9019,
+    9020,
+    9021,
+    9022,
+    9023,
+    9024,
+    9025,
+    9026,
+    9027,
+    9028,
+    9029,
+    9030,
+    9031,
+    9032,
+    9033,
+    9034,
+    9035,
+    9036,
+    9037,
+    9038,
+    9039,
+    9040,
+    9041,
+    9042,
+    9043,
+    9044,
+    9045,
+    9046,
+    9047,
+    9048,
+    9049,
+    9050,
+    9051,
+    9052,
+    9053,
+    9054,
+    9055,
+    9056,
+    9057,
+    9058,
+    9059
+  ],
+  "git_commit": "7438e31",
+  "prep": {
+    "n_forecast": 3,
+    "forecast_noise": "low",
+    "max_pots": 12,
+    "max_safeties": 3,
+    "menu": "forecast",
+    "info": "geometry"
+  }
+}

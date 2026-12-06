@@ -1,0 +1,44 @@
+{
+  "config": {
+    "exp_id": "ft_v3b_ma_prompted_smoke",
+    "pairings": [
+      [
+        "stat",
+        "ma"
+      ]
+    ],
+    "seeds": {
+      "start": 9000,
+      "count": 60
+    },
+    "noise_levels": [
+      "none"
+    ],
+    "max_shots": 150,
+    "prep": {
+      "menu": "forecast",
+      "info": "forecasts",
+      "n_forecast": 3,
+      "forecast_noise": "low"
+    },
+    "workers": 8,
+    "policy_kwargs": {
+      "ma": {
+        "llm": "ollama",
+        "model": "qwen2.5:3b-instruct"
+      }
+    }
+  },
+  "seeds": [
+    9000
+  ],
+  "git_commit": "7438e31",
+  "prep": {
+    "n_forecast": 3,
+    "forecast_noise": "low",
+    "max_pots": 12,
+    "max_safeties": 3,
+    "menu": "forecast",
+    "info": "forecasts"
+  }
+}
