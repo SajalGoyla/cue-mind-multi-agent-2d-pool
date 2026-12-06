@@ -206,7 +206,7 @@ def hint_text(h: Hint) -> str:
     if h.direction is None:
         move = f"the cue ball stops near the contact point, {_zone(h.end)}"
     elif h.hits_ball:
-        move = (f"the cue ball runs" + (f" off {h.cushions} cushion{'s' if h.cushions > 1 else ''}"
+        move = ("the cue ball runs" + (f" off {h.cushions} cushion{'s' if h.cushions > 1 else ''}"
                                         if h.cushions else "")
                 + f" into the {h.hits_ball} {_zone(h.end)} (its final position is uncertain)")
     else:

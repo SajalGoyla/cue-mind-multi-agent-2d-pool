@@ -38,3 +38,14 @@ def test_demo_replays_the_committed_games():
         next(b for b in at.button if b.label == "Animate this shot").click().run()
         assert not at.exception, (g.name, at.exception)
     assert "CueMind: main results" in text
+
+
+@pytest.mark.slow
+def test_demo_explains_when_ollama_is_down(monkeypatch):
+    """No long hang and no silent fallback choice: the demo says what to start."""
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:1")
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.radio[0].set_value("Local model (Ollama)").run()
+    next(b for b in at.button if "Run single agent" in b.label).click().run()
+    assert not at.exception, at.exception
+    assert any("Ollama is not reachable" in e.value for e in at.error)

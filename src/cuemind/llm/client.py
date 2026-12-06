@@ -59,6 +59,20 @@ class OllamaClient:
             self.host = "http://" + self.host
         self.cache, self.offline = cache, offline
 
+    def problem(self) -> str | None:
+        """Quick check before interactive use: why a call would fail, or None if ready."""
+        import httpx
+
+        try:
+            r = httpx.get(f"{self.host}/api/tags", timeout=3.0)
+            r.raise_for_status()
+            names = {m["name"] for m in r.json().get("models", [])}
+        except (httpx.HTTPError, ValueError, KeyError):
+            return f"Ollama is not reachable at {self.host}. Start it with `ollama serve`, then try again."
+        if self.model not in names and f"{self.model}:latest" not in names:
+            return f"The model {self.model} is not installed. Run `ollama pull {self.model}`, then try again."
+        return None
+
     def _post_with_retry(self, httpx, body: dict) -> dict:
         """Infrastructure failures (server down/restarting, resets, 5xx, timeouts) are retried
         with backoff instead of surfacing as a model failure (D-027)."""

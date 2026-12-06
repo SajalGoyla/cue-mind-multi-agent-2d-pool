@@ -14,7 +14,6 @@ from __future__ import annotations
 import glob
 import json
 import sys
-import time
 from pathlib import Path
 
 import pandas as pd
@@ -145,6 +144,10 @@ def tab_decide(mode: str, noise: str) -> None:
         st.dataframe(pd.DataFrame([{"id": c.shot_id, "shot": c.description} for c in menu]),
                      hide_index=True, use_container_width=True, height=330)
         if st.button("Run single agent and multi-agent", type="primary"):
+            problem = None if mode == "Offline (fake LLM)" else make_llm_client(llm="ollama").problem()
+            if problem:
+                st.error(problem + " Offline mode and replays work without it.")
+                return
             sa, ma = get_policies(mode)
             ctx = DecisionContext(state=state, candidates=menu)
             out = []

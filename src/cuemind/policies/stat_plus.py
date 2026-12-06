@@ -21,7 +21,6 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 
-import numpy as np
 
 from cuemind.candidates.annotate import _outcome
 from cuemind.candidates.direct import direct_pots
