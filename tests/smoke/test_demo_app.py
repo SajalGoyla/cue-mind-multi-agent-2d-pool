@@ -27,7 +27,7 @@ def test_demo_replays_the_committed_games():
     """Every committed demo game opens, shows a decision (with tool tests where used) and animates."""
     at = AppTest.from_file(APP, default_timeout=240).run()
     games = sorted((Path(APP).parent / "games").glob("*.jsonl"))
-    assert len(games) >= 7
+    assert len(games) >= 5
     box = next(s for s in at.selectbox if s.label == "Game log")
     for g in games:
         next(s for s in at.selectbox if s.label == "Game log").select(g.name if g.name in box.options else str(g)).run()

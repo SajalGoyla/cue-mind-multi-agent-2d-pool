@@ -62,7 +62,7 @@ wins about two games in three against every LLM system.
 
 ## Run notes
 
-- One Google Cloud spot VM (`g2-standard-8`, 1 × L4, `us-central1-c`), project `cuemind-516017`,
+- One Google Cloud spot VM (`g2-standard-8`, 1 × L4, `us-central1-c`),
   2026-11-27. Ollama `qwen2.5:14b-instruct`, 2 parallel slots, 2 game workers. All cloud resources
   were deleted after the run. Estimated cost is about $3; exact billing appears about a day later.
 - The VM was preempted twice and the run resumed each time. Finished games are kept, and a game

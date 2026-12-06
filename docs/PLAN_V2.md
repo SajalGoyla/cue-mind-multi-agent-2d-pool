@@ -50,7 +50,7 @@ Fairness: SA's prompt contains every strategy block the specialists see (tested)
 
 ## Cut list (done on the branch; everything remains in the v1 tag)
 
-Removed: positions benchmark and oracle, L1/L2 descriptions for LLMs, SA-vote, critic, MA ablations, B0, the Claude/Vertex client and budget guard, v1 configs, data and results, v1 experiment scripts. Kept: `sim/`, `game/`, candidate generation (+ forecasting as Stat's tool), Stat, B1, SA, MA v2, tournament runner, stats, the response cache, the Ollama client, the queue runner with the Ollama watchdog and a keep-awake request. v1 report drafts moved to `docs/archive_v1/`.
+Removed: positions benchmark and oracle, L1/L2 descriptions for LLMs, SA-vote, critic, MA ablations, B0, the Claude/Vertex client and budget guard, v1 configs, data and results, v1 experiment scripts. Kept: `sim/`, `game/`, candidate generation (+ forecasting as Stat's tool), Stat, B1, SA, MA v2, tournament runner, stats, the response cache, the Ollama client, the queue runner with the Ollama watchdog and a keep-awake request. v1 report drafts are under the tag `v1-positions-benchmark`.
 
 Fixes: the state text now matches the rules (only pocketing the 8 with a foul, or in the wrong pocket, or early, loses); the menu order encodes nothing; demo games will be committed to `demo/games/`.
 

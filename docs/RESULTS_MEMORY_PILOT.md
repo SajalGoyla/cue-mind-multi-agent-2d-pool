@@ -80,6 +80,5 @@ softens the damage but does not turn memory into a gain.
 One on-demand `g2-standard-8` VM with an L4 (`us-central1-b`), 2026-11-29, code `be497ab` on
 branch `game-memory`. Two restarts before the games: a unit test that depended on the course of
 a game (fixed in `5d7a89c`), and a crash when 8 workers opened the SQLite response cache at once
-(fixed in `be497ab` with retries; the first smoke game is kept in
-`results/pilot_mem_sa_mem_smoke`). The first SA decision after setup waited 117 s for the
+(fixed in `be497ab` with retries). The first SA decision after setup waited 117 s for the
 model to load, so seconds are reported as medians. Raw logs: `results/raw_logs_pilot_memory.zip`.

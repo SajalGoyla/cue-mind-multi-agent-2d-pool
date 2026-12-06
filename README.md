@@ -18,7 +18,7 @@ Win rate against **Stat**, our simulation-based reference player. 50% means leve
 - **Best value:** a fine-tuned 3B single agent plays level with Stat (54% [45, 63]).
 - **No significant gain in wins** from a team instead of one agent, from game memory, or from a bigger model alone.
 
-All numbers and intervals: [`results/headline.md`](results/headline.md). Failure cases and example games: [`docs/ANALYSIS_GAMES_V3B.md`](docs/ANALYSIS_GAMES_V3B.md).
+Final report: [`docs/report/cuemind_report.pdf`](docs/report/cuemind_report.pdf). All numbers and intervals: [`results/headline.md`](results/headline.md). Failure cases and example games: [`docs/ANALYSIS_GAMES_V3B.md`](docs/ANALYSIS_GAMES_V3B.md).
 
 ## How it works
 
@@ -52,7 +52,7 @@ experiments/    tournament runner, analysis scripts, configs/
 gcp/            cloud GPU pipelines (14B, 32B, memory, LoRA)
 scripts/        live model check, long-run queue
 results/        game results, figures, raw log archives
-docs/           architecture, decisions, plans and write-ups
+docs/           report/, architecture, decisions, plans and write-ups
 data/           where the data comes from
 tests/          unit, integration and demo smoke tests
 ```
@@ -156,7 +156,7 @@ Use a new `--out` folder. Without it, the committed games count as done and noth
 - **Settings and code version:** `results/<experiment>/config_used.json`.
 - **Models:** Qwen 2.5 Instruct through Ollama (`qwen2.5:3b-instruct`, `14b`, `32b`), temperature 0.7, seeded.
 - **Prompts:** `src/cuemind/llm/prompts/`. The tags `prompts-v1` to `prompts-v3` mark the frozen versions.
-- **Every decision** (table, menu, prompts, answer, outcome): `results/raw_logs_*.zip`. Unzip from the repository root to restore `results/<experiment>/raw/`; `raw_logs_lora_datagen.zip` goes into `results/lora_datagen/`. The other analysis scripts, such as `experiments/analyze.py`, need these logs.
+- **Every decision** (table, menu, prompts, answer, outcome): `results/raw_logs_*.zip`. Unzip from the repository root to restore `results/<experiment>/raw/` (the demo can then replay those games too); `raw_logs_lora_datagen.zip` goes into `results/lora_datagen/`. The other analysis scripts, such as `experiments/analyze.py`, need these logs.
 - **Data and seeds:** [`data/README.md`](data/README.md).
 
 **Limits:** new LLM runs give similar, not identical, games, because model output can differ between GPUs and Ollama versions. The fine-tuned adapters (685 MB) are not in git, so the `ft_*_tuned` configs need a new training run first.

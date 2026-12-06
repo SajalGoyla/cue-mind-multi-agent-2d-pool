@@ -26,7 +26,7 @@ cat > "$TMP/status.json" <<EOF
   }],
   "alertStrategy": {"notificationRateLimit": {"period": "300s"}, "autoClose": "1800s"},
   "notificationChannels": ["$CH"],
-  "documentation": {"content": "Progress: gcloud storage cat gs://cuemind-runs-487106/progress.txt --project $P", "mimeType": "text/markdown"}
+  "documentation": {"content": "Progress: gcloud storage cat gs://<your-bucket>/progress.txt --project $P", "mimeType": "text/markdown"}
 }
 EOF
 

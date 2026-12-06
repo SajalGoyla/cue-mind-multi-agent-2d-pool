@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Delete everything gcp/launch.sh created. Download results first (gcp/fetch.sh).
-#   bash gcp/teardown.sh            # VM, disk, NAT, router, firewall rule, SSH keys
-#   bash gcp/teardown.sh --bucket   # ... and the bucket
+#   PROJECT=<your-project> bash gcp/teardown.sh            # VM, disk, NAT, router, firewall rule, SSH keys
+#   PROJECT=<your-project> bash gcp/teardown.sh --bucket   # ... and the bucket
 set -uo pipefail
-P=${PROJECT:-cuemind-516017}; B=${BUCKET:-$P-lora}; VM=cuemind-lora
+P=${PROJECT:?set PROJECT to your GCP project id}; B=${BUCKET:-$P-lora}; VM=cuemind-lora
 q() { "$@" --project "$P" --quiet < /dev/null; }
 for z in $(gcloud compute instances list --project "$P" --filter="name=$VM" --format='value(zone.basename())'); do
   q gcloud compute instances delete $VM --zone "$z" && echo "deleted VM in $z"

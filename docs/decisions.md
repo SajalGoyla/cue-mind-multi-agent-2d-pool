@@ -202,7 +202,7 @@ Each entry records one design decision: the context, what we chose, the alternat
 
 ## D-026: Concurrency 2 for LLM experiments
 
-- **Context.** The first experiment queue (E4 onwards) was stopped by Claude Code's memory guard when free RAM fell critically low. With `OLLAMA_NUM_PARALLEL=4` and an 8192-token context the model needs 6.8 GB, of which ~0.6 GB spilled from the 8 GB GPU into system RAM, on top of 4 concurrent decision threads.
+- **Context.** The first experiment queue (E4 onwards) was stopped by a low-memory guard when free RAM fell critically low. With `OLLAMA_NUM_PARALLEL=4` and an 8192-token context the model needs 6.8 GB, of which ~0.6 GB spilled from the 8 GB GPU into system RAM, on top of 4 concurrent decision threads.
 - **Decision.** Ollama runs with 2 parallel slots (model 5.5 GB, entirely in VRAM) and `scripts/run_queue.py --concurrency 2` passes 2 threads to positions runs and 2 workers to tournaments. Measured: 8 GB RAM free under load.
 - **Consequences.** Lower throughput per run but no memory pressure. Per-decision latencies reported from E1 (4-way load) and later runs (2-way load) are not directly comparable; latency comparisons are made within one run.
 
@@ -214,9 +214,9 @@ Each entry records one design decision: the context, what we chose, the alternat
 
 ## D-028: Ollama watchdog
 
-- **Context.** The Ollama runner (`llama-server`) kept growing in system RAM during long runs (3.7 → 5.1 GB RSS, 9.6 → 11.3 GB committed in ~15 minutes) although the model was entirely in VRAM; available RAM fell to ~2 GB. Left alone this would exhaust memory overnight (the first queue was already stopped once by Claude Code's memory guard).
+- **Context.** The Ollama runner (`llama-server`) kept growing in system RAM during long runs (3.7 → 5.1 GB RSS, 9.6 → 11.3 GB committed in ~15 minutes) although the model was entirely in VRAM; available RAM fell to ~2 GB. Left alone this would exhaust memory overnight (the first queue was already stopped once by a low-memory guard).
 - **Decision.** `scripts/ollama_watchdog.py` checks the runner's RSS every 60 s and, above 3.5 GB, kills and restarts `ollama serve` (2 slots) and reloads the model. `scripts/run_queue.py --watchdog-mb 3500` (default) runs it as a background thread. Restart tested: runner RSS 5,160 → 741 MB, available RAM 2.1 → 7.1 GB.
-- **Why it is safe for results.** Requests in flight during a restart fail at the HTTP level and are retried by the client (D-027); they never reach the agents' fallback path. Restart times are logged in `results/queue.log`. Decisions are unaffected: generation is seeded and model weights are identical.
+- **Why it is safe for results.** Requests in flight during a restart fail at the HTTP level and are retried by the client (D-027); they never reach the agents' fallback path. Restart times go to the local `results/queue.log`. Decisions are unaffected: generation is seeded and model weights are identical.
 - **Procedure note.** The queue was stopped cleanly at 678 / 1,620 E4 decisions (all saved) to switch to the new client code, then resumed.
 - **Observed at the first restart (E4).** 3 calls failed with a connection reset (`httpx.ReadError`), which the first retry list did not cover; each went through the agents' corrective retry and succeeded (0 fallbacks in 800 LLM decisions), so those decisions carry a slightly different second prompt. The client now retries every `httpx.TransportError`; later experiment steps use the fixed client.
 

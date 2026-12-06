@@ -2,7 +2,7 @@
 # Launch the 32B model-size runs (docs/PLAN_SCALE_32B.md) on GCP (run locally from the repo root,
 # branch main). Like gcp/launch.sh (the LoRA launcher) without the adapter upload; strips CR
 # line endings from the scripts it uploads, so it also works from a Windows checkout.
-#   PROJECT=coms-6998-hpml-487106 BUCKET=cuemind-runs-487106 bash gcp/launch_scale.sh
+#   PROJECT=<your-project> BUCKET=<your-bucket> bash gcp/launch_scale.sh
 # Creates: IAP SSH firewall rule, one L4 VM (on-demand first, spot only if no on-demand capacity),
 # Cloud NAT in the VM's region, and for a spot VM a Cloud Scheduler job that restarts it after a
 # preemption. The VM runs gcp/pipeline_scale.sh and shuts down when finished or at the runtime cap.

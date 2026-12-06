@@ -178,15 +178,15 @@ def tab_decide(mode: str, noise: str) -> None:
             execute_panel(state, menu, pick, noise, key)
 
 
-def _game_files() -> list[str]:
+def _game_files(with_logs: bool) -> list[str]:
     files = sorted(glob.glob(str(ROOT / "demo" / "games" / "*.jsonl")))
-    return files + sorted(glob.glob(str(ROOT / "results" / "v2_*" / "raw" / "*.jsonl")))
+    return files + (sorted(glob.glob(str(ROOT / "results" / "*" / "raw" / "*.jsonl"))) if with_logs else [])
 
 
 def tab_replay() -> None:
-    files = _game_files()
+    files = _game_files(st.checkbox("Also list games unzipped from results/raw_logs_*.zip"))
     if not files:
-        st.info("No logged games found (demo/games/*.jsonl or results/v2_*/raw/*.jsonl).")
+        st.info("No logged games found (demo/games/*.jsonl).")
         return
     f = st.selectbox("Game log", files, format_func=lambda p: Path(p).name)
     recs = [json.loads(x) for x in Path(f).read_text(encoding="utf-8").splitlines() if x.strip()]

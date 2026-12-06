@@ -41,3 +41,7 @@ results/ft_v3b_artifacts/adapters/
 results/ft_v3b_artifacts/sft/
 gcp/.tmp_alerts/
 gcp/.last_launch_scale
+
+# Console logs and trial runs
+results/*.log
+results/*_smoke*/

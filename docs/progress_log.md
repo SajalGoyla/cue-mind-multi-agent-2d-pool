@@ -1,6 +1,6 @@
 # Progress log
 
-One entry per working session: what was done, how it was tested, where outputs are, open problems. Newest at the bottom.
+One entry per working session: what was done, how it was tested, where outputs are, open problems. Newest at the bottom. Older entries mention files that were later removed; v1 files are under the tag `v1-positions-benchmark`.
 
 ## 2026-11-20: Phase 0 and Phase 1 (scaffold, game engine)
 
@@ -158,7 +158,7 @@ One entry per working session: what was done, how it was tested, where outputs a
 - **Why (failure analysis, `docs/failure_analysis_e1.md`):** the safety specialist recommends a safety in 96 % of positions, so it is a constant rather than selective voice; the coordinator sometimes follows it over a 100 % pot (pos_0113). The largest regrets come from choosing between variants of the same pot (spin/speed) where the oracle values the leave or scratch risk much more than the model does; S01 (the highest pot probability by menu order) is the oracle's best shot in only 38 % of positions, yet B2 picks it 72 %, SA 62 %, MA 56 %.
 - Demo sample runs S1–S4 exported from these logs (`results/demo_assets/`).
 
-**Running (queue, `results/queue.log`):** E4 → E10 → E2 (15 paired seeds) → E5 (low/high) → E6 → analyze. The first queue was stopped by Claude Code's memory guard (system RAM critically low) after 33 E4 decisions; restarted at concurrency 2 with Ollama at 2 slots so the model fits entirely in VRAM (D-026); the 33 finished decisions are kept.
+**Running (queue, `results/queue.log`):** E4 → E10 → E2 (15 paired seeds) → E5 (low/high) → E6 → analyze. The first queue was stopped by a low-memory guard (system RAM critically low) after 33 E4 decisions; restarted at concurrency 2 with Ollama at 2 slots so the model fits entirely in VRAM (D-026); the 33 finished decisions are kept.
 
 **Error categories** (`experiments/categorize_errors.py`, regret > 0.3): errors B2 54, SA 65, SA-vote 64, MA 69; wrong spin/speed variant 26 for each LLM system; wrong target/pocket (leave misjudged) MA 35 vs SA 28; needless safeties 1 per LLM system after the prompt fix. In 21 of MA's 69 errors a specialist had named the oracle's best shot but the coordinator followed another (aggregation failure).
 
@@ -185,9 +185,9 @@ One entry per working session: what was done, how it was tested, where outputs a
 
 **Open / next**
 - Categorise the hand-read failure cases (fill in `docs/failure_analysis_e1.md`).
-- Human review of hard-case labels; TA feedback into `docs/ta_feedback.md`.
+- Human review of hard-case labels.
 - Build the positions dataset at the chosen noise; dev pilot; E1/E4 once Vertex quota is available.
-- Human review of hard-case labels; TA feedback into `docs/ta_feedback.md`.
+- Human review of hard-case labels.
 
 ## 2026-11-25: Status snapshot for the team
 
