@@ -70,7 +70,7 @@
     9028,
     9029
   ],
-  "git_commit": "e090b69",
+  "git_commit": "8695d09",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

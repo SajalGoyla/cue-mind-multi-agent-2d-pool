@@ -96,7 +96,7 @@
     9058,
     9059
   ],
-  "git_commit": "7438e31",
+  "git_commit": "d9ec69d",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

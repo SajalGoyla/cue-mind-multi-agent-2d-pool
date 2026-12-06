@@ -33,7 +33,7 @@
   "seeds": [
     30000
   ],
-  "git_commit": "6b17a26",
+  "git_commit": "5d7a89c",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

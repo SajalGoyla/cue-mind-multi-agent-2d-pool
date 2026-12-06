@@ -71,7 +71,7 @@
     9028,
     9029
   ],
-  "git_commit": "fbd1f5b",
+  "git_commit": "28f26dd",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

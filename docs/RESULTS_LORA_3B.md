@@ -119,11 +119,11 @@ time. The gate did not record per-position picks, so this explanation is not che
 - One Google Cloud spot VM (`g2-standard-8`, 1 × L4, `us-central1-a`), project `cuemind-516017`,
   2026-11-28 16:44 UTC to 2026-11-29 04:58 UTC, no preemption. A smoke pass (6 games, 2 training
   steps, 20 gate positions, 4 games) ran first and stopped once on a script error in the conversion
-  step (fixed in `60115fc`); the full run then ran without interruption.
+  step (fixed in `6487f00`); the full run then ran without interruption.
 - Data generation: 300 Stat-vs-Stat games (seeds 20000–20299, zero noise), 83 min on 8 workers.
 - Serving: each adapter merged into the base model, converted to GGUF (llama.cpp b4100), quantized
   to Q4_K_M like the Ollama base model, served by Ollama with the base model's template.
-- Code on the VM: commit `60115fc` (branch `lora-3b`); no changes during the full run.
+- Code on the VM: commit `6487f00` (branch `lora-3b`); no changes during the full run.
 - All cloud resources were deleted after the results were downloaded (VM, disk, NAT, router,
   firewall rule, scheduler job, service account, bucket, IAM bindings). Estimated cost about $6;
   exact billing appears about a day later.

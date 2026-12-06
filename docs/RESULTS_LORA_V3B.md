@@ -118,7 +118,7 @@ The interaction (fine-tuning gain with the numbers shown minus the gain with the
 - **Machine and timing.** One on-demand `g2-standard-8` VM with an L4 GPU in `us-central1-b`. It
   ran from 2026-11-29 19:40 to 2026-11-30 18:25 UTC, about 22.75 hours including a 50-minute
   smoke pass.
-- **Code.** Commit `7438e31` on branch `game-memory`: the `lora-v3b` code plus the SQLite cache
+- **Code.** Commit `d9ec69d` on branch `game-memory`: the `lora-v3b` code plus the SQLite cache
   fix for 8 workers. Game memory was off.
 - **Training.** 14.4 GPU-hours in total: 3.0 for the single agent and 11.4 for the four team
   adapters. The coordinator was trained on 2,950 examples, from the training positions where

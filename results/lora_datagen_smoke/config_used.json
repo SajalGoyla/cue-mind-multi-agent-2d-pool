@@ -29,7 +29,7 @@
     20004,
     20005
   ],
-  "git_commit": "22629bf",
+  "git_commit": "a37d6ac",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

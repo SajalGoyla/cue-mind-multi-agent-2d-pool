@@ -55,7 +55,7 @@
     9028,
     9029
   ],
-  "git_commit": "deb34b7",
+  "git_commit": "7662b3c",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

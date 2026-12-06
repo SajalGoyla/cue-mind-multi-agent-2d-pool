@@ -70,7 +70,7 @@ wins about two games in three against every LLM system.
   makes the same decisions. Seed 9000 repeats the 4-game smoke test, so its decisions came from the
   response cache. Seconds per decision therefore use uncached decisions only (338 of 350 for SA,
   334 of 356 for MA).
-- Code at commit `37e892d` (the plan commit) on the VM; no code or prompt changes during the run.
+- Code at commit `f2fd02e` (the plan commit) on the VM; no code or prompt changes during the run.
 - Both runs saw the same prompts, even though the logged `prompt_version` differs (`472ccf436e3a`
   for the 3B run, `6b85f24b6d94` for 14B). That hash is computed over the prompt files' bytes,
   which depend on the machine the files were checked out on. Each LLM call also logs a request

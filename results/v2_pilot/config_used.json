@@ -58,7 +58,7 @@
     8028,
     8029
   ],
-  "git_commit": "2bfd9db",
+  "git_commit": "0a176d2",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",

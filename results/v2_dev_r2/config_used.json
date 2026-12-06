@@ -38,7 +38,7 @@
     8501,
     8502
   ],
-  "git_commit": "2ca786d",
+  "git_commit": "15fb708",
   "prep": {
     "n_forecast": 3,
     "forecast_noise": "low",
