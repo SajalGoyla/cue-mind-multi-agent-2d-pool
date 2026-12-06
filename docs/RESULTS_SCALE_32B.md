@@ -4,8 +4,8 @@ Plan and predictions: `docs/PLAN_SCALE_32B.md` (written before any 32B game).
 Setup: Qwen2.5-32B-Instruct (Ollama Q4_K_M) on one L4 spot VM on GCP, 2 games in parallel.
 Seeds 9000-9059, both seats (120 games per system), zero playing noise. Same prompts, menus,
 reference players and code as the 3B runs. 720 games, 0 errors; 37.7 h of VM time
-(4 spot preemptions, all resumed). Results: `results/s32_shot_test`, `results/s32_v3a`,
-`results/s32_v3b` (games; per-decision traces are in `gs://cuemind-runs-487106/out/results`),
+(14 restarts after spot preemptions, all resumed). Results: `results/s32_shot_test`, `results/s32_v3a`,
+`results/s32_v3b` (games; per-decision traces are kept locally, not in git; the GCP bucket was deleted),
 pipeline logs in `results/s32_logs`. 95% Wilson CIs; MA−SA is paired by seed (bootstrap, 10,000 resamples).
 
 ## 1. Win rates
@@ -23,6 +23,10 @@ pipeline logs in `results/s32_logs`. 95% Wilson CIs; MA−SA is paired by seed (
 
 MA − SA (paired by seed, percentage points): experiment 1 −8.3 [−18.3, +1.7];
 experiment 2 +5.0 [−8.3, +18.3]; experiment 3 +7.5 [−5.0, +20.0]. None significant.
+
+3B without the tool, zero-noise games only (`results/v3a_main`, `results/v3b_main`; seeds 9000-9029,
+60 games per system): condition A 38.3% (SA) / 50.0% (MA) vs Rule; condition B 36.7% / 33.3% vs Stat.
+32B on those same 30 seeds (60 games): A 43.3% / 43.3%; B 31.7% / 35.0%.
 
 ## 2. Decisions with the tool (experiment 1)
 
@@ -43,12 +47,12 @@ Without the tool (experiment 3) the 32B agents pick Stat's shot in 49% (SA) / 56
 | 32B picks the best-tested shot in ≥ 80% of decisions | **Held**: 93% / 90% |
 | Exp. 1: both above 3B, about 55-62%, close to `exact6`; beating Stat significantly not expected | SA-test 62.5% **beats Stat (CI above 50%)**, matching `exact`/`exact6`; MA-test 54% |
 | MA vs SA within ±5 points in exp. 1 and 3 | Exp. 1 −8, exp. 3 +8: outside ±5 but not significant |
-| Exp. 2: MA ≥ SA by 0-10 points | +5, not significant (3B: +6 on these seeds) |
+| Exp. 2: MA ≥ SA by 0-10 points | +5, not significant (3B without noise: +12, seeds 9000-9029) |
 
 ## 4. Conclusions
 
-1. **Model size alone does not beat Stat.** Without the tool, 32B loses clearly to Stat
-   (34% / 42%), no better than 3B in the same condition.
+1. **Model size alone does not beat Stat.** Without the tool, the 32B SA loses clearly to
+   Stat (34% [26, 43]) and MA does not beat it (42% [33, 51]): not clearly better than 3B in the same condition (37% / 33% without noise).
 2. **Model size plus the shot-test tool does.** The tool is useless at 3B (48% / 45%) because the
    model ignores its results; at 32B the model reads them correctly 93% of the time and the single
    agent plays as well as the no-LLM Stat+ player (62.5% vs ~61%).
