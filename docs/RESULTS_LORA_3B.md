@@ -133,7 +133,7 @@ time. The gate did not record per-position picks, so this explanation is not che
 - `results/lora_gate/gate.json`, `gate.txt`: gate results.
 - `results/lora_datagen/games.jsonl`: the 300 data-generation games; raw shot logs in
   `results/raw_logs_lora_datagen.zip`.
-- `results/lora3b_artifacts/`: pipeline logs, progress, status, SFT manifest (with file hashes).
+- `results/lora3b_artifacts/`: SFT manifest (with file hashes).
   Not in git (large, reproducible): the SFT files (`sft/`, 127 MB; rebuilt by
   `experiments/build_sft_data.py` from `raw_logs_v2.zip` and `raw_logs_lora_datagen.zip`) and the
   adapter weights (`adapters/`, 690 MB).

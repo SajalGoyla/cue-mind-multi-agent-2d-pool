@@ -141,12 +141,13 @@ Use a new `--out` folder. Without it, the committed games count as done and noth
 
 | Experiment | Configs (`experiments/configs/`) | Needs | Write-up |
 |---|---|---|---|
-| Rule vs Stat, Stat+ bots | `rule_vs_stat`, `s32_ref`, `exact_100` | CPU | [`RESULTS_SCALE_32B`](docs/RESULTS_SCALE_32B.md) |
+| Rule vs Stat | `rule_vs_stat` | CPU | [`RESULTS_SCALE_32B`](docs/RESULTS_SCALE_32B.md) |
+| Stat+ bots | `statplus_check`, `statplus_check2`, `exact_100`, `s32_ref` | CPU | [`RESULTS_SHOT_TEST`](docs/RESULTS_SHOT_TEST.md) |
 | SA vs MA, forecasts hidden (v2) | `v2_main` | 3B | [`RESULTS_V2`](docs/RESULTS_V2.md) |
 | SA vs MA, equal information (v3) | `v3a_main`, `v3b_main` | 3B | [`RESULTS_V3`](docs/RESULTS_V3.md) |
 | 3B baselines in the main table | `ft_v2_sa_prompted`, `ft_v3b_sa_prompted`, `ft_v3b_ma_prompted` | 3B | [`RESULTS_LORA_V3B`](docs/RESULTS_LORA_V3B.md) |
 | Game memory | `pilot_mem_*` | 3B | [`RESULTS_MEMORY_PILOT`](docs/RESULTS_MEMORY_PILOT.md) |
-| Shot-test tool, 3B | `shot_test` | 3B | [`PLAN_SHOT_TEST`](docs/PLAN_SHOT_TEST.md), [main table](results/headline.md) |
+| Shot-test tool, 3B | `shot_test` | 3B | [`RESULTS_SHOT_TEST`](docs/RESULTS_SHOT_TEST.md) |
 | 14B | `v2_scale14b` | 14B | [`RESULTS_SCALE_14B`](docs/RESULTS_SCALE_14B.md) |
 | 32B, with and without the tool | `s32_shot_test`, `s32_v3a`, `s32_v3b` | 32B | [`RESULTS_SCALE_32B`](docs/RESULTS_SCALE_32B.md) |
 | LoRA fine-tuning | `gcp/pipeline.sh`, then `ft_*_tuned` | cloud GPU | [`RESULTS_LORA_V3B`](docs/RESULTS_LORA_V3B.md) |

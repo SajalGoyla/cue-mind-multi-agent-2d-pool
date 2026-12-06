@@ -1,24 +1,0 @@
-2950 examples (0 longer than 4608 dropped), 2950 micro-batches, 185 optimizer steps, 11204259 tokens, device cuda
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.11it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.27it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.24it/s]
-logits only for answer positions: num_logits_to_keep
-trainable params: 29,933,568 || all params: 3,115,872,256 || trainable%: 0.9607
-step 10/185 loss 2.1850 lr 1.00e-04 975 tok/s, eta 182.6 min
-step 20/185 loss 0.2081 lr 9.92e-05 972 tok/s, eta 172.9 min
-step 30/185 loss 0.0468 lr 9.68e-05 974 tok/s, eta 162.1 min
-step 40/185 loss 0.0294 lr 9.29e-05 974 tok/s, eta 151.6 min
-step 50/185 loss 0.0206 lr 8.77e-05 974 tok/s, eta 140.8 min
-step 60/185 loss 0.0178 lr 8.12e-05 974 tok/s, eta 130.3 min
-step 70/185 loss 0.0196 lr 7.37e-05 974 tok/s, eta 120.0 min
-step 80/185 loss 0.0193 lr 6.55e-05 977 tok/s, eta 109.3 min
-step 90/185 loss 0.0163 lr 5.67e-05 974 tok/s, eta 98.9 min
-step 100/185 loss 0.0148 lr 4.78e-05 975 tok/s, eta 88.5 min
-step 110/185 loss 0.0135 lr 3.89e-05 974 tok/s, eta 78.1 min
-step 120/185 loss 0.0129 lr 3.03e-05 976 tok/s, eta 67.6 min
-step 130/185 loss 0.0123 lr 2.25e-05 974 tok/s, eta 57.2 min
-step 140/185 loss 0.0100 lr 1.54e-05 973 tok/s, eta 46.8 min
-step 150/185 loss 0.0097 lr 9.55e-06 973 tok/s, eta 36.4 min
-step 160/185 loss 0.0119 lr 4.95e-06 976 tok/s, eta 26.0 min
-step 170/185 loss 0.0112 lr 1.80e-06 975 tok/s, eta 15.6 min
-step 180/185 loss 0.0084 lr 2.01e-07 974 tok/s, eta 5.2 min
-step 185/185 loss 0.0095 lr 0.00e+00 976 tok/s, eta 0.0 min
-saved /opt/cm/work/adapters/coordinator after 185 steps, 191.6 min
