@@ -76,3 +76,16 @@ A game is determined by (seed, policies, `PrepConfig`, playing noise), except fo
 ## 6. Tests
 
 `pytest -q`: state, simulation, noise, rules, candidates and ball in hand, robustness regressions, the v2 menu rule, LLM agents with fake clients (prompt fairness, no forecast numbers in LLM text, retries and fallbacks, unanimity shortcut, coordinator restricted to nominations), Ollama client (mocked), stats, game runner, tournaments, demo smoke test.
+
+## 7. Added after v2
+
+The sections above describe v2. Later experiments reuse the same game loop and change one part each:
+
+| Addition | Where |
+|---|---|
+| Equal-information menus: geometry and hints (v3-A) or forecasts in the prompt (v3-B) | `candidates/menu_geo.py`, `candidates/hints.py`, `candidates/pipeline.py` (`PrepConfig.menu`, `.info`) |
+| Rule (reference player without simulation), also with its own menu against Stat (`rule_geo`) | `policies/rule_bot.py` |
+| Game memory | `memory` option of `sa` and `ma` in `policies/registry.py` |
+| One fine-tuned model per role | `role_models` option in `policies/registry.py`; training in `experiments/train_lora.py` and `gcp/` |
+| Stat+ bots and the shot test | `policies/stat_plus.py` |
+| Agents with the shot-test tool: shortlist, test up to 6 shots, choose | `policies/tool_agents.py`, `llm/prompts/tools/` |

@@ -65,13 +65,26 @@ python scripts/check_llm.py                 # one live single-agent and one team
 streamlit run demo/app.py                   # demo: Decide a shot · Replay a game · Results
 ```
 
+### Demo walkthrough
+
+1. **Decide a shot:** pick a position, click *Run single agent and multi-agent*, compare the two choices with Stat's, then click *Play shot*. "Offline (fake LLM)" needs no model and only shows the interface; choose "Local model (Ollama)" for real decisions. Sample positions: `demo/sample_inputs.json`.
+2. **Replay a game:** recorded games, numbered 1 to 5, all from the same starting table. Move the slider and click *Animate this shot*. Games 1 and 2 also show which shots the agents tested in the simulator. These games were chosen as examples; win rates are in the Results tab.
+3. **Results:** the main table, the effect of each change, and figures.
+
+With Ollama, the first decision can take about a minute while the model loads (57 s on an RTX 4060 laptop), so make one before presenting. After that, 3B decisions took about 2 s for the single agent and 8 s for the team in our runs. Live mode uses the prompted 3B model without forecasts or the tool; the 32B and fine-tuned agents are available as replays only.
+
+### Hardware and cost
+
+The demo and the 3B runs work on a laptop GPU with 8 GB (free, no API key). The bot-only runs need just a CPU. The 32B runs used one cloud L4 GPU (24 GB) for about 38 hours, roughly $15-20; the fine-tuning run cost about $20.
+
 ## Running the study
 
 | Step | Command | Notes |
 |---|---|---|
 | Pilot (bots only) | `python experiments/run_tournament.py --config experiments/configs/v2_pilot.yaml` | CPU only |
 | Floor check, prompt dev, main run, analysis | `python scripts/run_queue.py --concurrency 2 --watchdog-mb 3000` | GPU + CPU; resumable; keeps Windows awake; restarts Ollama if its memory grows |
-| Analysis only | `python experiments/analyze.py` | writes `results/summary.md` and `results/figures/` |
+| Main results, all experiments | `python experiments/analyze_headline.py` | no GPU or raw logs needed; writes `results/headline.md` and `results/figures/headline_win_rates.png` |
+| Analysis of the v2 and v3 runs | `python experiments/analyze.py` | unzip `raw_logs_v2.zip` and `raw_logs_v3.zip` first; writes `results/summary.md` and `results/figures/` |
 
 Every run resumes where it stopped: finished games in `results/<exp>/games.jsonl` are skipped.
 
@@ -99,9 +112,15 @@ Per-decision logs (prompts, choices, shots) are in `results/raw_logs_*.zip`. Unz
 | Runs stop for low memory | Lower `--concurrency`; keep `OLLAMA_NUM_PARALLEL=2`; the queue's watchdog restarts Ollama when it grows |
 | `Assertion failed: thread != nullptr ... threadWin32Impl.cxx` at exit | Harmless Panda3D message at interpreter shutdown |
 
+## Known limitations
+
+- The main results use no playing noise, one model family (Qwen 2.5) and 120 games per system (about ±9 points).
+- A shot test shows the exact result of a shot, which Stat never sees. A bot with the same tests does as well as the best LLM agent.
+- Re-running an LLM experiment gives similar, not identical, games: sampling is seeded, but output can differ between GPUs and Ollama versions. The logs of our games are included.
+
 ## Credits
 
-Physics: [pooltool](https://github.com/ekiefl/pooltool) (Apache-2.0, E. Kiefl). Orchestration: LangGraph. Model: Qwen 2.5 3B Instruct via Ollama.
+Physics: [pooltool](https://github.com/ekiefl/pooltool) (Apache-2.0, E. Kiefl). Orchestration: LangGraph. Models: Qwen 2.5 Instruct (3B, 14B, 32B) via Ollama.
 
 ## References
 
