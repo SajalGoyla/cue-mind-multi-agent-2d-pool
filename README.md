@@ -160,7 +160,9 @@ Use a new `--out` folder. Without it, the committed games count as done and noth
 - **Every decision** (table, menu, prompts, answer, outcome): `results/raw_logs_*.zip`. Unzip from the repository root to restore `results/<experiment>/raw/` (the demo can then replay those games too); `raw_logs_lora_datagen.zip` goes into `results/lora_datagen/`. The other analysis scripts, such as `experiments/analyze.py`, need these logs.
 - **Data and seeds:** [`data/README.md`](data/README.md).
 
-**Limits:** new LLM runs give similar, not identical, games, because model output can differ between GPUs and Ollama versions. The fine-tuned adapters (685 MB) are not in git, so the `ft_*_tuned` configs need a new training run first.
+**Limits:** new LLM runs give similar, not identical, games, because model output can differ between GPUs and Ollama versions.
+
+**Fine-tuned LoRA adapters** are too large for git: [download them from Google Drive](https://drive.google.com/drive/folders/1dTIQJohsJacZ4XANZH9hqe711dxgaZMu?usp=sharing). Put them under `results/ft_v3b_artifacts/adapters/` (git-ignored). Before the `ft_*_tuned` configs can use them, each adapter must be merged into the 3B base model and imported into Ollama: see `experiments/merge_lora.py` and `gcp/convert_one.sh`.
 
 ## Tests
 
