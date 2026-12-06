@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch the 32B model-size runs (docs/PLAN_SCALE_32B.md) on GCP (run locally from the repo root,
-# branch stat-plus). Like gcp/launch.sh (the LoRA launcher) without the adapter upload; strips CR
+# branch main). Like gcp/launch.sh (the LoRA launcher) without the adapter upload; strips CR
 # line endings from the scripts it uploads, so it also works from a Windows checkout.
 #   PROJECT=coms-6998-hpml-487106 BUCKET=cuemind-runs-487106 bash gcp/launch_scale.sh
 # Creates: IAP SSH firewall rule, one L4 VM (on-demand first, spot only if no on-demand capacity),
@@ -8,7 +8,7 @@
 # preemption. The VM runs gcp/pipeline_scale.sh and shuts down when finished or at the runtime cap.
 set -euo pipefail
 P=${PROJECT:?set PROJECT}; B=${BUCKET:?set BUCKET}; VM=${VM:-cuemind-scale}
-BRANCH=${BRANCH:-stat-plus}; PIPE=gcp/pipeline_scale.sh
+BRANCH=${BRANCH:-main}; PIPE=gcp/pipeline_scale.sh
 ZONES="us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d us-west1-a us-west1-b us-west4-a us-west4-c"
 q() { "$@" --project "$P" --quiet < /dev/null; }
 

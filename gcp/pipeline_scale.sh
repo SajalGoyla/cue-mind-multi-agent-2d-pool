@@ -13,7 +13,7 @@
 # pipeline uploads what it has and stops the VM for good.
 set -uo pipefail
 B=${1:?usage: pipeline_scale.sh <bucket>}
-BRANCH=stat-plus
+BRANCH=main
 MODEL=qwen2.5:32b-instruct
 CAP_HOURS=140   # spot g2-standard-8 ~$0.35/h (on-demand ~$0.85/h) + disk/NAT; user cap ~$150
 ROOT=/opt/cm; REPO=$ROOT/repo; LOGS=$ROOT/logs; STATE=$ROOT/state

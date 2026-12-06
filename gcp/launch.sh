@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Launch the v3-B fine-tuning pipeline (docs/PLAN_LORA_V3B.md) on GCP in one go (run locally from
-# the repo root, branch lora-v3b). Needs results/lora3b_artifacts/adapters/sa (the v2 SA adapter).
+# the repo root, branch main). Needs results/lora3b_artifacts/adapters/sa (the v2 SA adapter).
 #   bash gcp/launch.sh
 # Creates: bucket, IAP SSH firewall rule, one L4 VM (on-demand first, spot only if no on-demand
 # capacity), Cloud NAT in the VM's region, and for a spot VM a Cloud Scheduler job that starts the
 # VM again every 10 minutes if it was preempted (the pipeline pauses it when done). The VM runs
 # gcp/pipeline.sh by itself and shuts down when finished. Remove everything with gcp/teardown.sh.
-#   PIPELINE=gcp/pipeline_pilot.sh BRANCH=game-memory bash gcp/launch.sh   # the memory pilot
+#   PIPELINE=gcp/pipeline_pilot.sh bash gcp/launch.sh   # the memory pilot
 set -euo pipefail
 P=${PROJECT:-cuemind-516017}; B=${BUCKET:-$P-lora}; VM=cuemind-lora
-PIPE=${PIPELINE:-gcp/pipeline.sh}; BRANCH=${BRANCH:-lora-v3b}
+PIPE=${PIPELINE:-gcp/pipeline.sh}; BRANCH=${BRANCH:-main}
 ZONES="us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d us-west1-a us-west1-b us-west4-a us-west4-c europe-west4-a europe-west4-b europe-west4-c"
 q() { "$@" --project "$P" --quiet < /dev/null; }
 

@@ -6,7 +6,7 @@
 # disk is kept, so the main run can reuse the setup.
 set -uo pipefail
 B=${1:?usage: pipeline.sh <bucket>}
-BRANCH=game-memory
+BRANCH=main
 ROOT=/opt/cm; REPO=$ROOT/repo; LOGS=$ROOT/logs; STATE=$ROOT/state
 PYG=$REPO/.venv/bin/python; PYT=$ROOT/venv-train/bin/python; HF=$ROOT/hf/qwen2.5-3b-instruct
 BASE=qwen2.5:3b-instruct

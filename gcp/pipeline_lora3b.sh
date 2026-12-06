@@ -74,9 +74,9 @@ heartbeat() {
 fetch_code() {
   for i in $(seq 1 30); do gcloud storage cp -q "gs://$B/code/cuemind.bundle" $ROOT/cuemind.bundle && break; sleep 10; done
   if [ ! -d $REPO/.git ]; then
-    git clone -q -b lora-3b $ROOT/cuemind.bundle $REPO
+    git clone -q -b main $ROOT/cuemind.bundle $REPO
   else
-    git -C $REPO fetch -q $ROOT/cuemind.bundle lora-3b && git -C $REPO checkout -q -f FETCH_HEAD
+    git -C $REPO fetch -q $ROOT/cuemind.bundle main && git -C $REPO checkout -q -f FETCH_HEAD
   fi
   progress "boot; code $(git -C $REPO log -1 --format='%h %s')"
 }
