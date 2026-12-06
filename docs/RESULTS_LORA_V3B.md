@@ -126,5 +126,5 @@ The interaction (fine-tuning gain with the numbers shown minus the gain with the
 - **Technical checks passed.** Our conversion of the untouched base model agrees with the base
   model: 25.6 % vs 25.9 %, McNemar p = 1.0. Fallbacks were at most 0.5 %.
 - **Cost.** About $20, an estimate from VM hours; the billing page has the exact figure.
-- **Files.** Raw logs: `results/raw_logs_ft_v3b.zip`. Adapters (685 MB) and training data (222 MB) are kept
-  locally under `results/ft_v3b_artifacts/` and are git-ignored.
+- **Files.** Raw logs: `results/raw_logs_ft_v3b.zip`. Adapters (685 MB) and training data (222 MB) are
+  not in git; they are on Google Drive (link in the main README, "Fine-tuned LoRA adapters").

@@ -136,5 +136,5 @@ time. The gate did not record per-position picks, so this explanation is not che
 - `results/lora3b_artifacts/`: SFT manifest (with file hashes).
   Not in git (large, reproducible): the SFT files (`sft/`, 127 MB; rebuilt by
   `experiments/build_sft_data.py` from `raw_logs_v2.zip` and `raw_logs_lora_datagen.zip`) and the
-  adapter weights (`adapters/`, 690 MB).
+  adapter weights (`adapters/`, 690 MB). Both are on Google Drive (link in the main README).
 - `experiments/ceiling_lora3b.py`: the text-only ranking model of section 3.

@@ -162,7 +162,17 @@ Use a new `--out` folder. Without it, the committed games count as done and noth
 
 **Limits:** new LLM runs give similar, not identical, games, because model output can differ between GPUs and Ollama versions.
 
-**Fine-tuned LoRA adapters** are too large for git: [download them from Google Drive](https://drive.google.com/drive/folders/1dTIQJohsJacZ4XANZH9hqe711dxgaZMu?usp=sharing). Put them under `results/ft_v3b_artifacts/adapters/` (git-ignored). Before the `ft_*_tuned` configs can use them, each adapter must be merged into the 3B base model and imported into Ollama: see `experiments/merge_lora.py` and `gcp/convert_one.sh`.
+**Fine-tuned LoRA adapters** are too large for git. They are in a [Google Drive folder](https://drive.google.com/drive/folders/1dTIQJohsJacZ4XANZH9hqe711dxgaZMu?usp=sharing) (sign in with a Columbia account), about 109 MB per adapter, with checksums in `SHA256SUMS.txt` and notes in its own `README.md`.
+
+| Files on Drive | What | Config and Ollama model names |
+|---|---|---|
+| `v3b_sa.zip` | Fine-tuned single agent in the main table | `ft_v3b_sa_tuned`: `cuemind-sa-v3b` |
+| `v3b_offense.zip`, `v3b_position.zip`, `v3b_risk.zip`, `v3b_coordinator.zip` | Fine-tuned team in the main table | `ft_v3b_ma_tuned`: `cuemind-offense`, `cuemind-position`, `cuemind-risk`, `cuemind-coordinator` |
+| `v2_sa.zip` | Single agent trained without forecasts | `ft_v2_sa_tuned`: `cuemind-sa-v2` |
+| `lora3b_*.zip` (four roles) | Team from the first attempt, which failed its check ([`RESULTS_LORA_3B`](docs/RESULTS_LORA_3B.md)) | not used in the main table |
+| `v3b_sft_data.zip`, `lora3b_sft_data.zip` | Training data | - |
+
+To use an adapter, unzip it, merge it into Qwen2.5-3B-Instruct with `experiments/merge_lora.py`, convert it to GGUF, and import it into Ollama under the name above. `gcp/convert_one.sh` does all of this on the cloud VM set up by `gcp/setup_vm.sh`.
 
 ## Tests
 
