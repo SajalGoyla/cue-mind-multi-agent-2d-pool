@@ -58,3 +58,20 @@ Without the tool (experiment 3) the 32B agents pick Stat's shot in 49% (SA) / 56
    agent plays as well as the no-LLM Stat+ player (62.5% vs ~61%).
 3. **The team adds no significant value at 32B** in any condition. MA leans ahead without the tool
    (+5, +8) and behind with it (−8: the specialists' nominations overlap, so MA tests fewer shots).
+
+## 5. What is simulation worth? Rule vs Stat (added later)
+
+Config `rule_vs_stat`: same 60 seeds, zero noise, 120 games. Each player has its own menu: Rule
+(`rule_geo`) sees geometry and hints only, Stat its forecasts. No LLM.
+
+| Player vs Stat | Information | Win rate [95% CI] | Minus Rule, paired by seed |
+|---|---|---|---|
+| Rule (no LLM) | geometry + hints | 30.8% [23, 40] | – |
+| 32B SA | forecasts | 34.2% [26, 43] | +3.3 [−8, +15] |
+| 32B MA | forecasts | 41.7% [33, 51] | +10.8 [−2, +23] |
+| 32B MA-test | forecasts + shot tests | 54.2% [45, 63] | +23.3 [+13, +34] |
+| 32B SA-test | forecasts + shot tests | 62.5% [54, 71] | +31.7 [+21, +43] |
+
+Without simulation the formula player loses clearly to Stat. The 32B agents that read Stat's
+forecasts are not significantly better than Rule, which has none. Rule and Stat also use different
+formulas, so the gap is not purely the value of simulation.

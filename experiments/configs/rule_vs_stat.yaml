@@ -1,0 +1,10 @@
+# What is simulation worth? Rule (own menu: geometry + hints, no forecasts) vs Stat (forecast menu),
+# on the seeds of the 32B runs, zero playing noise. Expected before the run: Rule loses clearly.
+exp_id: rule_vs_stat
+pairings:
+  - [rule_geo, stat]
+seeds: {start: 9000, count: 60}
+noise_levels: [none]
+max_shots: 150
+prep: {menu: forecast, info: forecasts, n_forecast: 3, forecast_noise: low}
+workers: 6

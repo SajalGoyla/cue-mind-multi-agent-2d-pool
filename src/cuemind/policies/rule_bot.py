@@ -18,6 +18,10 @@ SAFETY_BELOW = 0.2
 class RuleBot:
     name = "Rule"
 
+    def __init__(self, own_prep=None):
+        # PrepConfig for this player's own menu (default: the game's shared menu)
+        self.own_prep = own_prep
+
     def decide(self, ctx: DecisionContext) -> Decision:
         scored = sorted(((rule_score(c, Hint(**c.hint) if c.hint else None), c) for c in ctx.candidates),
                         key=lambda t: (-t[0], t[1].shot_id))

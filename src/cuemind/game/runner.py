@@ -107,10 +107,12 @@ def play_game(policies: dict[str, Policy], seed: int, *, noise: str = "medium",
             else:
                 rec["ball_in_hand"] = state.ball_in_hand or state.cue is None
                 state = resolve_ball_in_hand(state)
-                cands = prepare(state, prep, rollout_key=(seed, k))
+                # a policy may bring its own menu settings (e.g. rule_geo: no simulation)
+                seat_prep = getattr(policies[seat], "own_prep", None) or prep
+                cands = prepare(state, seat_prep, rollout_key=(seed, k))
                 ctx = DecisionContext(state=state, candidates=cands, history=history[-HISTORY_LEN:],
                                       game_id=game_id, rng=rng_for(seed, k, "policy", seat),
-                                      ball_in_hand=rec["ball_in_hand"], info=prep.info,
+                                      ball_in_hand=rec["ball_in_hand"], info=seat_prep.info,
                                       request_tag=f"{game_id}:{k}", game_log=list(game_log))
                 t_dec = time.perf_counter()
                 decision = _decide_safely(policies[seat], ctx)
@@ -120,7 +122,7 @@ def play_game(policies: dict[str, Policy], seed: int, *, noise: str = "medium",
                 executed = noise_model.apply(cand.stroke, rng_for(seed, k, "execute"))
                 rec.update(
                     kind="decision", state_hash=state_hash(state), state=state.model_dump(),
-                    prep=prep.to_dict(), candidates_hash=candidates_hash(cands),
+                    prep=seat_prep.to_dict(), candidates_hash=candidates_hash(cands),
                     candidates=[c.model_dump() for c in cands],
                     decision={"shot_id": decision.shot_id, "intent": decision.intent,
                               "rationale": decision.rationale, "confidence": decision.confidence},

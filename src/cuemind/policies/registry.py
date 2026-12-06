@@ -19,6 +19,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from cuemind.candidates.pipeline import PrepConfig
 from cuemind.policies.rule_bot import RuleBot
 from cuemind.policies.search_bot import SearchBot
 from cuemind.policies.stat_plus import VARIANTS as STATPLUS_VARIANTS, StatPlus
@@ -86,6 +87,8 @@ _BUILDERS = {
     **{name: (lambda cfg, name: (lambda **kw: StatPlus(cfg, name=name)))(cfg, name)
        for name, cfg in STATPLUS_VARIANTS.items()},
     "rule": lambda **kw: RuleBot(),
+    # Rule with its own simulation-free menu, for games against Stat (which needs forecasts)
+    "rule_geo": lambda **kw: RuleBot(PrepConfig(menu="geometric", info="hints")),
     "sa": _sa,
     "ma": _ma,
     "sa_test": _sa_test,  # shot-test tool (docs/PLAN_SHOT_TEST.md)
