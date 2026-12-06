@@ -4,7 +4,7 @@ Course project for **COMS E6998-007: Introduction to LLM Based Generative AI Sys
 
 **Team:** Sajal Kumar Goyla · Shambhawi Bhure · Alimurtaza Mustafa Merchant
 
-> This is **v2** (branch `v2-games`): a games-only study. The earlier positions-benchmark version is preserved under the tag `v1-positions-benchmark`; why it was replaced is explained in [`docs/PLAN_V2.md`](docs/PLAN_V2.md).
+> **Main results:** [`results/headline.md`](results/headline.md). The sections below describe the basic setup (v2); later experiments add forecasts in the prompt, memory, larger models, LoRA fine-tuning and a shot-test tool. The first version (positions benchmark) is under the tag `v1-positions-benchmark`.
 
 ## Question
 
@@ -74,6 +74,20 @@ streamlit run demo/app.py                   # demo: Decide a shot · Replay a ga
 | Analysis only | `python experiments/analyze.py` | writes `results/summary.md` and `results/figures/` |
 
 Every run resumes where it stopped: finished games in `results/<exp>/games.jsonl` are skipped.
+
+### Later experiments
+
+| Experiment | Config or script | Write-up |
+|---|---|---|
+| Equal information (v3) | `v3a_main.yaml`, `v3b_main.yaml` | `docs/RESULTS_V3.md` |
+| Memory, 14B, LoRA | `gcp/` pipelines (GPU VM) | `docs/RESULTS_MEMORY_PILOT.md`, `docs/RESULTS_SCALE_14B.md`, `docs/RESULTS_LORA_V3B.md` |
+| Shot-test tool, 3B | `shot_test.yaml` | `docs/PLAN_SHOT_TEST.md` |
+| 32B with and without the tool | `s32_shot_test.yaml`, `s32_v3a.yaml`, `s32_v3b.yaml` (about 24 GB of GPU memory) | `docs/RESULTS_SCALE_32B.md` |
+| Rule vs Stat, Stat+ bots | `rule_vs_stat.yaml`, `s32_ref.yaml`, `exact_100.yaml` (CPU only) | `docs/RESULTS_SCALE_32B.md` |
+
+### Raw logs
+
+Per-decision logs (prompts, choices, shots) are in `results/raw_logs_*.zip`. Unzip an archive from the repository root to restore `results/<exp>/raw/`; `raw_logs_lora_datagen.zip` goes into `results/lora_datagen/`. The demo does not need them: its games are in `demo/games/`. The fine-tuned LoRA adapters (685 MB) are not in git.
 
 ## Troubleshooting
 

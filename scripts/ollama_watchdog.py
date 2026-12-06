@@ -23,7 +23,7 @@ import psutil
 
 OLLAMA_EXE = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe"
 HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
-MODEL = os.environ.get("CUEMIND_OLLAMA_MODEL", "qwen2.5:7b-instruct")
+MODEL = os.environ.get("CUEMIND_OLLAMA_MODEL", "qwen2.5:3b-instruct")
 
 
 def runner_rss_mb() -> float:

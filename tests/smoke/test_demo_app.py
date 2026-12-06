@@ -20,3 +20,21 @@ def test_demo_app_runs_offline():
     text = " ".join(m.value for m in at.markdown)
     assert "Choice: S" in text and "Single agent" in text and "specialist" in text
     assert "Stat" in text
+
+
+@pytest.mark.slow
+def test_demo_replays_the_committed_games():
+    """Every committed demo game opens, shows a decision (with tool tests where used) and animates."""
+    at = AppTest.from_file(APP, default_timeout=240).run()
+    games = sorted((Path(APP).parent / "games").glob("*.jsonl"))
+    assert len(games) >= 7
+    box = next(s for s in at.selectbox if s.label == "Game log")
+    for g in games:
+        next(s for s in at.selectbox if s.label == "Game log").select(g.name if g.name in box.options else str(g)).run()
+        at.slider[0].set_value(1).run()
+        assert not at.exception, (g.name, at.exception)
+        text = " ".join(m.value for m in at.markdown)
+        assert " chose S" in text, g.name
+        next(b for b in at.button if b.label == "Animate this shot").click().run()
+        assert not at.exception, (g.name, at.exception)
+    assert "CueMind: main results" in text

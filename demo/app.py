@@ -1,4 +1,4 @@
-"""CueMind demo (v2): a single LLM agent and a team of LLM agents choose eight-ball shots.
+"""CueMind demo: a single LLM agent and a team of LLM agents choose eight-ball shots.
 
 Launch:  streamlit run demo/app.py
 
@@ -213,6 +213,14 @@ def tab_replay() -> None:
             st.write(d.get("rationale", ""))
             for name, picks in ((r.get("trace") or {}).get("shortlists") or {}).items():
                 st.markdown(f"- *{name}*: " + ", ".join(p["shot_id"] for p in picks))
+            tests = (r.get("trace") or {}).get("tests") or []
+            if tests and r["system"] in ("SA-test", "MA-test"):
+                st.markdown("**Shot-test tool:** each shot below was tried once in the simulator before choosing")
+                st.dataframe(pd.DataFrame([
+                    {"shot": t["shot_id"], "chosen": "yes" if t["shot_id"] == d["shot_id"] else "",
+                     "potted": t["potted"], "foul": t["foul"] or "", "keeps turn": t["keep_turn"],
+                     "value": round(t["value"], 2)}
+                    for t in sorted(tests, key=lambda t: -t["value"])]), hide_index=True)
         res = ("FOUL: " + o["foul"]) if o.get("foul") else (
             "potted " + ", ".join(o["potted"]) if o.get("potted") else "nothing potted")
         st.markdown(f"**Result:** {res}" + (f" · game over, winner {o['winner']}" if o.get("game_over") else ""))
@@ -224,10 +232,15 @@ def tab_replay() -> None:
 
 def tab_results() -> None:
     found = False
+    headline = ROOT / "results" / "headline.md"
+    if headline.exists():
+        found = True
+        st.markdown(headline.read_text(encoding="utf-8"))
     md = ROOT / "results" / "summary.md"
     if md.exists():
         found = True
-        st.markdown(md.read_text(encoding="utf-8"))
+        with st.expander("Earlier 3B runs in detail (v2 and v3)"):
+            st.markdown(md.read_text(encoding="utf-8"))
     for p in sorted(glob.glob(str(ROOT / "results" / "figures" / "*.png"))):
         found = True
         st.image(p, caption=Path(p).stem)
@@ -238,7 +251,8 @@ def tab_results() -> None:
 def main() -> None:
     _warm()
     st.title("CueMind: does a team of LLM agents play better pool than one LLM?")
-    st.caption("Code generates the shot menu; the LLM systems only choose. They never see simulated forecasts.")
+    st.caption("Code generates the shot menu; the LLM systems only choose. In 'Decide a shot' they see geometry only; "
+               "the replayed games also cover forecasts, fine-tuning and the shot-test tool.")
     with st.sidebar:
         mode = st.radio("LLM mode", ["Offline (fake LLM)", "Local model (Ollama)"])
         noise = st.selectbox("Stroke noise when playing a shot", ["low", "none"])
