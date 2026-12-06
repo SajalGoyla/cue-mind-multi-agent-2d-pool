@@ -1,0 +1,50 @@
+Numbers quoted in the report (recomputed from results/*/games.jsonl).
+
+Win rate against Stat, zero playing noise, 95 % Wilson interval
+(figure 1; 120 games per system, 60 for the 3B shot-test rows):
+  3B, no forecasts         SA   25.0% [18, 33]  (30/120)
+  3B, no forecasts         MA   25.0% [16, 37]  (15/60)
+  3B + forecasts           SA   34.2% [26, 43]  (41/120)
+  3B + forecasts           MA   38.3% [30, 47]  (46/120)
+  32B + forecasts          SA   34.2% [26, 43]  (41/120)
+  32B + forecasts          MA   41.7% [33, 51]  (50/120)
+  3B + forecasts + LoRA    SA   54.2% [45, 63]  (65/120)
+  3B + forecasts + LoRA    MA   45.0% [36, 54]  (54/120)
+  3B + shot-test tool      SA   48.3% [36, 61]  (29/60)
+  3B + shot-test tool      MA   45.0% [33, 58]  (27/60)
+  32B + shot-test tool     SA   62.5% [54, 71]  (75/120)
+  32B + shot-test tool     MA   54.2% [45, 63]  (65/120)
+  Rule (geometry only)     bot  30.8% [23, 40]  (37/120)
+  Test bot (tests 6 shots) bot  60.0% [51, 68]  (72/120)
+
+Paired effects in win-rate points, 95 % bootstrap interval (figure 2):
+  Forecasts in the prompt (3B)     SA   +9.2 pts [-2, +20]  (60 seeds)
+  Bigger model (3B to 32B)         SA   +0.0 pts [-12, +12]  (60 seeds)
+  Bigger model (3B to 32B)         MA   +3.3 pts [-8, +15]  (60 seeds)
+  LoRA fine-tuning (3B)            SA  +20.0 pts [+8, +32]  (60 seeds)
+  LoRA fine-tuning (3B)            MA   +6.7 pts [-7, +20]  (60 seeds)
+  Shot-test tool (3B)              SA  +13.3 pts [-5, +32]  (30 seeds)
+  Shot-test tool (3B)              MA   +3.3 pts [-12, +18]  (30 seeds)
+  Shot-test tool (32B)             SA  +28.3 pts [+18, +39]  (60 seeds)
+  Shot-test tool (32B)             MA  +12.5 pts [+0, +24]  (60 seeds)
+
+  team - single, 3B + forecasts         +4.2 pts [-7, +15]  (60 seeds)
+  team - single, 32B + forecasts        +7.5 pts [-5, +20]  (60 seeds)
+  team - single, 3B + forecasts + LoRA      -9.2 pts [-20, +2]  (60 seeds)
+  team - single, 32B + shot-test tool      -8.3 pts [-19, +2]  (60 seeds)
+
+Head-to-head comparisons quoted in the text:
+  32B SA-test  - test bot       +2.5 pts [-9, +14]  (60 seeds)
+  32B SA-test  - 3B LoRA SA     +8.3 pts [-3, +20]  (60 seeds)
+  32B SA-test  - Rule          +31.7 pts [+21, +42]  (60 seeds)
+  3B LoRA SA   - Rule          +23.3 pts [+13, +33]  (60 seeds)
+  MA - SA, 3B + forecasts       +4.2 pts [-7, +15]  (60 seeds)
+  MA - SA, 3B + LoRA            -9.2 pts [-20, +2]  (60 seeds)
+  MA - SA, 32B + tool           -8.3 pts [-19, +2]  (60 seeds)
+
+Per-decision play and cost (all games of the system against Stat):
+  Rule               decisions   623  pot success 0.865  fouls/game 0.50  scratches/decision 0.063  LLM calls/decision 0.00  input tokens/decision 0
+  3B SA prompted     decisions   718  pot success 0.916  fouls/game 0.46  scratches/decision 0.046  LLM calls/decision 1.01  input tokens/decision 2695
+  3B SA fine-tuned   decisions   827  pot success 0.947  fouls/game 0.43  scratches/decision 0.034  LLM calls/decision 1.00  input tokens/decision 2698
+  32B SA-test        decisions   849  pot success 0.996  fouls/game 0.29  scratches/decision 0.001  LLM calls/decision 2.00  input tokens/decision 6450
+  32B MA-test        decisions   845  pot success 0.997  fouls/game 0.26  scratches/decision 0.004  LLM calls/decision 4.00  input tokens/decision 12343
