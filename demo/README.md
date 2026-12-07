@@ -1,186 +1,151 @@
 # CueMind demo — run-book
 
-A 3½-minute demo that takes **one seed** and shows what every system in the study did
-with it. Play it at 1.5× or 2× in the talk (≈1m45s at 2×) to leave room for the slides
-and questions.
+Two duels, about three minutes. Each one takes a single game, stops at a position
+late in it that **both** players reached with the same balls on the table and the same
+menu of legal shots, and shows what each of them did with it — and how differently the
+game then ended.
 
 ```bash
-streamlit run demo/app.py        # the whole demo is the first tab
+streamlit run demo/app.py
 ```
 
-Nothing here needs a model, a GPU or a network: the first tab replays the per-shot
-traces archived in `results/raw_logs_*.zip`. That is also the fallback if the live
-model misbehaves during the talk.
+No model, no GPU, no network, no physics engine. Every shot on screen is replayed
+from the per-shot logs archived in `results/raw_logs_*.zip`, and the tables were drawn
+ahead of time. Nothing can stall in front of an audience.
 
 ---
 
-## Why one seed is a controlled experiment
+## Why one game is a controlled experiment
 
-A seed fixes the rack, the break and the simulator's random streams (common random
-numbers, D-016). Every system therefore meets an identical table and an identical
-opponent, and they share the opening of the game until one of them chooses
-differently. **At that first decision all fourteen are looking at the same position and
-the same menu** — which is the demo's centrepiece.
+A seed fixes the rack, the break and the simulator's random streams, so two systems on
+the same seed meet the same table and the same opponent and share the game until one of
+them chooses differently. The demo stops at a position they **both** reached — not two
+similar positions, the same one. The app asserts it rather than trusting it: identical
+position hash, identical set of strokes offered.
 
-Two things the app checks rather than assumes, because getting either wrong would put a
-lie on screen:
+It also never compares menu ids. The menu is shuffled before every decision so that
+list order carries no information, which means `S07` labels a different stroke for
+different systems. Everything is keyed on the physical shot — ball, pocket, speed,
+spin. `tests/unit/test_demo_moments.py` pins all of this.
 
-- **Menu ids are not comparable.** The menu is shuffled before every decision so that
-  list order carries no information (D-019). On the demo seed, *11 of the 12 ids label
-  more than one stroke* across systems. Everything is therefore keyed on the physical
-  shot — ball, pocket, speed, spin — and each system's `S07` is shown only as its own
-  local label. `tests/unit/test_demo_compare.py` pins this.
-- **Information regimes differ by design.** The screen reports how many systems were
-  offered exactly the same strokes. On the demo seed that is 13 of 14; Rule is the
-  exception and gets a geometric menu, because it never sees a simulation.
+## The two duels, and why these two
 
-## The seed was chosen by a rule, not by eye
+Chosen by a published rule, not by eye:
 
 ```bash
-python experiments/pick_demo_seed.py            # score all 60 seed/seat combinations
-python experiments/pick_demo_seed.py --write    # write demo/demo_seed.json
+PYTHONPATH=src python experiments/pick_demo_moment.py          # score every candidate
+PYTHONPATH=src python experiments/pick_demo_moment.py --write  # write demo/demo_moments.json
 ```
 
-Criteria, fixed before the scores were looked at: full coverage of all fourteen
-systems, menu agreement, how well results follow the ladder, how many genuinely
-different strokes appear, a bonus when every system picks the same ball and pocket, and
-brevity. Top of the ranking:
+A candidate is any position two paired systems both reached and answered differently,
+where the single agent goes on to win and the team to lose — so the demo shows the
+study's headline rather than an exception to it. The criteria, fixed before any score
+was read, are a short ending, a late split, a menu worth choosing from, few balls left
+on the table, and how plainly the moment shows *why* the team lost. A test asserts the
+committed choice is still what the rule selects.
 
-```
-  9025  system 14/14  menu 1.00  ladder 0.54  split 0.83 (5 strokes)  ball 1  brev 0.64  ->  0.805
-  9027  stat   14/14  menu 1.00  ladder 0.77  split 1.00 (7 strokes)  ball 0  brev 0.64  ->  0.775
-  9002  system 14/14  menu 1.00  ladder 0.83  split 1.00 (6 strokes)  ball 0  brev 0.43  ->  0.764
-  9017  stat   14/14  menu 1.00  ladder 0.77  split 0.67 (4 strokes)  ball 1  brev 0.14  ->  0.764
-  9026  system 14/14  menu 1.00  ladder 0.71  split 1.00 (8 strokes)  ball 0  brev 0.64  ->  0.761
-```
+| | Fine-tuned 3B | 32B + shot-test tool |
+|---|---|---|
+| Candidates | 25 | 23 |
+| Score of the winner | **0.990** | **0.854** |
+| Shots left after the split | 2 | 5 |
+| What differs | **the cue speed, and nothing else** | a different ball, a different pocket |
 
-**Seed 9025, the system breaks.** A test asserts that the committed
-`demo/demo_seed.json` is still what the scoring selects, so the choice cannot quietly
-drift. Any seed from 9000 to 9029 can be typed into the sidebar instead.
+### Duel 1 — one word apart
 
----
+They play the same game for sixteen shots. On the seventeenth, both are left with the
+12 and the 8, and both are handed the same twelve strokes. All twelve read **0% pot**
+in the three-rollout forecast — a 79° cut is genuinely hard — so the forecast gives
+them nothing, and the choice comes down to the model's own judgement about speed.
+
+The single agent plays it **firm**, the team plays it **soft**. Identical aim, identical
+spin: `phi` 9.84 in both logs, `b` 0.3 in both, cue speed 4.0 against 1.5. The firm
+stroke pots the 12 and then the 8 and wins. The soft stroke leaves the 12 short, the
+turn passes, and the reference player pots the 8.
+
+That is the study's error analysis in one picture: the right ball, the wrong stroke.
+
+### Duel 2 — consensus overruling the measurement
+
+Both sides hold the shot-test tool, and both use it: the single agent plays six shots
+in the simulator before choosing, the team five. **The measurements agree** — the same
+strokes score the same on both sides.
+
+The single agent plays the best shot it measured (1.39) and runs the table out.
+The team measured that same shot at 1.39, had tested two shots better than its own
+pick, and played a 1.36 anyway — because every specialist had nominated it. It misses
+two shots later and loses.
+
+The team spent 4 model calls and 77 seconds to the single agent's 2 and 52.
 
 ## The script
 
-Captions only — no voice-over, so the demo survives 2× playback. Times are at 1×.
+Captions are on screen, so the recording needs no voice-over and survives 2× playback.
+Times are at 1×.
 
-### Act 0 · 0:00–0:20 · The table
-
-Open the app on the first tab. The caption at the top already states the setup: seed
-9025 fixes the rack, the break and the random streams, so all fourteen systems meet an
-identical table.
-
-> **Caption:** One seed. One table. Fourteen systems, from a geometry formula to a
-> fine-tuned model to a 32B agent with a simulator tool.
-
-### Act 1 · 0:20–1:05 · Step 1 — the menu
-
-The position and the menu of legal shots with the simulator's numbers. Read one row
-aloud, as on the "how it works" slide.
-
-> **Caption:** Code enumerates every legal shot and simulates it. The model is never
-> asked for an angle or a speed — only to pick a row.
->
-> **Caption:** Checked, not assumed: 13 of 14 systems were handed exactly these
-> strokes. Rule gets a geometric menu — it never sees a simulation.
-
-### Act 2 · 1:05–2:00 · Step 2 — the answers
-
-One card per genuinely different stroke, with the systems that chose it, then the
-reasoning in each system's own words, the shot-test tool's six tests, and the team's
-specialist nominations.
-
-> **Caption:** Same position, same menu — **five different answers**. Every one of them
-> picks the 10 into the top-right corner. They differ only in speed and spin.
->
-> **Caption:** That is the error analysis in one screen: the right ball, the wrong
-> stroke. Speed and spin are 48–65% of the value the prompted model loses.
->
-> **Caption:** The 32B agent tested six shots and played the best-tested one. The 3B
-> agent had the same six results and played something else — 56% against 93%.
-
-### Act 3 · 2:00–2:40 · Step 3 — where it led
-
-The fan-out chart and the per-system table, then the later shared positions.
-
-> **Caption:** From that one decision, 6 of 14 went on to beat the reference player on
-> this table. The fine-tuned pair both won — the single agent on 9 model calls, the
-> team on 34 for the same result.
->
-> **Caption:** One seed illustrates; it does not prove. The win rates come from 120
-> games per system.
-
-### Act 4 · 2:40–3:05 · From one seed to 4,112 games
-
-Switch to the **Results** tab (or run the two scripts live).
-
-```bash
-python experiments/analyze_headline.py     # results/headline.md + the win-rate figure
-python experiments/make_report_figures.py  # the report's figure + every quoted number
-```
-
-> **Caption:** Every number in the report is recomputed from the game logs by that
-> script. The report cannot drift from the data.
-
-### Act 5 · 3:05–3:30 · The code
-
-Split the screen with a terminal.
-
-```bash
-pytest -q                                   # 103 tests
-pytest tests/unit/test_robustness.py -q     # retry, give-up, degenerate geometry
-pytest tests/unit/test_demo_compare.py -q   # the demo's own guarantees
-```
-
-> **Caption:** 103 tests. The simulator retries a failed stroke with a nudge, gives up
-> loudly rather than silently, and counts a failed rollout as a foul.
->
-> **Caption:** Outputs are schema-constrained with one corrective retry, then a
-> fallback rule. On this seed the fallback fired 0 times in 82 decisions.
->
-> **Caption:** The archives are read in place — 4,086 game logs, nothing extracted, an
-> 8 ms index. The demo tests run with nothing installed but pytest, which is what CI
-> does.
-
----
+| | Time | What to do | What it says |
+|---|---|---|---|
+| **Open** | 0:00–0:15 | Tab 1, top of page | Code finds the legal shots and simulates them; the model only chooses. |
+| **Step 1** | 0:15–0:45 | The position and the chips | Both players reached this identical table. Twelve ways to play the same ball — the model is never asked for an angle or a speed. |
+| **Step 2** | 0:45–1:10 | The two columns | One model call against four. Three specialists nominate; a coordinator decides. |
+| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin — firm pots it, soft leaves it short. Say nothing; the picture is the argument. |
+| **Step 4** | 1:35–1:50 | The two endings | Two shots later: one wins, one loses. |
+| **Tab 2** | 1:50–2:10 | Steps 1 and 2 | Both hold the simulator tool. Both use it. The measurements agree. |
+| | 2:10–2:35 | The bar charts | The single agent played the best thing it measured. The team had tested two better and took the consensus pick. |
+| | 2:35–3:00 | Steps 3 and 4 | And it cost the game — at 4 calls and 77 seconds against 2 and 52. |
+| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 127 tests. One game shows the mechanism; the win rates come from 120 games per system. |
 
 ## Recording
 
-Record a 1080p screen capture of the run above and keep it beside the app:
+1. Browser at 1920×1080; zoom so step 3's two tables sit side by side on one screen.
+2. Scroll slowly — the GIFs loop, so pausing on step 3 costs nothing and reads well.
+3. Export at 1×, play at 1.5× or 2× in the room.
 
-1. Set the browser to 1920×1080 and zoom so Act 2's cards fit on one screen.
-2. Walk the script without pausing; the app is instant, so there is nothing to wait for.
-3. Export at 1×. Play at 1.5× or 2× in the room.
+Keep the app open afterwards for questions.
 
-Play the recording in the talk, and keep the app open for questions — the sidebar's
-seed box answers "what about a different table?" live.
+## Rebuilding the pictures
+
+```bash
+PYTHONPATH=src python experiments/build_demo_media.py          # build what is missing
+PYTHONPATH=src python experiments/build_demo_media.py --force  # rebuild everything
+```
+
+Fourteen pictures, about 8 MB, committed. The builder replays each logged stroke and
+**refuses to write a picture that disagrees with the log** — the study ran with zero
+playing noise, so replay is exact rather than a re-enactment.
 
 ## If something misbehaves
 
 | Symptom | What to do |
 |---|---|
-| A tab errors | The first tab needs no model. Stay on it. |
-| "no raw_logs_*.zip archives" | Run from the repository root; the archives are committed under `results/`. |
-| The live tabs are slow | They compile the physics kernels on first use. The first tab does not. |
-| Ollama is not running | Only the "Decide a shot" tab needs it; use Offline (fake LLM). |
+| A table is a yellow warning box | The pictures are missing. Run the builder above from the repository root. |
+| `no raw_logs_*.zip archives` | Run from the repository root; the archives are committed under `results/`. |
+| Anything else | The app needs no model and no network, so there is no live dependency to restart. |
 
 ## Files
 
 | Path | What it is |
 |---|---|
-| `demo/app.py` | The Streamlit app; four tabs. |
-| `demo/tab_compare.py` | The comparison view — slide 18's three steps. |
-| `demo/demo_seed.json` | The chosen seed and its score. Written by the picker; do not hand-edit. |
-| `src/cuemind/demo/` | Archive reading, seed comparison, the deck's theme. |
-| `experiments/pick_demo_seed.py` | The seed-scoring rule. |
+| `demo/app.py` | The demo. Two tabs, nothing else. |
+| `demo/tab_duel.py` | One duel, in four steps. |
+| `demo/media/` | The pre-rendered tables and GIFs. |
+| `demo/demo_moments.json` | The chosen moments and their scores. Written by the picker; do not hand-edit. |
+| `src/cuemind/demo/moments.py` | Loads a duel and re-checks every claim against the logs. |
+| `src/cuemind/demo/render.py` | Draws tables and builds GIFs. The only part that needs the simulator. |
+| `experiments/pick_demo_moment.py` | The selection rule. |
+| `experiments/build_demo_media.py` | The picture builder. |
+| `demo/explore_app.py` | The older developer app: live decisions, replays, the full fourteen-system ladder, results tables. Not used in the talk. |
 
 ## Colour
 
 The app wears the deck's palette (`src/cuemind/demo/theme.py`): felt `#0F4D38`, cream
-`#F4EEDD`, gold `#F2C12E`. Charts sit on cream panels and reuse the report's series
-colours so the demo and the paper cannot disagree about which colour means what. The
-pair was checked with the dataviz validator against the cream surface — all-pairs CVD
-ΔE 26.6 (protan), 31.8 (tritan), normal-vision 35.2 — with one documented relief:
-orange is 2.48:1 against cream, under the 3:1 bar, so every chart carries direct
-labels. The no-LLM series is deliberately a neutral rather than a third categorical
-hue, and always ships with its own marker shape and a written result.
+`#F4EEDD`, gold `#F2C12E`, with blue for the single agent and orange for the team —
+the same pair as the slide and the report, so the demo and the paper cannot disagree
+about which colour means what.
+
+The test-value charts sit on cream and were checked with the dataviz validator. The
+series pair passes every gate (all-pairs CVD ΔE 26.6 protan, 31.8 tritan; normal-vision
+35.2). Two documented reliefs: orange is 2.48:1 against cream, under the 3:1 bar, so
+every bar carries its value as a direct label; and the "measured but not played" bars
+are a neutral grey, which trips the validator's chroma floor on purpose — that floor
+exists to stop grey standing in for a *category*, and here it is not one.

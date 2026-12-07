@@ -13,7 +13,7 @@ jobs:
     # the full suite needs pooltool, which pins a Panda3D dev build served only
     # from the Panda3D archive index (see requirements.txt) and is not worth
     # fighting on CI. Run the full suite locally with `pytest -q`.
-    name: demo replay and seed choice
+    name: demo replay and moment choice
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,12 +33,29 @@ jobs:
       - name: Run the demo tests
         env:
           PYTHONPATH: src
-        run: pytest tests/unit/test_demo_compare.py tests/unit/test_demo_seed_choice.py -q
+        run: >
+          pytest -q
+          tests/unit/test_demo_moments.py
+          tests/unit/test_demo_compare.py
+          tests/unit/test_demo_seed_choice.py
+          tests/unit/test_demo_render.py
 
-      - name: The committed demo seed is what the published rule selects
+      - name: The committed demo moments are what the published rule selects
         env:
           PYTHONPATH: src
-        run: python experiments/pick_demo_seed.py --top 3
+        run: python experiments/pick_demo_moment.py --top 3
+
+      - name: Every picture the demo shows is committed
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          media = pathlib.Path("demo/media")
+          listed = json.loads((media / "manifest.json").read_text())["files"]
+          missing = [f for f in listed if not (media / f).exists()]
+          assert not missing, f"manifest lists missing pictures: {missing}"
+          assert len(listed) == 14, f"expected 14 pictures, found {len(listed)}"
+          print(f"{len(listed)} pictures present")
+          EOF
 
   syntax:
     name: every module parses

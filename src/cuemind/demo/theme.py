@@ -154,6 +154,75 @@ def css() -> str:
     color: {CREAM}; font-size: 0.86rem; line-height: 1.35;
     border-left: 2px solid {GOLD}; padding-left: 0.6rem; margin: 0.35rem 0 0 0;
   }}
+  /* ------- the duel view: two systems, side by side ------------------------ */
+  .cm-side {{
+    border-radius: 14px; padding: 0.7rem 0.85rem 0.85rem 0.85rem; height: 100%;
+    border: 1px solid rgba(215,229,220,0.18); background: rgba(11,58,42,0.55);
+  }}
+  .cm-side-sa {{ border-top: 3px solid {SERIES['sa']}; }}
+  .cm-side-ma {{ border-top: 3px solid {SERIES['ma']}; }}
+  .cm-side h3 {{ margin: 0; font-size: 1.05rem; }}
+  .cm-side-sa h3 {{ color: {SERIES_ON_FELT['sa']}; }}
+  .cm-side-ma h3 {{ color: {SERIES_ON_FELT['ma']}; }}
+  .cm-cost {{
+    font-size: 0.74rem; color: {SAGE}; letter-spacing: 0.06em; text-transform: uppercase;
+  }}
+  .cm-pick {{
+    margin-top: 0.55rem; padding: 0.5rem 0.65rem; border-radius: 10px;
+    background: rgba(242,193,46,0.10); border: 1px solid rgba(242,193,46,0.45);
+    font-size: 0.95rem; font-weight: 700; color: {CREAM_BRIGHT};
+  }}
+  .cm-pick small {{
+    display: block; font-weight: 500; font-size: 0.72rem; color: {SAGE};
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.18rem;
+  }}
+  .cm-spec {{
+    border-radius: 9px; padding: 0.42rem 0.55rem; margin-bottom: 0.3rem;
+    background: rgba(215,229,220,0.07); border-left: 3px solid rgba(215,229,220,0.35);
+  }}
+  .cm-spec b {{
+    color: {CREAM_BRIGHT}; font-size: 0.76rem; text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }}
+  .cm-spec span {{ color: {SAGE}; font-size: 0.8rem; }}
+  .cm-arrow {{ text-align: center; color: {GOLD}; font-size: 1.2rem; margin: 0.1rem 0; }}
+  .cm-flow {{
+    display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
+    font-size: 0.76rem; color: {SAGE}; margin: 0.4rem 0 0.15rem 0;
+  }}
+  .cm-flow b {{
+    color: {CREAM_BRIGHT}; background: rgba(215,229,220,0.10); border-radius: 6px;
+    padding: 0.16rem 0.44rem; font-weight: 600;
+  }}
+  .cm-verdict {{
+    margin-top: 0.5rem; border-radius: 10px; padding: 0.5rem 0.7rem; font-weight: 700;
+    font-size: 1.0rem; text-align: center; letter-spacing: 0.05em;
+  }}
+  .cm-verdict-win {{
+    background: rgba(95,211,160,0.14); color: {RESULT['win']};
+    border: 1px solid rgba(95,211,160,0.5);
+  }}
+  .cm-verdict-loss {{
+    background: rgba(255,138,128,0.13); color: {RESULT['loss']};
+    border: 1px solid rgba(255,138,128,0.5);
+  }}
+  .cm-shotchip {{
+    display: inline-block; margin: 0.12rem 0.2rem 0.12rem 0; padding: 0.2rem 0.5rem;
+    border-radius: 999px; font-size: 0.75rem; border: 1px solid rgba(215,229,220,0.25);
+    color: {SAGE}; background: rgba(215,229,220,0.06);
+  }}
+  .cm-shotchip-sa {{
+    border-color: {SERIES_ON_FELT['sa']}; color: {SERIES_ON_FELT['sa']};
+    background: rgba(111,177,255,0.16); font-weight: 700;
+  }}
+  .cm-shotchip-ma {{
+    border-color: {SERIES_ON_FELT['ma']}; color: {SERIES_ON_FELT['ma']};
+    background: rgba(255,161,74,0.16); font-weight: 700;
+  }}
+  .cm-lead {{
+    font-size: 1.02rem; color: {CREAM}; line-height: 1.5; margin: 0.2rem 0 0.5rem 0;
+  }}
+  .cm-lead b {{ color: {GOLD}; }}
   .cm-rail {{
     height: 6px; border-radius: 3px; margin: 0.2rem 0 0.9rem 0;
     background: linear-gradient(90deg, {RAIL_DARK}, {RAIL}, {RAIL_DARK});

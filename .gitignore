@@ -41,3 +41,8 @@ results/ft_v3b_artifacts/adapters/
 results/ft_v3b_artifacts/sft/
 gcp/.tmp_alerts/
 gcp/.last_launch_scale
+
+# Course material kept locally, never committed
+CueMind_narrative.md
+Project-Deliverables-slides.pdf
+CueMind*.pptx

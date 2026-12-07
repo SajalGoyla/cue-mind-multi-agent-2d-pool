@@ -33,9 +33,10 @@ src/cuemind/
   llm/          Ollama client, response cache, schemas, prompts (prompts/*.md)
   eval/         tournaments, metrics, statistics
   viz/          2D table rendering
-  demo/         archived-log reading, one-seed comparison, the slide deck's theme
-demo/           Streamlit demo (app.py), the comparison tab, demo positions and games
-experiments/    run_tournament.py, analyze.py, pick_demo_seed.py, configs/
+  demo/         archived-log reading, the duels, table rendering, the deck's theme
+demo/           the demo (app.py, tab_duel.py, media/), the exploratory app, positions and games
+experiments/    run_tournament.py, analyze.py, pick_demo_moment.py,
+                build_demo_media.py, configs/
 scripts/        check_llm.py, run_queue.py, ollama_watchdog.py
 docs/           PLAN_V2.md, architecture, decisions, progress log
 tests/          unit, integration and demo smoke tests
@@ -63,20 +64,39 @@ On macOS/Linux use `.venv/bin/python`. On Windows set `PYTHONUTF8=1`. The first 
 ```bash
 pytest -q                                   # all tests, offline (fake LLM)
 python scripts/check_llm.py                 # one live single-agent and one team decision
-streamlit run demo/app.py                   # demo: One seed, every system · Decide a shot · Replay a game · Results
+streamlit run demo/app.py                   # the demo: two duels, single agent vs team
+streamlit run demo/explore_app.py           # developer app: live decisions, replays, all results
 ```
 
-### Demo walkthrough
+### The demo
 
-The talk's demo is the **first tab**, and it is scripted act by act in
-[demo/README.md](demo/README.md).
+Two tabs, about three minutes, scripted act by act in [demo/README.md](demo/README.md).
 
-0. **One seed, every system:** one seed fixes the rack, the break and the simulator's random streams, so all fourteen systems meet an identical table. The tab lays out the first decision they all faced, the different strokes they chose and the reasoning behind each, then where those choices led. It replays archived logs, so it needs no model, no GPU and no network — which also makes it the fallback if a live model misbehaves. The seed is chosen by `experiments/pick_demo_seed.py` against published criteria, not by hand.
-1. **Decide a shot:** pick a position, click *Run single agent and multi-agent*, compare the two choices with Stat's, then click *Play shot*. "Offline (fake LLM)" needs no model and only shows the interface; choose "Local model (Ollama)" for real decisions. Sample positions: `demo/sample_inputs.json`.
-2. **Replay a game:** recorded games, numbered 1 to 5, all from the same starting table. Move the slider and click *Animate this shot*. Games 1 and 2 also show which shots the agents tested in the simulator. These games were chosen as examples; win rates are in the Results tab.
-3. **Results:** the main table, the effect of each change, and figures.
+Each tab takes one game, stops at a position late in it that **both** the single agent
+and the team reached with the same balls on the table and the same menu of legal shots,
+and shows what each did with it and how differently the game then ended.
 
-With Ollama, the first decision can take about a minute while the model loads (57 s on an RTX 4060 laptop), so make one before presenting. After that, 3B decisions took about 2 s for the single agent and 8 s for the team in our runs. Live mode uses the prompted 3B model without forecasts or the tool; the 32B and fine-tuned agents are available as replays only.
+1. **Fine-tuned 3B.** Sixteen identical shots, then the same stroke played at two
+   speeds: identical aim, identical spin, cue speed 4.0 against 1.5. One pots and wins;
+   one leaves the ball short and loses.
+2. **32B with the shot-test tool.** Both sides play shots in the simulator before
+   choosing, and get the same measurements. The single agent plays the best thing it
+   measured and runs out. The team had tested two better shots and played the consensus
+   pick instead — at twice the model calls.
+
+It replays the archived per-shot logs and shows tables rendered ahead of time, so it
+needs no model, no GPU, no network and no physics engine. The moments are chosen by
+`experiments/pick_demo_moment.py` against published criteria, and a test asserts the
+committed choice is still what that rule selects.
+
+### The exploratory app
+
+`demo/explore_app.py` is the developer-facing one: make a live decision against a local
+model (needs Ollama), replay recorded games shot by shot, compare all fourteen systems
+on one seed, and read the results tables. With Ollama the first decision takes about a
+minute while the model loads, so make one before presenting; after that 3B decisions
+took about 2 s single-agent and 8 s for the team. Live mode uses the prompted 3B model
+without forecasts or the tool; the 32B and fine-tuned agents are replays only.
 
 ### Hardware and cost
 

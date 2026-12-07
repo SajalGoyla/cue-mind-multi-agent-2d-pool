@@ -1,0 +1,46 @@
+{
+  "_comment": "Written by experiments/pick_demo_moment.py; do not hand-edit.",
+  "weights": {
+    "endgame": 0.3,
+    "teaching": 0.26,
+    "lateness": 0.18,
+    "clarity": 0.14,
+    "menu": 0.12
+  },
+  "moments": {
+    "tuned": {
+      "seed": 9031,
+      "order": "stat",
+      "shot_index": 17,
+      "remaining": 2,
+      "total": 0.99,
+      "difference": "firm against soft",
+      "single": "12 into the top-right corner, firm + follow",
+      "team": "12 into the top-right corner, soft + follow",
+      "parts": {
+        "endgame": 1.0,
+        "teaching": 1.0,
+        "lateness": 0.944,
+        "clarity": 1.0,
+        "menu": 1.0
+      }
+    },
+    "tool": {
+      "seed": 9008,
+      "order": "stat",
+      "shot_index": 9,
+      "remaining": 5,
+      "total": 0.8539,
+      "difference": "a different ball, into a different pocket",
+      "single": "6 into the bottom-left corner, soft + stun",
+      "team": "2 into the top-right corner, firm + draw",
+      "parts": {
+        "endgame": 1.0,
+        "teaching": 0.842,
+        "lateness": 0.75,
+        "clarity": 0.571,
+        "menu": 1.0
+      }
+    }
+  }
+}
