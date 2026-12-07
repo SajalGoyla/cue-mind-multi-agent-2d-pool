@@ -227,6 +227,14 @@ def css() -> str:
     height: 6px; border-radius: 3px; margin: 0.2rem 0 0.9rem 0;
     background: linear-gradient(90deg, {RAIL_DARK}, {RAIL}, {RAIL_DARK});
   }}
+  /* Tables are landscape and two sit side by side, so cap their height against the
+     viewport rather than the column: both must be readable without scrolling, on
+     whatever screen the talk is given from. */
+  .stApp [data-testid="stImage"] img {{
+    max-height: 37vh; width: auto; max-width: 100%;
+    display: block; margin: 0 auto; border-radius: 8px;
+  }}
+  .stApp [data-testid="stImage"] {{ display: flex; justify-content: center; }}
   .stApp [data-testid="stMetricValue"] {{ color: {GOLD}; }}
   .stApp [data-testid="stMetricLabel"] {{ color: {SAGE}; }}
   .stTabs [data-baseweb="tab"] {{ color: {SAGE}; }}

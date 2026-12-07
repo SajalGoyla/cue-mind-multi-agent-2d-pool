@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "demo" / "media"
 
 #: Pixel size of a table picture. Two sit side by side on a 1080p screen.
-WIDTH, HEIGHT = 420, 760
+WIDTH, HEIGHT = 900, 554
 
 
 class ReplayMismatch(RuntimeError):

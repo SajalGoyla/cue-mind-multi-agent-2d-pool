@@ -88,16 +88,16 @@ Times are at 1×.
 | **Open** | 0:00–0:15 | Tab 1, top of page | Code finds the legal shots and simulates them; the model only chooses. |
 | **Step 1** | 0:15–0:45 | The position and the chips | Both players reached this identical table. Twelve ways to play the same ball — the model is never asked for an angle or a speed. |
 | **Step 2** | 0:45–1:10 | The two columns | One model call against four. Three specialists nominate; a coordinator decides. |
-| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin — firm pots it, soft leaves it short. Say nothing; the picture is the argument. |
+| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin — firm pots it, soft leaves it short. Say nothing; the picture is the argument. Both tables fit on screen together; no scrolling. |
 | **Step 4** | 1:35–1:50 | The two endings | Two shots later: one wins, one loses. |
 | **Tab 2** | 1:50–2:10 | Steps 1 and 2 | Both hold the simulator tool. Both use it. The measurements agree. |
 | | 2:10–2:35 | The bar charts | The single agent played the best thing it measured. The team had tested two better and took the consensus pick. |
 | | 2:35–3:00 | Steps 3 and 4 | And it cost the game — at 4 calls and 77 seconds against 2 and 52. |
-| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 127 tests. One game shows the mechanism; the win rates come from 120 games per system. |
+| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 129 tests. One game shows the mechanism; the win rates come from 120 games per system. |
 
 ## Recording
 
-1. Browser at 1920×1080; zoom so step 3's two tables sit side by side on one screen.
+1. Browser at 1920×1080. The tables size themselves to the viewport, so no zoom fiddling — but check step 3 shows both tables whole before you start recording.
 2. Scroll slowly — the GIFs loop, so pausing on step 3 costs nothing and reads well.
 3. Export at 1×, play at 1.5× or 2× in the room.
 
@@ -110,7 +110,7 @@ PYTHONPATH=src python experiments/build_demo_media.py          # build what is m
 PYTHONPATH=src python experiments/build_demo_media.py --force  # rebuild everything
 ```
 
-Fourteen pictures, about 8 MB, committed. The builder replays each logged stroke and
+Fourteen pictures, about 10 MB, committed. They are drawn **landscape**, 900×554, because a real table is 2:1 and two upright ones will not fit on a 16:9 screen at once — which is the whole point of showing two. The app caps every picture at 37% of the viewport height, so both tables stay fully visible on whatever screen the talk is given from, without scrolling. The builder replays each logged stroke and
 **refuses to write a picture that disagrees with the log** — the study ran with zero
 playing noise, so replay is exact rather than a re-enactment.
 
@@ -119,6 +119,7 @@ playing noise, so replay is exact rather than a re-enactment.
 | Symptom | What to do |
 |---|---|
 | A table is a yellow warning box | The pictures are missing. Run the builder above from the repository root. |
+| A table is cut off | The cap is `37vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
 | `no raw_logs_*.zip archives` | Run from the repository root; the archives are committed under `results/`. |
 | Anything else | The app needs no model and no network, so there is no live dependency to restart. |
 
