@@ -93,7 +93,7 @@ Times are at 1×.
 | **Tab 2** | 1:50–2:10 | Steps 1 and 2 | Both hold the simulator tool. Both use it. The measurements agree. |
 | | 2:10–2:35 | The bar charts | The single agent played the best thing it measured. The team had tested two better and took the consensus pick. |
 | | 2:35–3:00 | Steps 3 and 4 | And it cost the game — at 4 calls and 77 seconds against 2 and 52. |
-| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 129 tests. One game shows the mechanism; the win rates come from 120 games per system. |
+| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 130 tests. One game shows the mechanism; the win rates come from 120 games per system. |
 
 ## Recording
 

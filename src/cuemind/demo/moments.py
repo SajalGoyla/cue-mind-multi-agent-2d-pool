@@ -76,6 +76,12 @@ class ToolTest:
     chosen: bool = False
 
 
+#: Which rack numbers belong to each group. Spelled out here rather than imported from
+#: :mod:`cuemind.sim.state`, which needs the physics engine; this module must not.
+GROUP_BALLS = {"solids": {str(n) for n in range(1, 8)},
+               "stripes": {str(n) for n in range(9, 16)}}
+
+
 @dataclass(frozen=True, slots=True)
 class Side:
     """Everything one system did at the moment, and how its game ended."""
@@ -92,6 +98,16 @@ class Side:
     @property
     def who(self) -> str:
         return "Team of agents" if self.is_team else "Single agent"
+
+    @property
+    def seat(self) -> str:
+        """Which chair this system played from, ``"P1"`` or ``"P2"``."""
+        return str(self.decision.raw["seat"])
+
+    @property
+    def group(self) -> str:
+        """``"solids"``, ``"stripes"`` or ``"open"`` - what this side has to pot."""
+        return str(self.decision.raw["state"]["groups"][self.seat])
 
     @property
     def picked_id(self) -> str:
@@ -196,6 +212,24 @@ class Moment:
     def state(self) -> dict[str, Any]:
         """The position both sides faced (they agree, so either log will do)."""
         return self.single.decision.raw["state"]
+
+    @property
+    def group(self) -> str:
+        """The group both sides play. They share a seat, so they share a group."""
+        return self.single.group
+
+    @property
+    def opponent_group(self) -> str:
+        groups = self.state["groups"]
+        other = "P1" if self.single.seat == "P2" else "P2"
+        return str(groups[other])
+
+    def balls_left(self, group: str) -> list[str]:
+        """The balls that group still has to pot, before the 8, lowest first."""
+        on_table = set(self.state.get("balls") or {})
+        if group == "open":
+            return sorted(on_table - {"8"}, key=int)
+        return sorted(on_table & GROUP_BALLS[group], key=int)
 
     @property
     def same_ball(self) -> bool:

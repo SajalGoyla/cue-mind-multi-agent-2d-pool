@@ -157,3 +157,33 @@ def test_a_moment_that_is_not_true_is_refused():
 
 def test_moments_are_cached():
     assert load_moment("tuned") is load_moment("tuned")
+
+
+def test_the_group_each_side_plays_matches_what_it_shoots_at(moments):
+    """The demo states a group out loud, so check it against the actual decisions.
+
+    Both sides of a duel reached the same position from the same chair, so they are on
+    the same group - and the ball each of them picked has to belong to it (or be the 8,
+    once their group is cleared).
+    """
+    from cuemind.demo.moments import GROUP_BALLS
+
+    for m in moments:
+        assert m.group in GROUP_BALLS, m.key
+        assert m.opponent_group in GROUP_BALLS, m.key
+        assert m.group != m.opponent_group, m.key
+        assert m.single.group == m.team.group == m.group
+        assert m.single.seat == m.team.seat
+
+        for side in m.sides():
+            ball = side.picked["target_ball"]
+            assert ball in GROUP_BALLS[m.group] | {"8"}, (
+                f"{m.key}/{side.who} plays {m.group} but shot at the {ball}")
+
+        # The balls the demo says are left really are on the table, and the two groups
+        # do not overlap.
+        on_table = set(m.state["balls"])
+        mine, theirs = m.balls_left(m.group), m.balls_left(m.opponent_group)
+        assert set(mine) <= on_table and set(theirs) <= on_table
+        assert not set(mine) & set(theirs)
+        assert "8" not in mine and "8" not in theirs

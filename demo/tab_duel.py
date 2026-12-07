@@ -59,6 +59,36 @@ def _show(name: str, caption: str = "") -> None:
     st.image(str(p), caption=caption or None)
 
 
+def _ball_list(balls: list[str]) -> str:
+    """``["2", "3", "6"]`` -> ``"the 2, 3 and 6"``; empty means they are on the 8."""
+    if not balls:
+        return "nothing"
+    if len(balls) == 1:
+        return f"the {balls[0]}"
+    return "the " + ", ".join(balls[:-1]) + f" and {balls[-1]}"
+
+
+def groups_line(moment: Moment) -> str:
+    """Who is playing which half of the rack, in one sentence.
+
+    Both sides of a duel reached the same position from the same chair, so they are on
+    the same group; the sentence says so rather than implying they differ.
+    """
+    mine = moment.balls_left(moment.group)
+    theirs = moment.balls_left(moment.opponent_group)
+    ours = (f"Both the single agent and the team are playing <b>{moment.group}</b> \u2014 "
+            f"{_ball_list(mine)} left, then the 8."
+            if mine else
+            f"Both the single agent and the team are playing <b>{moment.group}</b>, and "
+            f"are already on the 8.")
+    them = (f" The reference player has <b>{moment.opponent_group}</b>, with "
+            f"{_ball_list(theirs)} left."
+            if theirs else
+            f" The reference player has cleared the <b>{moment.opponent_group}</b> and "
+            f"is on the 8 \u2014 so a miss here hands over the game.")
+    return ours + them
+
+
 def _side_class(side: Side) -> str:
     return "cm-side-ma" if side.is_team else "cm-side-sa"
 
@@ -100,6 +130,8 @@ def _step_position(moment: Moment) -> None:
             f'players arrive at <b>this identical table</b>, with the same '
             f'<b>{len(moment.menu)} legal shots</b> in front of them.</div>',
             unsafe_allow_html=True)
+        st.markdown(f'<div class="cm-lead">{groups_line(moment)}</div>',
+                    unsafe_allow_html=True)
         st.markdown(
             f'<div class="cm-muted">Code finds every legal shot and crosses it with '
             f'three speeds and three spins. Here that is {len(pots)} ways to play '
@@ -158,7 +190,7 @@ def _test_chart(side: Side) -> go.Figure:
 def _single_column(side: Side, moment: Moment) -> None:
     st.markdown(
         f'<div class="cm-side {_side_class(side)}"><h3>{side.who}</h3>'
-        f'<div class="cm-cost">{side.calls} model call'
+        f'<div class="cm-cost">playing {side.group} · {side.calls} model call'
         f'{"s" if side.calls != 1 else ""} · {side.latency_s:.0f}s</div></div>',
         unsafe_allow_html=True)
     if side.tests:
@@ -177,7 +209,7 @@ def _single_column(side: Side, moment: Moment) -> None:
 def _team_column(side: Side, moment: Moment) -> None:
     st.markdown(
         f'<div class="cm-side {_side_class(side)}"><h3>{side.who}</h3>'
-        f'<div class="cm-cost">{side.calls} model calls · '
+        f'<div class="cm-cost">playing {side.group} · {side.calls} model calls · '
         f'{side.latency_s:.0f}s</div></div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="cm-flow"><b>three specialists nominate</b> → '
