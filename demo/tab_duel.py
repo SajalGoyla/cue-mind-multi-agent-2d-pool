@@ -254,13 +254,13 @@ def _step_play(moment: Moment) -> None:
     st.markdown(cm.step(3, "The same table, two strokes"), unsafe_allow_html=True)
     st.markdown(
         f'<div class="cm-lead">They differ by <b>{moment.difference}</b>. Watch what '
-        f'that is worth.</div>', unsafe_allow_html=True)
+        f'that is worth — each clip rests on the table it leaves behind.</div>',
+        unsafe_allow_html=True)
     cols = st.columns(2, gap="large")
     for col, side in zip(cols, moment.sides()):
         with col:
             tag = "team" if side.is_team else "single"
             _show(f"{moment.key}_{tag}_shot.gif")
-            _show(f"{moment.key}_{tag}_after.png")
 
 
 # --------------------------------------------------------------------------- step 4

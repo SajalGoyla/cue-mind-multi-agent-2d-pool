@@ -53,7 +53,7 @@ jobs:
           listed = json.loads((media / "manifest.json").read_text())["files"]
           missing = [f for f in listed if not (media / f).exists()]
           assert not missing, f"manifest lists missing pictures: {missing}"
-          assert len(listed) == 14, f"expected 14 pictures, found {len(listed)}"
+          assert len(listed) == 10, f"expected 10 pictures, found {len(listed)}"
           print(f"{len(listed)} pictures present")
           EOF
 

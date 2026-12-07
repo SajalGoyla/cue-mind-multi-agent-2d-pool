@@ -7,8 +7,12 @@ For each duel in ``demo/demo_moments.json`` this writes, into ``demo/media/``:
 
     <duel>_position.png        the table both sides faced, before either played
     <duel>_<side>_shot.gif     that side's chosen stroke, played
-    <duel>_<side>_after.png    the table once that stroke has settled
     <duel>_<side>_endgame.gif  every remaining shot, run together, with the result
+
+Each GIF rests on its final frame for well over a second, with the result stamped on
+it, so the table *after* the shot is part of the animation rather than a separate
+picture - which matters because an upright table is tall, and two of them plus two
+stills would not fit on one screen.
 
 The strokes are the ones in the logs, replayed through the simulator. The study ran
 with zero playing noise, so this is exact rather than a re-enactment: the builder
@@ -32,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "demo" / "media"
 
 #: Pixel size of a table picture. Two sit side by side on a 1080p screen.
-WIDTH, HEIGHT = 900, 554
+WIDTH, HEIGHT = 560, 1130
 
 
 class ReplayMismatch(RuntimeError):
@@ -45,19 +49,6 @@ def _check(state: TableState, stroke: Stroke, expected: dict, where: str) -> Non
     want = dict(expected.get("potted") or {})
     if got != want:
         raise ReplayMismatch(f"{where}: replay potted {got or '{}'}, log says {want or '{}'}")
-
-
-def _state_after(state: TableState, stroke: Stroke) -> TableState:
-    """The table once a stroke has settled, read back out of the simulation."""
-    shot = simulate(to_system(state), stroke)
-    balls = {}
-    for bid, ball in shot.balls.items():
-        if ball.state.s == 4:  # pocketed
-            continue
-        x, y = float(ball.state.rvw[0][0]), float(ball.state.rvw[0][1])
-        balls[bid] = (x, y)
-    cue = balls.pop("cue", state.cue)
-    return state.model_copy(update={"cue": cue, "balls": balls})
 
 
 def _side_tag(side: Side) -> str:
@@ -93,12 +84,6 @@ def build_duel(moment: Moment, force: bool) -> list[Path]:
                        banner=banner,
                        banner_color=theme.RESULT["win"] if potted else theme.RESULT["loss"])
             written.append(gif)
-
-        after = MEDIA / f"{moment.key}_{tag}_after.png"
-        if force or not after.exists():
-            table_png(_state_after(state, stroke), after, width=WIDTH, height=HEIGHT,
-                      caption="where that left the table")
-            written.append(after)
 
         end = MEDIA / f"{moment.key}_{tag}_endgame.gif"
         if force or not end.exists():

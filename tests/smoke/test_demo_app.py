@@ -53,7 +53,7 @@ def test_nothing_leaks_the_experiment_s_internals(app):
 def test_every_picture_the_app_asks_for_exists(app):
     """A missing picture renders a warning instead of a table - fail loudly here."""
     assert not app.warning, [w.value for w in app.warning]
-    assert len(app.get("imgs")) == 14
+    assert len(app.get("imgs")) == 10
 
 
 def test_the_tool_duel_shows_what_the_simulator_measured(app):
@@ -62,12 +62,12 @@ def test_the_tool_duel_shows_what_the_simulator_measured(app):
 
 
 def test_media_covers_every_moment():
-    """Each duel needs a position, and per side a stroke, an after-shot and an ending."""
+    """Each duel needs a position, and per side a stroke and an ending."""
     for moment in load_all():
         for name in (f"{moment.key}_position.png",):
             assert (MEDIA / name).exists(), name
         for tag in ("single", "team"):
-            for suffix in ("shot.gif", "after.png", "endgame.gif"):
+            for suffix in ("shot.gif", "endgame.gif"):
                 name = f"{moment.key}_{tag}_{suffix}"
                 assert (MEDIA / name).exists(), name
                 assert (MEDIA / name).stat().st_size > 2000, name

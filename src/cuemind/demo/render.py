@@ -41,36 +41,6 @@ PAD = 0.075
 #: Clear space kept above and below the wood for the clip title and caption.
 CAPTION_BAND = 0.085
 
-def _p(x: float, y: float) -> tuple[float, float]:
-    """Table metres -> plot metres, laying the table on its side.
-
-    Tables are drawn **landscape**, because a real one is 2:1: drawn upright, a picture
-    is twice as tall as it is wide, and two of them will not fit on a 16:9 screen at
-    once - which is the whole point of showing two.
-
-    This is a transpose, so it is a quarter turn *and* a mirror rather than a plain
-    rotation. That is deliberate. No quarter turn can keep every pocket where its name
-    says it is - turning the table turns the names with it - but the transpose fixes
-    the two corners on the main diagonal, the bottom-left and the top-right, and those
-    are the pockets the demo names on screen and quotes the models naming.
-    ``tests/unit/test_demo_render.py`` asserts that every pocket the demo actually
-    names still lands where its name claims, so a new moment that used a different
-    pocket would fail rather than quietly mislabel the picture.
-    """
-    return y, x
-
-
-def screen_corner(pocket_x: float, pocket_y: float) -> str:
-    """Where a pocket appears to a viewer, as ``"<vertical>-<horizontal>"``.
-
-    Derived from the projection rather than hard-coded, so it cannot drift from it.
-    """
-    sx, sy = _p(pocket_x, pocket_y)
-    vertical = "top" if sy > TABLE_W / 2 else "bottom"
-    if abs(sx - TABLE_L / 2) < TABLE_L / 4:
-        return f"{vertical}-middle"
-    return f"{vertical}-{'right' if sx > TABLE_L / 2 else 'left'}"
-
 #: Ball face colours, by rack number. Stripes reuse their solid's hue with a white belt.
 BALL_FACE = {1: "#F5C518", 2: "#1F4FD1", 3: "#D62020", 4: "#7B2FA0",
              5: "#F07C00", 6: "#138A36", 7: "#8B1F1F", 8: "#15151A"}
@@ -78,8 +48,44 @@ BALL_FACE = {1: "#F5C518", 2: "#1F4FD1", 3: "#D62020", 4: "#7B2FA0",
 #: How long one animation frame lasts, in milliseconds.
 FRAME_MS = 40
 
-#: Frames held at the end of a GIF so the final table state can be read.
-HOLD_FRAMES = 18
+#: Frames held at the end of a GIF so the final table state can be read. Long, because
+#: this resting frame - banner and all - is how the demo shows where the shot left the
+#: table; there is no separate still.
+HOLD_FRAMES = 60
+
+
+def _p(x: float, y: float) -> tuple[float, float]:
+    """Table metres -> plot metres. The identity, and deliberately so.
+
+    pooltool's frame has ``x`` across the short side (0 to 0.99 m, 4 diamonds) and
+    ``y`` along the long side (0 to 1.98 m, 8 diamonds), and every pocket name the
+    experiment uses is read off that frame: "top" means high ``y``, "right" means high
+    ``x``. The prompts the models read are built from those same names
+    (:func:`cuemind.candidates.describe.describe`) and from coordinates in that frame,
+    and the report's figures (:mod:`cuemind.viz.table_plot`) draw ``x`` horizontal and
+    ``y`` vertical.
+
+    So the table is drawn **upright**: that is the one orientation in which every
+    pocket is where its name says it is, and it is the orientation the paper uses.
+    Turning the picture would turn the names with it and put the demo at odds with
+    both the prompts and the figures. This indirection exists so that the choice is
+    stated in one place rather than assumed in twenty.
+    """
+    return x, y
+
+
+def screen_corner(pocket_x: float, pocket_y: float) -> str:
+    """Where a pocket appears to a viewer, as ``"<vertical>-<horizontal>"``.
+
+    Derived from :func:`_p` rather than hard-coded, so it cannot drift from the
+    projection. ``tests/unit/test_demo_render.py`` checks this against the names the
+    experiment itself uses.
+    """
+    sx, sy = _p(pocket_x, pocket_y)
+    vertical = "top" if sy > TABLE_L / 2 else "bottom"
+    if abs(sy - TABLE_L / 2) < TABLE_L / 4:
+        return f"{'left' if sx < TABLE_W / 2 else 'right'}-side"
+    return f"{vertical}-{'right' if sx > TABLE_W / 2 else 'left'}"
 
 
 def ball_colors(bid: str) -> tuple[str, str, bool]:
@@ -97,8 +103,8 @@ def _canvas(width_px: int, height_px: int, dpi: int = 100):
     fig = plt.figure(figsize=(width_px / dpi, height_px / dpi), dpi=dpi)
     fig.patch.set_facecolor(theme.INK_DEEP)
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(-PAD, TABLE_L + PAD)
-    ax.set_ylim(-PAD - CAPTION_BAND, TABLE_W + PAD + CAPTION_BAND)
+    ax.set_xlim(-PAD, TABLE_W + PAD)
+    ax.set_ylim(-PAD - CAPTION_BAND, TABLE_L + PAD + CAPTION_BAND)
     ax.set_aspect("equal")
     ax.axis("off")
     return fig, ax
@@ -107,22 +113,22 @@ def _canvas(width_px: int, height_px: int, dpi: int = 100):
 def _draw_table(ax) -> None:
     """Rail, cloth, pockets and diamonds - everything that never moves."""
     ax.add_patch(FancyBboxPatch(
-        (-PAD * 0.82, -PAD * 0.82), TABLE_L + 1.64 * PAD, TABLE_W + 1.64 * PAD,
+        (-PAD * 0.82, -PAD * 0.82), TABLE_W + 1.64 * PAD, TABLE_L + 1.64 * PAD,
         boxstyle="round,pad=0,rounding_size=0.03",
         facecolor=theme.RAIL, edgecolor=theme.RAIL_DARK, linewidth=2, zorder=0))
-    ax.add_patch(Rectangle((0, 0), TABLE_L, TABLE_W, facecolor="#17603F",
+    ax.add_patch(Rectangle((0, 0), TABLE_W, TABLE_L, facecolor="#17603F",
                            edgecolor="#0A3B27", linewidth=1.6, zorder=1))
     for p in TABLE.pockets.values():
         cx, cy = _p(float(p.center[0]), float(p.center[1]))
         ax.add_patch(Circle((cx, cy), float(p.radius), facecolor="#07140E",
                             edgecolor="#000000", linewidth=1.0, zorder=2))
     dot = dict(facecolor="#E8DFC4", edgecolor="none", zorder=3)
-    for i in range(1, 4):                      # 3 diamonds on each short rail (now left/right)
+    for i in range(1, 4):                      # 3 diamonds on each short rail (top, bottom)
         for end in (-PAD * 0.45, TABLE_L + PAD * 0.45):
-            ax.add_patch(Circle((end, TABLE_W * i / 4), 0.0055, **dot))
-    for j in range(1, 8):                      # 7 diamonds on each long rail (now top/bottom)
+            ax.add_patch(Circle((TABLE_W * i / 4, end), 0.0055, **dot))
+    for j in range(1, 8):                      # 7 diamonds on each long rail (left, right)
         for side in (-PAD * 0.45, TABLE_W + PAD * 0.45):
-            ax.add_patch(Circle((TABLE_L * j / 8, side), 0.0055, **dot))
+            ax.add_patch(Circle((side, TABLE_L * j / 8), 0.0055, **dot))
 
 
 def _draw_ball(ax, bid: str, tx: float, ty: float, *, alpha: float = 1.0,
@@ -167,7 +173,7 @@ def _fig_to_image(fig) -> Image.Image:
     return Image.open(buf).convert("RGB")
 
 
-def table_png(state: TableState, path: Path, *, width: int = 900, height: int = 554,
+def table_png(state: TableState, path: Path, *, width: int = 560, height: int = 1130,
               aim: tuple[float, float] | None = None, aim_color: str = theme.GOLD,
               caption: str = "") -> Path:
     """One still frame of a position, optionally with an aim line drawn from the cue."""
@@ -180,7 +186,7 @@ def table_png(state: TableState, path: Path, *, width: int = 900, height: int = 
                 linestyle=(0, (5, 4)), alpha=0.9, zorder=6)
     _draw_balls(ax, {"cue": state.cue, **{b: tuple(p) for b, p in state.balls.items()}})
     if caption:
-        ax.text(TABLE_L / 2, -PAD - CAPTION_BAND / 2, caption, ha="center", va="center",
+        ax.text(TABLE_W / 2, -PAD - CAPTION_BAND / 2, caption, ha="center", va="center",
                 fontsize=9.5, color=theme.CREAM, zorder=20)
     path.parent.mkdir(parents=True, exist_ok=True)
     _fig_to_image(fig).save(path)
@@ -222,12 +228,12 @@ def _render_sequence(clips: Sequence[Clip], width: int, height: int, fps: int,
                                         alpha=a, edgecolor="none", zorder=5))
             _draw_balls(ax, xy)
             if clip.caption:
-                ax.text(TABLE_L / 2, TABLE_W + PAD + CAPTION_BAND / 2, clip.caption,
+                ax.text(TABLE_W / 2, TABLE_L + PAD + CAPTION_BAND / 2, clip.caption,
                         ha="center", va="center", fontsize=10.5,
                         color=theme.CREAM_BRIGHT, fontweight="bold", zorder=20)
             is_final = (ci == len(clips) - 1) and (i == last)
             if is_final and banner:
-                ax.text(TABLE_L / 2, TABLE_W / 2, banner, ha="center", va="center",
+                ax.text(TABLE_W / 2, TABLE_L / 2, banner, ha="center", va="center",
                         fontsize=24, fontweight="bold", color=banner_color, zorder=30,
                         bbox=dict(boxstyle="round,pad=0.5", facecolor=theme.INK_DEEP,
                                   edgecolor=banner_color, linewidth=2.2, alpha=0.93))
@@ -238,7 +244,7 @@ def _render_sequence(clips: Sequence[Clip], width: int, height: int, fps: int,
     return images
 
 
-def stroke_gif(clips: Sequence[Clip], path: Path, *, width: int = 900, height: int = 554,
+def stroke_gif(clips: Sequence[Clip], path: Path, *, width: int = 560, height: int = 1130,
                fps: int = 25, trail: int = 9, banner: str = "",
                banner_color: str = theme.GOLD) -> Path:
     """Render one or more strokes, played back to back, into a looping GIF."""

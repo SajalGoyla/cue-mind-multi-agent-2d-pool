@@ -2,17 +2,13 @@
   "_comment": "Written by experiments/build_demo_media.py; do not hand-edit.",
   "files": [
     "tool_position.png",
-    "tool_single_after.png",
     "tool_single_endgame.gif",
     "tool_single_shot.gif",
-    "tool_team_after.png",
     "tool_team_endgame.gif",
     "tool_team_shot.gif",
     "tuned_position.png",
-    "tuned_single_after.png",
     "tuned_single_endgame.gif",
     "tuned_single_shot.gif",
-    "tuned_team_after.png",
     "tuned_team_endgame.gif",
     "tuned_team_shot.gif"
   ]

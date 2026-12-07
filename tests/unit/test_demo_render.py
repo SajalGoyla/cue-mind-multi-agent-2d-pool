@@ -74,31 +74,31 @@ def test_the_renderer_draws_a_table_and_a_gif(tmp_path):
         assert im.size == (450, 277)
 
 
-def test_tables_are_drawn_landscape():
-    """Two tables sit side by side on a 16:9 screen, so they must be wider than tall.
+def test_tables_are_drawn_upright_like_the_paper():
+    """The demo must not reorient the table.
 
-    A real table is 2:1. Drawn portrait, one picture is twice as tall as it is wide and
-    the audience has to scroll to see the far end - which defeats showing two at once.
+    pooltool's frame runs x across the short side and y along the long one, every
+    pocket name in the prompts is read off that frame, and the report's figures draw x
+    horizontal and y vertical. Upright is therefore the only orientation in which the
+    picture, the prompt and the paper agree.
     """
     from PIL import Image
 
     moment = load_all()[0]  # any duel; they share the renderer
     for name in (f"{moment.key}_position.png", f"{moment.key}_single_shot.gif"):
-        path = MEDIA / name
-        with Image.open(path) as im:
+        with Image.open(MEDIA / name) as im:
             w, h = im.size
-        assert w > h, f"{name} is {w}x{h}: tables must be landscape"
-        assert 1.5 < w / h < 1.9, f"{name} aspect {w / h:.2f} is off the table's 2:1"
+        assert h > w, f"{name} is {w}x{h}: the table must be drawn upright"
+        assert 0.45 < w / h < 0.56, f"{name} aspect {w / h:.2f} is off the table's 1:2"
 
 
-def test_every_pocket_the_demo_names_is_where_it_says_it_is():
-    """The landscape view is a transpose, so only some pocket names survive it.
+def test_every_pocket_is_drawn_where_the_experiment_says_it_is():
+    """All six pockets, not just the ones this demo happens to use.
 
-    The bottom-left and top-right corners land where their names claim; the other four
-    do not, because turning a table turns its names with it. Both duels happen to use
-    only those two - including inside the rationales the models wrote, which are quoted
-    verbatim and cannot be relabelled. This pins that, so a future moment that pots
-    into a side pocket fails here instead of mislabelling the picture.
+    The names come from pooltool's frame and go straight into the prompts the models
+    read, so the picture has to agree with them exactly - otherwise a quoted rationale
+    saying "the top-right corner" would point somewhere else on screen. Checking all
+    six means a future moment can pot into any pocket safely.
     """
     from cuemind.demo.render import screen_corner
     from cuemind.sim.state import POCKET_LABEL, TABLE
@@ -106,17 +106,7 @@ def test_every_pocket_the_demo_names_is_where_it_says_it_is():
     corner_of = {pid: screen_corner(float(p.center[0]), float(p.center[1]))
                  for pid, p in TABLE.pockets.items()}
 
-    named: set[str] = set()
-    for moment in load_all():
-        for side in moment.sides():
-            named.add(side.picked["pocket"])
-            # anything the model named out loud, in words, in its own rationale
-            words = side.rationale.lower()
-            named |= {pid for pid in TABLE.pockets
-                      if POCKET_LABEL[pid].lower() in words}
-
-    assert named, "no pockets named anywhere - the check would be vacuous"
-    for pid in sorted(named):
+    for pid in sorted(TABLE.pockets):
         spoken = POCKET_LABEL[pid].replace(" corner", "").replace(" ", "-")
         assert corner_of[pid] == spoken, (
             f"the demo says {pid!r} is the {POCKET_LABEL[pid]}, but it is drawn "

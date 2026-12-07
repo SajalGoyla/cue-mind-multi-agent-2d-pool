@@ -88,7 +88,7 @@ Times are at 1×.
 | **Open** | 0:00–0:15 | Tab 1, top of page | Code finds the legal shots and simulates them; the model only chooses. |
 | **Step 1** | 0:15–0:45 | The position and the chips | Both players reached this identical table. Twelve ways to play the same ball — the model is never asked for an angle or a speed. |
 | **Step 2** | 0:45–1:10 | The two columns | One model call against four. Three specialists nominate; a coordinator decides. |
-| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin — firm pots it, soft leaves it short. Say nothing; the picture is the argument. Both tables fit on screen together; no scrolling. |
+| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin — firm pots it, soft leaves it short, and you can see the 12 stranded by the top-right pocket. Say nothing; the picture is the argument. |
 | **Step 4** | 1:35–1:50 | The two endings | Two shots later: one wins, one loses. |
 | **Tab 2** | 1:50–2:10 | Steps 1 and 2 | Both hold the simulator tool. Both use it. The measurements agree. |
 | | 2:10–2:35 | The bar charts | The single agent played the best thing it measured. The team had tested two better and took the consensus pick. |
@@ -110,7 +110,14 @@ PYTHONPATH=src python experiments/build_demo_media.py          # build what is m
 PYTHONPATH=src python experiments/build_demo_media.py --force  # rebuild everything
 ```
 
-Fourteen pictures, about 10 MB, committed. They are drawn **landscape**, 900×554, because a real table is 2:1 and two upright ones will not fit on a 16:9 screen at once — which is the whole point of showing two. The app caps every picture at 37% of the viewport height, so both tables stay fully visible on whatever screen the talk is given from, without scrolling. The builder replays each logged stroke and
+Ten pictures, about 11 MB, committed.
+
+They are drawn **upright**, 560×1130, which is the orientation the experiment itself
+uses — see *Orientation* below. An upright table is tall, so the app caps every picture
+at 62% of the viewport height and each step shows a single row of tables: both stay
+whole on whatever screen the talk is given from, without scrolling. Each clip then rests
+on its closing frame for over a second, result stamped on it, so the table *after* the
+shot is part of the animation rather than a separate picture. The builder replays each logged stroke and
 **refuses to write a picture that disagrees with the log** — the study ran with zero
 playing noise, so replay is exact rather than a re-enactment.
 
@@ -119,7 +126,7 @@ playing noise, so replay is exact rather than a re-enactment.
 | Symptom | What to do |
 |---|---|
 | A table is a yellow warning box | The pictures are missing. Run the builder above from the repository root. |
-| A table is cut off | The cap is `37vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
+| A table is cut off | The cap is `62vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
 | `no raw_logs_*.zip archives` | Run from the repository root; the archives are committed under `results/`. |
 | Anything else | The app needs no model and no network, so there is no live dependency to restart. |
 
@@ -136,6 +143,23 @@ playing noise, so replay is exact rather than a re-enactment.
 | `experiments/pick_demo_moment.py` | The selection rule. |
 | `experiments/build_demo_media.py` | The picture builder. |
 | `demo/explore_app.py` | The older developer app: live decisions, replays, the full fourteen-system ladder, results tables. Not used in the talk. |
+
+## Orientation
+
+The demo draws the table **upright**, because that is the frame the experiment is
+defined in and the one the paper's figures use. pooltool's coordinates run `x` across
+the short side (0–0.99 m, 4 diamonds) and `y` along the long side (0–1.98 m, 8
+diamonds). Every pocket name comes from that frame — "top" means high `y`, "right"
+means high `x` — and those names go straight into the prompts the models read
+(`cuemind.candidates.describe`), as does every coordinate: *"Cue ball at (0.8, 2.6)
+lower half"*, *"Pot 2 into the top-right corner"*. The models never see a picture at
+all; the table is text to them.
+
+Upright is therefore the **only** orientation in which the screen, the prompt and the
+report agree. Turning the picture would turn the names with it, so a rationale quoted
+verbatim saying "the top-right corner" would point somewhere else on screen.
+`tests/unit/test_demo_render.py` checks all six pockets against the experiment's own
+names, and pins the pictures as upright.
 
 ## Colour
 
