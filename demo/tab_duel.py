@@ -7,6 +7,7 @@ nothing here needs a model, a GPU, a network or the physics engine.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -173,65 +174,149 @@ def _test_chart(side: Side) -> go.Figure:
         marker=dict(color=[colour if t.chosen else cm.SERIES["bot"] for t in tests],
                     line=dict(color="#FFFFFF", width=2)),
         text=[f"{t.value:.2f}" + ("  ◀ played" if t.chosen else "") for t in tests],
-        textposition="outside", textfont=dict(size=11, color="#333333"),
+        textposition="outside", textfont=dict(size=14, color="#2b2b2b"),
         hoverinfo="skip", cliponaxis=False))
     fig.update_layout(
-        height=42 * len(tests) + 70, margin=dict(l=4, r=70, t=28, b=24),
+        height=50 * len(tests) + 80, margin=dict(l=4, r=96, t=36, b=28),
         paper_bgcolor=cm.CREAM, plot_bgcolor=cm.CREAM, showlegend=False,
-        title=dict(text="What the simulator measured", font=dict(size=12, color="#333333"),
+        title=dict(text="What the simulator measured", font=dict(size=15, color="#2b2b2b"),
                    x=0, xanchor="left"),
         xaxis=dict(showgrid=True, gridcolor="#DED8C6", zeroline=False,
-                   tickfont=dict(size=10, color="#555555"), range=[0, max(
+                   tickfont=dict(size=12, color="#4a4a4a"), range=[0, max(
                        [t.value for t in tests] + [1]) * 1.28]),
-        yaxis=dict(tickfont=dict(size=11, color="#333333")))
+        yaxis=dict(tickfont=dict(size=13, color="#2b2b2b")))
     return fig
 
 
-def _single_column(side: Side, moment: Moment) -> None:
+def _humanise(text: str, by_id: dict) -> str:
+    """Swap internal shot ids out of a model's own words for the stroke they name.
+
+    The models answer in ids - "S13" - because that is what the menu gives them. An id
+    is meaningless to anyone watching, and ids are exactly the plumbing this demo is
+    meant to hide, so each one is replaced by the stroke it stands for.
+    """
+    def swap(match: re.Match[str]) -> str:
+        cand = by_id.get(match.group(0))
+        return short_shot(cand) if cand else match.group(0)
+
+    return re.sub(r"\bS\d{2}\b", swap, text)
+
+
+def _node(kicker: str, body: str, kind: str = "", delay: float = 0.0) -> str:
+    """One stage of the pipeline, as a card that rises into place."""
+    return (f'<div class="cm-node {kind}" style="animation-delay:{delay:.2f}s">'
+            f'<div class="cm-node-k">{kicker}</div>'
+            f'<div class="cm-node-v">{body}</div></div>')
+
+
+def _pipe() -> str:
+    """The connector between two stages; a pulse travels down it."""
+    return '<div class="cm-pipe"></div>'
+
+
+def _specialist_node(role: str, picks, by_id: dict, delay: float) -> str:
+    names = "".join(f"\u00b7 {short_shot(by_id.get(n.shot_id), n.shot_id)}<br>"
+                    for n in picks)
+    return (f'<div class="cm-node" style="animation-delay:{delay:.2f}s">'
+            f'<div class="cm-spec-head">{role}</div>'
+            f'<div class="cm-spec-why">{ROLE_BLURB.get(role, "")}</div>'
+            f'<div class="cm-spec-pick">{names}</div></div>')
+
+
+def _flow_html(side: Side, moment: Moment) -> str:
+    """The whole decision pipeline for one side, top to bottom."""
+    by_id = {c["shot_id"]: c for c in side.decision.candidates}
+    tint = "cm-node-ma" if side.is_team else "cm-node-sa"
+    parts = ['<div class="cm-flowchart">']
+    d = 0.0
+
+    parts.append(_node("the menu", f"<b>{len(side.decision.candidates)} legal shots</b>, "
+                       f"each already simulated<br><em>the same list both sides were "
+                       f"handed</em>", "cm-node-menu", d))
+    parts.append(_pipe())
+    d += 0.25
+
+    if side.is_team:
+        fan = "".join(_specialist_node(role, picks, by_id, d + 0.1 * i)
+                      for i, (role, picks) in enumerate(side.shortlists.items()))
+        parts.append(f'<div class="cm-fan">{fan}</div>')
+        parts.append(_pipe())
+        d += 0.45
+        n_nom = len({n.shot_id for picks in side.shortlists.values() for n in picks})
+        parts.append(_node("pooled", f"<b>{n_nom} shots</b> nominated between them",
+                           "cm-node-menu", d))
+        parts.append(_pipe())
+        d += 0.25
+    else:
+        # With the tool, the first call does not commit to anything - it says which
+        # shots are worth spending simulator time on. Calling it "the answer" would
+        # misdescribe the pipeline the tab exists to show.
+        first = ("picks the handful worth testing, and calls the tool"
+                 if side.tests else
+                 "reads the position and the menu and answers with a shot id")
+        parts.append(_node("first model call" if side.tests else "one model call",
+                           f"the model {first}", f"cm-node-model {tint}", d))
+        parts.append(_pipe())
+        d += 0.25
+
+    if side.tests:
+        best = max(side.tests, key=lambda t: t.value)
+        parts.append(_node(
+            "shot-test tool",
+            f"each of <b>{len(side.tests)}</b> shortlisted shots is actually played in "
+            f"the simulator<br><em>best measured: {short_shot(by_id.get(best.shot_id))} "
+            f"at {best.value:.2f}</em>", "cm-node-tool", d))
+        parts.append(_pipe())
+        d += 0.25
+
+    if side.is_team:
+        followed = ", ".join(side.followed) or "none"
+        parts.append(_node("coordinator", "weighs the nominations"
+                           + (" and the test results" if side.tests else "")
+                           + f"<br><em>followed: {followed}</em>",
+                           f"cm-node-model {tint}", d))
+        parts.append(_pipe())
+        d += 0.25
+    elif side.tests:
+        parts.append(_node("second model call", "the model is shown what the tool "
+                           "measured and commits", f"cm-node-model {tint}", d))
+        parts.append(_pipe())
+        d += 0.25
+
+    words = _humanise(side.rationale.strip(), by_id)
+    if len(words) > 340:
+        words = words[:337].rsplit(" ", 1)[0] + "\u2026"
+    parts.append(_node("played", f"<b>{side.label}</b>"
+                       + (f'<br><em>\u201c{words}\u201d</em>' if words else ""),
+                       "cm-node-out", d))
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _stat_note(side: Side, moment: Moment) -> str:
+    """How this side's answer compares with the reference player's."""
+    if side.agrees_with_stat:
+        return ('<div class="cm-stat">Same shot <b>Stat</b> would play \u2014 '
+                '<span class="cm-agree">its first choice</span> of '
+                f'{len(side.decision.candidates)}.</div>')
+    return ('<div class="cm-stat"><b>Stat</b> would play '
+            f'<b>{moment.stat_label}</b> instead \u2014 this one is its '
+            f'<span class="cm-disagree">#{side.stat_rank}</span> of '
+            f'{len(side.decision.candidates)}.</div>')
+
+
+def _side_column(side: Side, moment: Moment) -> None:
+    plural = "s" if side.calls != 1 else ""
     st.markdown(
         f'<div class="cm-side {_side_class(side)}"><h3>{side.who}</h3>'
-        f'<div class="cm-cost">playing {side.group} · {side.calls} model call'
-        f'{"s" if side.calls != 1 else ""} · {side.latency_s:.0f}s</div></div>',
+        f'<div class="cm-cost">playing {side.group} \u00b7 {side.calls} model call'
+        f'{plural} \u00b7 {side.latency_s:.0f}s</div></div>',
         unsafe_allow_html=True)
+    st.markdown(_flow_html(side, moment), unsafe_allow_html=True)
     if side.tests:
-        st.markdown(
-            '<div class="cm-flow"><b>read the menu</b> → <b>shortlist</b> → '
-            f'<b>test {len(side.tests)} in the simulator</b> → <b>choose</b></div>',
-            unsafe_allow_html=True)
         st.plotly_chart(_test_chart(side), use_container_width=True,
                         key=f"tests_{moment.key}_{'ma' if side.is_team else 'sa'}")
-    else:
-        st.markdown('<div class="cm-flow"><b>read the menu</b> → <b>choose</b>'
-                    '</div>', unsafe_allow_html=True)
-    _pick_card(side)
-
-
-def _team_column(side: Side, moment: Moment) -> None:
-    st.markdown(
-        f'<div class="cm-side {_side_class(side)}"><h3>{side.who}</h3>'
-        f'<div class="cm-cost">playing {side.group} · {side.calls} model calls · '
-        f'{side.latency_s:.0f}s</div></div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="cm-flow"><b>three specialists nominate</b> → '
-        + ('<b>the shortlist is tested</b> → ' if side.tests else '')
-        + '<b>a coordinator decides</b></div>', unsafe_allow_html=True)
-
-    cols = st.columns(3, gap="small")
-    by_id = {c["shot_id"]: c for c in side.decision.candidates}
-    for col, (role, picks) in zip(cols, side.shortlists.items()):
-        with col:
-            names = [short_shot(by_id.get(n.shot_id), n.shot_id) for n in picks]
-            items = "".join(f"<span>· {t}</span><br>" for t in names)
-            st.markdown(
-                f'<div class="cm-spec"><b>{role}</b><br>'
-                f'<span style="font-size:0.72rem">{ROLE_BLURB.get(role, "")}</span><br>'
-                f'<div style="margin-top:0.25rem">{items}</div></div>',
-                unsafe_allow_html=True)
-    st.markdown('<div class="cm-arrow">▼</div>', unsafe_allow_html=True)
-    if side.tests:
-        st.plotly_chart(_test_chart(side), use_container_width=True,
-                        key=f"tests_{moment.key}_ma")
-    _pick_card(side)
+    st.markdown(_stat_note(side, moment), unsafe_allow_html=True)
 
 
 def _pick_card(side: Side) -> None:
@@ -257,9 +342,9 @@ def _step_decide(moment: Moment) -> None:
     st.markdown(cm.step(2, "How each of them decided"), unsafe_allow_html=True)
     left, right = st.columns(2, gap="large")
     with left:
-        _single_column(moment.single, moment)
+        _side_column(moment.single, moment)
     with right:
-        _team_column(moment.team, moment)
+        _side_column(moment.team, moment)
 
     if moment.uses_tool:
         by_id = {c["shot_id"]: c for c in moment.team.decision.candidates}
@@ -286,11 +371,32 @@ def _step_decide(moment: Moment) -> None:
 # --------------------------------------------------------------------------- step 3
 
 
+def _replayed_pot(side: Side) -> list[str]:
+    """Which balls this side's stroke actually sank, straight from the log."""
+    return sorted((side.decision.raw["outcome"].get("potted") or {}), key=int)
+
+
+def _step3_lead(moment: Moment) -> str:
+    """What to watch in the two clips - not the same thing in both duels.
+
+    When the strokes pot different balls the clips speak for themselves. When they
+    pot the *same* ball and differ only in speed, nothing visible separates them
+    until the cue ball stops, so the sentence has to point at the ring.
+    """
+    mine, theirs = _replayed_pot(moment.single), _replayed_pot(moment.team)
+    if mine and mine == theirs:
+        return (f"They differ by <b>{moment.difference}</b> \u2014 and <b>both pot the "
+                f"{', '.join(mine)}</b>. What separates them is where the cue ball "
+                f"<b>stops</b>, ringed at the end of each clip: that is the table the "
+                f"next shot inherits.")
+    return (f"They differ by <b>{moment.difference}</b>. Watch what that is worth "
+            f"\u2014 each clip rests on the table it leaves behind.")
+
+
 def _step_play(moment: Moment) -> None:
     st.markdown(cm.step(3, "The same table, two strokes"), unsafe_allow_html=True)
     st.markdown(
-        f'<div class="cm-lead">They differ by <b>{moment.difference}</b>. Watch what '
-        f'that is worth — each clip rests on the table it leaves behind.</div>',
+        f'<div class="cm-lead">{_step3_lead(moment)}</div>',
         unsafe_allow_html=True)
     cols = st.columns(2, gap="large")
     for col, side in zip(cols, moment.sides()):

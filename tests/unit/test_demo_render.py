@@ -51,9 +51,14 @@ def test_the_decisive_strokes_differ_only_as_the_demo_claims():
     for field in ("phi", "a", "b", "theta"):
         assert a[field] == pytest.approx(b[field]), field
     assert a["V0"] > b["V0"]
-    # And that difference is the whole story: one pots, the other does not.
-    assert _replay(m.single.decision.raw)
-    assert not _replay(m.team.decision.raw)
+    # Both pot the ball - the speed decides where the cue ball *stops*, and the demo
+    # says exactly that, so check it. If a future moment were ever picked where one
+    # side missed, the copy in step 3 would be wrong and this would catch it.
+    assert _replay(m.single.decision.raw) == _replay(m.team.decision.raw) != {}
+    rest = [tuple(s.raw["state"]["cue"]) for s in
+            (m.single.endgame[1], m.team.endgame[1])]
+    gap = sum((x - y) ** 2 for x, y in zip(*rest)) ** 0.5
+    assert gap > 0.05, f"the two cue balls stop {gap * 100:.1f} cm apart - too close to show"
 
 
 @pytest.mark.slow
@@ -111,3 +116,31 @@ def test_every_pocket_is_drawn_where_the_experiment_says_it_is():
         assert corner_of[pid] == spoken, (
             f"the demo says {pid!r} is the {POCKET_LABEL[pid]}, but it is drawn "
             f"{corner_of[pid]} on screen")
+
+
+def test_the_demos_stat_scorer_is_the_experiments_own():
+    """`cuemind.demo.moments.stat_value` restates Stat's objective; pin it to the real one.
+
+    The demo cannot import `cuemind.policies.search_bot` (it drags in the physics
+    engine), so the formula is written out a second time. Two copies of a formula drift
+    unless something compares them - this does, candidate by candidate, including the
+    weights.
+    """
+    from dataclasses import asdict
+
+    from cuemind.candidates.model import Candidate
+    from cuemind.demo.moments import STAT_WEIGHTS, stat_value
+    from cuemind.policies.search_bot import SearchWeights, expected_value
+
+    assert STAT_WEIGHTS == asdict(SearchWeights()), "the demo's weights have drifted"
+
+    weights = SearchWeights()
+    checked = 0
+    for moment in load_all():
+        for side in moment.sides():
+            for raw in side.decision.candidates:
+                mine = stat_value(raw)
+                theirs = expected_value(Candidate.model_validate(raw), weights)
+                assert mine == pytest.approx(theirs), raw["shot_id"]
+                checked += 1
+    assert checked >= 30, f"only {checked} candidates compared"

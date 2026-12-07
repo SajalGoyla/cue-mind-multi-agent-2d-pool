@@ -79,10 +79,14 @@ def build_duel(moment: Moment, force: bool) -> list[Path]:
         if force or not gif.exists():
             potted = side.decision.raw["outcome"].get("potted") or {}
             banner = f"POTTED {', '.join(potted)}" if potted else "MISSED"
+            # When both sides pot the same ball, where the cue ball *stops* is the
+            # whole difference between them - and a white ball on green does not
+            # announce itself. Ring it on the closing frame.
             stroke_gif([Clip(state, stroke, f"{side.who}  ·  {side.label}")], gif,
                        width=WIDTH, height=HEIGHT,
                        banner=banner,
-                       banner_color=theme.RESULT["win"] if potted else theme.RESULT["loss"])
+                       banner_color=theme.RESULT["win"] if potted else theme.RESULT["loss"],
+                       mark_cue="cue stops here" if potted else "")
             written.append(gif)
 
         end = MEDIA / f"{moment.key}_{tag}_endgame.gif"

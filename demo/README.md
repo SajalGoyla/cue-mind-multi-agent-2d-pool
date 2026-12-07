@@ -47,23 +47,29 @@ committed choice is still what the rule selects.
 | | Fine-tuned 3B | 32B + shot-test tool |
 |---|---|---|
 | Candidates | 25 | 23 |
-| Score of the winner | **0.990** | **0.854** |
-| Shots left after the split | 2 | 5 |
+| Score of the winner | **0.917** | **0.759** |
+| Shots left after the split | 5 | 5 |
 | What differs | **the cue speed, and nothing else** | a different ball, a different pocket |
 
 ### Duel 1 — one word apart
 
-They play the same game for sixteen shots. On the seventeenth, both are left with the
-12 and the 8, and both are handed the same twelve strokes. All twelve read **0% pot**
-in the three-rollout forecast — a 79° cut is genuinely hard — so the forecast gives
-them nothing, and the choice comes down to the model's own judgement about speed.
+They play the same game for thirteen shots. On the fourteenth both are on the stripes
+with the 10, 11, 14 and 15 left, the reference player has already cleared the solids
+and is sitting on the 8, and both are handed the same fifteen strokes — twelve pots
+spread over four different balls, plus three safeties.
 
-The single agent plays it **firm**, the team plays it **soft**. Identical aim, identical
-spin: `phi` 9.84 in both logs, `b` 0.3 in both, cue speed 4.0 against 1.5. The firm
-stroke pots the 12 and then the 8 and wins. The soft stroke leaves the 12 short, the
-turn passes, and the reference player pots the 8.
+Both choose the same pot: the **15 into the bottom-right corner, with draw**. Identical
+aim (`phi` 298.91 in both logs), identical spin (`b` -0.3 in both). The single agent
+plays it at **medium**, the team at **soft** — cue speed 2.5 against 1.5.
 
-That is the study's error analysis in one picture: the right ball, the wrong stroke.
+**Both pot it.** Nothing separates the two clips until the balls stop rolling, which is
+why the renderer rings the cue ball on the closing frame: 17 cm apart. From the single
+agent's resting place the table runs out — 10, 11, 14, then the 8, four balls without
+ever passing the turn. From the team's, the 14 is missed two shots later, the turn
+passes, and the reference player pots the 8 it was already waiting on.
+
+That is the study's error analysis in one picture: the right ball, the right pocket,
+the wrong speed. Nothing about the *pot* was hard; the position was.
 
 ### Duel 2 — consensus overruling the measurement
 
@@ -78,6 +84,33 @@ two shots later and loses.
 
 The team spent 4 model calls and 77 seconds to the single agent's 2 and 52.
 
+## What step 2 draws
+
+Each side's decision is one top-down pipeline, read like a flowchart:
+
+```
+the menu  ->  [ the model, or three specialists + a coordinator ]  ->  played
+                         (+ the shot-test tool, in duel 2)
+```
+
+Every stage is a card, the gold pulse travels down the connector between them, and the
+cards rise in sequence when the step comes into view. The colour of a card's left edge
+says what it is: **mist** a list, **gold** a model call, **blue** the simulator tool,
+**filled gold** the shot actually played. The quote under "played" is the system's own
+rationale, with its internal shot ids swapped for the strokes they name - the models
+answer in ids like `S13`, which mean nothing to anyone watching.
+
+Under each pipeline sits a dashed blue box: **what Stat, the reference player, would
+have played from the same menu**, and where the system's answer sits in Stat's ranking.
+That number is computed with the experiment's own objective (`SearchWeights`, D-011),
+not a retelling of it - a test replays it against every decision Stat actually made in
+the archives and requires a perfect match, and a second test compares it candidate by
+candidate with `cuemind.policies.search_bot`.
+
+In both duels the single agent lands on **Stat's own first choice** and the team does
+not. That is the sharpest line in the demo: the team is not choosing between good and
+bad, it is talking itself out of the best shot on the table.
+
 ## The script
 
 Captions are on screen, so the recording needs no voice-over and survives 2× playback.
@@ -86,14 +119,14 @@ Times are at 1×.
 | | Time | What to do | What it says |
 |---|---|---|---|
 | **Open** | 0:00–0:15 | Tab 1, top of page | Code finds the legal shots and simulates them; the model only chooses. |
-| **Step 1** | 0:15–0:45 | The position and the chips | Both players reached this identical table. Twelve ways to play the same ball — the model is never asked for an angle or a speed. |
-| **Step 2** | 0:45–1:10 | The two columns | One model call against four. Three specialists nominate; a coordinator decides. |
-| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin — firm pots it, soft leaves it short, and you can see the 12 stranded by the top-right pocket. Say nothing; the picture is the argument. |
-| **Step 4** | 1:35–1:50 | The two endings | Two shots later: one wins, one loses. |
+| **Step 1** | 0:15–0:45 | The position and the chips | Both players reached this identical table, both on the stripes. Fifteen legal strokes, already simulated — the model is never asked for an angle or a speed, only for an id. |
+| **Step 2** | 0:45–1:10 | The two pipelines | Read them top down. One model call against four; three specialists nominate, a coordinator decides. The blue box under each is the reference player: **the single agent picked its first choice, the team its fourth.** |
+| **Step 3** | 1:10–1:35 | The two GIFs, side by side | **Let them run twice.** Same aim, same spin, and *both pot the 15* — the only difference is the ringed cue ball, 17 cm apart. Say nothing; the picture is the argument. |
+| **Step 4** | 1:35–1:55 | The two endings | From one resting place the table runs out, four balls. From the other the 14 is missed and the game is gone. |
 | **Tab 2** | 1:50–2:10 | Steps 1 and 2 | Both hold the simulator tool. Both use it. The measurements agree. |
 | | 2:10–2:35 | The bar charts | The single agent played the best thing it measured. The team had tested two better and took the consensus pick. |
 | | 2:35–3:00 | Steps 3 and 4 | And it cost the game — at 4 calls and 77 seconds against 2 and 52. |
-| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 130 tests. One game shows the mechanism; the win rates come from 120 games per system. |
+| **Close** | 3:00–3:20 | Terminal | `pytest -q` → 134 tests. One game shows the mechanism; the win rates come from 120 games per system. |
 
 ## Recording
 
@@ -126,7 +159,8 @@ playing noise, so replay is exact rather than a re-enactment.
 | Symptom | What to do |
 |---|---|
 | A table is a yellow warning box | The pictures are missing. Run the builder above from the repository root. |
-| A table is cut off | The cap is `62vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
+| A table is cut off | The cap is `58vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
+| Everything is too big or too small | One knob: `html { font-size: 19px }` in `src/cuemind/demo/theme.py`. The page is in `rem` throughout. |
 | `no raw_logs_*.zip archives` | Run from the repository root; the archives are committed under `results/`. |
 | Anything else | The app needs no model and no network, so there is no live dependency to restart. |
 

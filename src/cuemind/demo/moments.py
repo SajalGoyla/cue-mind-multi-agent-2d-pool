@@ -51,6 +51,42 @@ DUELS: dict[str, dict[str, str]] = {
 }
 
 
+#: Stat's objective, copied from :class:`cuemind.policies.search_bot.SearchWeights`.
+#: Reproduced here because importing that module pulls in the physics engine and this
+#: one must not; ``tests/unit/test_demo_moments.py`` checks the two agree candidate by
+#: candidate, and that this scoring reproduces Stat's real logged decisions.
+STAT_WEIGHTS = {"next": 0.5, "scratch": 1.5, "foul": 1.0, "threat": 0.6}
+
+
+def stat_value(candidate: dict[str, Any]) -> float:
+    """What Stat, the simulation-based reference player, thinks a shot is worth.
+
+    Stat sees the same menu as everyone else and ranks it by expected value under a
+    hand-written objective (D-011). Showing its ranking beside each system's answer
+    turns "the model chose this" into "the model chose this, and the reference player
+    would have chosen that".
+    """
+    w = STAT_WEIGHTS
+    r = candidate.get("rollouts")
+    if r is not None:
+        return (r["p_pot"] * (1 + w["next"] * r["next_ease"])
+                - w["scratch"] * r["p_scratch"]
+                - w["foul"] * (r["p_foul"] - r["p_scratch"])
+                - w["threat"] * (1 - r["p_keep_turn"]) * r["opp_threat"])
+    p = candidate.get("preview")
+    if p is not None:
+        nxt = min(p["next_viable_pots"], 5) / 5
+        return ((1 + w["next"] * nxt if p["pots_called"] else 0.0)
+                - (w["scratch"] if p["scratch"] else 0.0)
+                - (w["foul"] if (p["foul"] and not p["scratch"]) else 0.0))
+    return candidate["geometry"]["ease"] if candidate["shot_type"] == "pot" else 0.0
+
+
+def stat_ranking(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The menu in Stat's preferred order, best first (ties broken by id, as Stat does)."""
+    return sorted(candidates, key=lambda c: (-stat_value(c), c["shot_id"]))
+
+
 class MomentError(RuntimeError):
     """A curated moment no longer matches the archived logs."""
 
@@ -108,6 +144,19 @@ class Side:
     def group(self) -> str:
         """``"solids"``, ``"stripes"`` or ``"open"`` - what this side has to pot."""
         return str(self.decision.raw["state"]["groups"][self.seat])
+
+    @property
+    def stat_rank(self) -> int:
+        """Where this side's choice sits in Stat's ranking of the same menu, 1 = best."""
+        order = stat_ranking(self.decision.candidates)
+        for i, c in enumerate(order, start=1):
+            if c["shot_id"] == self.picked_id:
+                return i
+        raise MomentError(f"{self.spec.label}: its choice is not in its own menu")
+
+    @property
+    def agrees_with_stat(self) -> bool:
+        return self.stat_rank == 1
 
     @property
     def picked_id(self) -> str:
@@ -212,6 +261,15 @@ class Moment:
     def state(self) -> dict[str, Any]:
         """The position both sides faced (they agree, so either log will do)."""
         return self.single.decision.raw["state"]
+
+    @property
+    def stat_choice(self) -> dict[str, Any]:
+        """The shot Stat would have played from this very menu."""
+        return stat_ranking(list(self.menu))[0]
+
+    @property
+    def stat_label(self) -> str:
+        return shot_label(shot_key(self.stat_choice))
 
     @property
     def group(self) -> str:

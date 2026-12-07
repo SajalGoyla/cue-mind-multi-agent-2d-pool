@@ -212,7 +212,8 @@ def _frames_for(clip: Clip, fps: int) -> tuple[list[dict], dict]:
 
 
 def _render_sequence(clips: Sequence[Clip], width: int, height: int, fps: int,
-                     trail: int, banner: str, banner_color: str) -> list[Image.Image]:
+                     trail: int, banner: str, banner_color: str,
+                     mark_cue: str = "") -> list[Image.Image]:
     images: list[Image.Image] = []
     for ci, clip in enumerate(clips):
         frames, _ = _frames_for(clip, fps)
@@ -232,6 +233,16 @@ def _render_sequence(clips: Sequence[Clip], width: int, height: int, fps: int,
                         ha="center", va="center", fontsize=10.5,
                         color=theme.CREAM_BRIGHT, fontweight="bold", zorder=20)
             is_final = (ci == len(clips) - 1) and (i == last)
+            if is_final and mark_cue:
+                cx, cy = xy.get("cue", (None, None))
+                if cx is not None and not math.isnan(cx):
+                    px, py = _p(cx, cy)
+                    for grow, alpha in ((2.6, 0.95), (3.6, 0.45)):
+                        ax.add_patch(Circle((px, py), BALL_R * grow, fill=False,
+                                            edgecolor=theme.GOLD, linewidth=2.0,
+                                            alpha=alpha, zorder=24))
+                    ax.text(px, py - BALL_R * 5.0, mark_cue, ha="center", va="center",
+                            fontsize=9.5, color=theme.GOLD, fontweight="bold", zorder=25)
             if is_final and banner:
                 ax.text(TABLE_W / 2, TABLE_L / 2, banner, ha="center", va="center",
                         fontsize=24, fontweight="bold", color=banner_color, zorder=30,
@@ -246,11 +257,17 @@ def _render_sequence(clips: Sequence[Clip], width: int, height: int, fps: int,
 
 def stroke_gif(clips: Sequence[Clip], path: Path, *, width: int = 560, height: int = 1130,
                fps: int = 25, trail: int = 9, banner: str = "",
-               banner_color: str = theme.GOLD) -> Path:
-    """Render one or more strokes, played back to back, into a looping GIF."""
+               banner_color: str = theme.GOLD, mark_cue: str = "") -> Path:
+    """Render one or more strokes, played back to back, into a looping GIF.
+
+    ``mark_cue`` rings the cue ball on the closing frame and labels it. Where two
+    systems pot the same ball and differ only in speed, the resting place of the cue
+    ball *is* the difference, and a white ball on green does not announce itself.
+    """
     if not clips:
         raise ValueError("stroke_gif needs at least one clip")
-    images = _render_sequence(clips, width, height, fps, trail, banner, banner_color)
+    images = _render_sequence(clips, width, height, fps, trail, banner, banner_color,
+                              mark_cue)
     path.parent.mkdir(parents=True, exist_ok=True)
     images[0].save(path, save_all=True, append_images=images[1:], duration=FRAME_MS,
                    loop=0, optimize=True)

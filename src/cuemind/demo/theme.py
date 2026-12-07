@@ -116,19 +116,26 @@ def css() -> str:
       radial-gradient(ellipse at 50% 38%, {FELT_LIGHT} 0%, {FELT} 55%, {FELT_DEEP} 100%);
     color: {CREAM};
   }}
+  /* The demo is read from across a room, so the whole page runs a size up. Everything
+     below is in rem, which makes this the single knob that scales all of it. */
+  html {{ font-size: 19px; }}
   .stApp, .stApp p, .stApp li, .stApp label, .stApp span {{
     font-family: Arial, Helvetica, sans-serif;
   }}
+  .stApp p, .stApp li {{ font-size: 1.02rem; line-height: 1.55; }}
+  .stApp h2 {{ font-size: 2.0rem; }}
+  .stApp h3 {{ font-size: 1.25rem; }}
+  .stTabs [data-baseweb="tab"] {{ font-size: 1.05rem; padding: 0.6rem 1.1rem; }}
   .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
     color: {CREAM_BRIGHT}; font-family: Arial, Helvetica, sans-serif;
     letter-spacing: -0.01em;
   }}
   .cm-eyebrow {{
-    color: {GOLD}; font-weight: 700; font-size: 0.78rem;
+    color: {GOLD}; font-weight: 700; font-size: 0.9rem;
     letter-spacing: 0.18em; text-transform: uppercase;
   }}
   .cm-step {{
-    color: {GOLD}; font-weight: 700; font-size: 1.45rem;
+    color: {GOLD}; font-weight: 700; font-size: 1.7rem;
     line-height: 1; margin-right: 0.6rem;
   }}
   .cm-card {{
@@ -149,9 +156,9 @@ def css() -> str:
              border-color: {MIST}; }}
   .cm-win {{ color: {RESULT['win']}; font-weight: 700; }}
   .cm-loss {{ color: {RESULT['loss']}; font-weight: 700; }}
-  .cm-muted {{ color: {SAGE}; font-size: 0.82rem; }}
+  .cm-muted {{ color: {SAGE}; font-size: 0.93rem; line-height: 1.5; }}
   .cm-quote {{
-    color: {CREAM}; font-size: 0.86rem; line-height: 1.35;
+    color: {CREAM}; font-size: 0.97rem; line-height: 1.45;
     border-left: 2px solid {GOLD}; padding-left: 0.6rem; margin: 0.35rem 0 0 0;
   }}
   /* ------- the duel view: two systems, side by side ------------------------ */
@@ -165,12 +172,12 @@ def css() -> str:
   .cm-side-sa h3 {{ color: {SERIES_ON_FELT['sa']}; }}
   .cm-side-ma h3 {{ color: {SERIES_ON_FELT['ma']}; }}
   .cm-cost {{
-    font-size: 0.74rem; color: {SAGE}; letter-spacing: 0.06em; text-transform: uppercase;
+    font-size: 0.86rem; color: {SAGE}; letter-spacing: 0.05em; text-transform: uppercase;
   }}
   .cm-pick {{
     margin-top: 0.55rem; padding: 0.5rem 0.65rem; border-radius: 10px;
     background: rgba(242,193,46,0.10); border: 1px solid rgba(242,193,46,0.45);
-    font-size: 0.95rem; font-weight: 700; color: {CREAM_BRIGHT};
+    font-size: 1.05rem; font-weight: 700; color: {CREAM_BRIGHT};
   }}
   .cm-pick small {{
     display: block; font-weight: 500; font-size: 0.72rem; color: {SAGE};
@@ -196,7 +203,7 @@ def css() -> str:
   }}
   .cm-verdict {{
     margin-top: 0.5rem; border-radius: 10px; padding: 0.5rem 0.7rem; font-weight: 700;
-    font-size: 1.0rem; text-align: center; letter-spacing: 0.05em;
+    font-size: 1.2rem; text-align: center; letter-spacing: 0.05em;
   }}
   .cm-verdict-win {{
     background: rgba(95,211,160,0.14); color: {RESULT['win']};
@@ -208,7 +215,7 @@ def css() -> str:
   }}
   .cm-shotchip {{
     display: inline-block; margin: 0.12rem 0.2rem 0.12rem 0; padding: 0.2rem 0.5rem;
-    border-radius: 999px; font-size: 0.75rem; border: 1px solid rgba(215,229,220,0.25);
+    border-radius: 999px; font-size: 0.88rem; border: 1px solid rgba(215,229,220,0.25);
     color: {SAGE}; background: rgba(215,229,220,0.06);
   }}
   .cm-shotchip-sa {{
@@ -220,9 +227,74 @@ def css() -> str:
     background: rgba(255,161,74,0.16); font-weight: 700;
   }}
   .cm-lead {{
-    font-size: 1.02rem; color: {CREAM}; line-height: 1.5; margin: 0.2rem 0 0.5rem 0;
+    font-size: 1.14rem; color: {CREAM}; line-height: 1.55; margin: 0.3rem 0 0.6rem 0;
   }}
   .cm-lead b {{ color: {GOLD}; }}
+  /* ---- the decision pipeline, drawn top-down ------------------------------ */
+  .cm-flowchart {{ margin: 0.2rem 0 0.4rem 0; }}
+  .cm-node {{
+    border-radius: 12px; padding: 0.6rem 0.8rem;
+    background: rgba(215,229,220,0.08); border: 1px solid rgba(215,229,220,0.22);
+    opacity: 0; animation: cmRise 0.5s ease-out forwards;
+  }}
+  .cm-node-k {{
+    font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: {SAGE}; margin-bottom: 0.2rem;
+  }}
+  .cm-node-v {{ font-size: 1.02rem; color: {CREAM_BRIGHT}; line-height: 1.35; }}
+  .cm-node-v em {{ color: {SAGE}; font-style: normal; font-size: 0.92rem; }}
+  .cm-node-menu {{ border-left: 4px solid {MIST}; }}
+  .cm-node-model {{ border-left: 4px solid {GOLD}; background: rgba(242,193,46,0.10); }}
+  .cm-node-tool {{ border-left: 4px solid {SKY}; background: rgba(158,207,255,0.10); }}
+  .cm-node-out {{
+    border-left: 4px solid {GOLD}; background: rgba(242,193,46,0.16);
+    border-color: rgba(242,193,46,0.5);
+  }}
+  .cm-node-sa {{ border-left-color: {SERIES_ON_FELT['sa']}; }}
+  .cm-node-ma {{ border-left-color: {SERIES_ON_FELT['ma']}; }}
+  /* the connector between two stages, with a pulse that travels down it */
+  .cm-pipe {{
+    width: 3px; height: 1.5rem; margin: 0 auto; position: relative;
+    background: rgba(215,229,220,0.3); border-radius: 2px; overflow: hidden;
+  }}
+  .cm-pipe::after {{
+    content: ""; position: absolute; left: 0; width: 100%; height: 60%;
+    background: linear-gradient(180deg, transparent, {GOLD}, transparent);
+    animation: cmFlow 2.2s ease-in-out infinite;
+  }}
+  .cm-fan {{ display: flex; gap: 0.45rem; }}
+  /* min-width:0 or a long shot name refuses to shrink and pushes the row past the
+     column edge - flex items default to min-width:auto. */
+  .cm-fan > * {{ flex: 1 1 0; min-width: 0; padding: 0.5rem 0.55rem; }}
+  .cm-flowchart, .cm-node {{ max-width: 100%; box-sizing: border-box; }}
+  .cm-node-v, .cm-spec-pick {{ overflow-wrap: anywhere; }}
+  .cm-spec-head {{
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em;
+    color: {CREAM_BRIGHT}; font-weight: 700;
+  }}
+  .cm-spec-why {{ font-size: 0.74rem; color: {SAGE}; margin-bottom: 0.25rem; }}
+  .cm-spec-pick {{ font-size: 0.85rem; color: {CREAM}; line-height: 1.5; }}
+  .cm-stat {{
+    margin-top: 0.45rem; border-radius: 10px; padding: 0.45rem 0.7rem;
+    border: 1px dashed rgba(158,207,255,0.6); background: rgba(158,207,255,0.09);
+    font-size: 0.95rem; color: {CREAM};
+  }}
+  .cm-stat b {{ color: {SKY}; }}
+  .cm-agree {{ color: {RESULT['win']}; font-weight: 700; }}
+  .cm-disagree {{ color: {RESULT['loss']}; font-weight: 700; }}
+  @keyframes cmRise {{
+    from {{ opacity: 0; transform: translateY(10px); }}
+    to   {{ opacity: 1; transform: translateY(0); }}
+  }}
+  @keyframes cmFlow {{
+    0%   {{ top: -60%; opacity: 0; }}
+    25%  {{ opacity: 1; }}
+    100% {{ top: 100%; opacity: 0; }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .cm-node {{ animation: none; opacity: 1; }}
+    .cm-pipe::after {{ animation: none; opacity: 0.5; }}
+  }}
   .cm-rail {{
     height: 6px; border-radius: 3px; margin: 0.2rem 0 0.9rem 0;
     background: linear-gradient(90deg, {RAIL_DARK}, {RAIL}, {RAIL_DARK});
@@ -231,7 +303,7 @@ def css() -> str:
      column: two must sit side by side and both be readable without scrolling, on
      whatever screen the talk is given from. */
   .stApp [data-testid="stImage"] img {{
-    max-height: 62vh; max-width: 100%;
+    max-height: 58vh; max-width: 100%;
     /* !important because Streamlit's own rule sets an explicit width, and a width
        alongside a height cap is what stretches a picture out of shape. */
     width: auto !important; height: auto !important; object-fit: contain;

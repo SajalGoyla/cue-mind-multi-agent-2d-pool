@@ -14,7 +14,7 @@ import json
 
 import pytest
 
-from cuemind.demo import RawLogIndex, shot_key
+from cuemind.demo import RawLogIndex, ladder_for, shot_key
 from cuemind.demo.moments import (CHOICE_PATH, DUELS, Moment, MomentError,
                                   build_moment, choices, load_all, load_moment)
 
@@ -187,3 +187,62 @@ def test_the_group_each_side_plays_matches_what_it_shoots_at(moments):
         assert set(mine) <= on_table and set(theirs) <= on_table
         assert not set(mine) & set(theirs)
         assert "8" not in mine and "8" not in theirs
+
+
+def test_stat_scoring_reproduces_its_real_decisions():
+    """The demo says "Stat would play X". That claim has to be the actual Stat.
+
+    `stat_value` restates the objective from `cuemind.policies.search_bot`, because
+    importing that module needs the physics engine and this one must not. Restating is
+    only safe if it is checked, so run it against every decision Stat actually made in
+    the archives and require it to choose what Stat chose.
+    """
+    from cuemind.demo.moments import stat_ranking
+
+    idx = RawLogIndex()
+    checked = agreed = 0
+    for duel in DUELS.values():
+        for label in (duel["single"], duel["team"]):
+            spec = ladder_for([label])[0]
+            for seed in range(9000, 9020):
+                for breaks in (True, False):
+                    try:
+                        shots = idx.read(spec.log_name(seed, system_breaks=breaks))
+                    except Exception:
+                        continue
+                    for shot in shots:
+                        raw = shot.raw
+                        if raw.get("system") != "Stat" or raw.get("kind") != "decision":
+                            continue
+                        if not raw.get("candidates"):
+                            continue
+                        checked += 1
+                        best = stat_ranking(raw["candidates"])[0]["shot_id"]
+                        agreed += best == raw["decision"]["shot_id"]
+    assert checked > 200, f"only {checked} Stat decisions found - check is too weak"
+    assert agreed == checked, f"matched only {agreed} of {checked} of Stat's own choices"
+
+
+def test_the_demo_reports_where_each_answer_sits_in_stats_ranking(moments):
+    for m in moments:
+        n = len(m.menu)
+        for side in m.sides():
+            assert 1 <= side.stat_rank <= n
+            assert side.agrees_with_stat == (side.stat_rank == 1)
+        # Stat's own top pick must be rank 1 by construction.
+        assert m.stat_label
+        best = stat_best_label(m)
+        assert best == m.stat_label
+
+
+def stat_best_label(moment):
+    from cuemind.demo.compare import shot_label
+    from cuemind.demo.moments import stat_ranking
+    return shot_label(shot_key(stat_ranking(list(moment.menu))[0]))
+
+
+def test_each_menu_offers_more_than_one_ball(moments):
+    """A menu listing nine ways to play a single ball reads as a formality on screen."""
+    for m in moments:
+        targets = {c["target_ball"] for c in m.menu if c["shot_type"] != "safety"}
+        assert len(targets) >= 2, (m.key, targets)

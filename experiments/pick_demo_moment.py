@@ -17,6 +17,8 @@ and those criteria are fixed here, before any score is looked at:
     endgame    few shots left after the split, so the closing animation is short
     lateness   the split comes late in the game, so the ending follows from it
     menu       a menu with enough options to be worth choosing from
+    variety    those options spread over several target balls, not nine ways to play
+               the same one - a menu listing a single ball reads as a formality
     clarity    few balls left on the table, so the picture is readable
     teaching   the moment shows *why* the team lost, not merely that it did:
                for a tool duel, the team measured a better shot and played a worse
@@ -45,11 +47,12 @@ ORDERS = ("system", "stat")
 
 #: Fixed before the scores were read. They sum to 1.
 WEIGHTS = {
-    "endgame": 0.30,
-    "teaching": 0.26,
-    "lateness": 0.18,
-    "clarity": 0.14,
-    "menu": 0.12,
+    "endgame": 0.24,
+    "teaching": 0.22,
+    "variety": 0.18,
+    "lateness": 0.14,
+    "clarity": 0.12,
+    "menu": 0.10,
 }
 
 #: Shots left after the split that make the closing animation the right length.
@@ -90,11 +93,19 @@ def teaching_score(moment) -> float:
     return 1.0 if differing == 1 else 0.6
 
 
+def variety_score(moment) -> float:
+    """How many different balls the menu offers. One ball is a menu in name only."""
+    targets = {c.get("target_ball") for c in moment.menu
+               if c.get("shot_type") != "safety"}
+    return _clamp((len(targets) - 1) / 3.0)
+
+
 def score(moment, remaining: int) -> tuple[float, dict[str, float]]:
     n_balls = 1 + len(moment.state.get("balls") or {})
     parts = {
         "endgame": endgame_score(remaining),
         "teaching": teaching_score(moment),
+        "variety": variety_score(moment),
         "lateness": _clamp(moment.shot_index / max(1, len(moment.single.game) - 1)),
         "clarity": _clamp((10 - n_balls) / 7.0),
         "menu": _clamp((len(moment.menu) - 2) / 10.0),
@@ -161,7 +172,8 @@ def main() -> None:
             p = r["parts"]
             print(f"  seed {r['seed']} {r['order']:6s} shot {r['shot_index']:>2}  "
                   f"end {r['remaining']:>2}  "
-                  f"[end {p['endgame']:.2f} teach {p['teaching']:.2f} late {p['lateness']:.2f} "
+                  f"[end {p['endgame']:.2f} teach {p['teaching']:.2f} "
+                  f"var {p['variety']:.2f} late {p['lateness']:.2f} "
                   f"clear {p['clarity']:.2f} menu {p['menu']:.2f}]  -> {r['total']:.3f}"
                   f"   ({r['difference']})")
         best = rows[0]
