@@ -161,6 +161,25 @@ verbatim saying "the top-right corner" would point somewhere else on screen.
 `tests/unit/test_demo_render.py` checks all six pockets against the experiment's own
 names, and pins the pictures as upright.
 
+## Why the tables are drawn here rather than by pooltool
+
+pooltool does the physics for every picture: the trajectories come from
+`pooltool.simulate`, and the table geometry, pocket positions and ball radius are read
+off pooltool's own table. Only the *drawing* is ours.
+
+pooltool can render headlessly — `pooltool.image.image_stack` with the
+`7_foot_overhead` camera works on a laptop and is fast (149 frames in about 3 s). It is
+not used because its balls come out as **featureless white ellipses**: no number, no
+colour, and stretched by the perspective camera. That was still true at 700×1400 with
+the zoom camera. For a demo whose whole subject is *which ball into which pocket*, an
+unlabelled ball is disqualifying.
+
+The repo's other renderer, `cuemind.viz.table_plot`, draws the report's figures in
+Plotly. It is readable, but it is built for a page — axis labels, wide margins, small
+balls — and its static export needs kaleido, which conflicts with the pinned Plotly
+version. `cuemind.demo.render` is therefore a small matplotlib drawer: numbered balls,
+the deck's palette, a motion trail and a result stamp, rasterised straight to GIF.
+
 ## Colour
 
 The app wears the deck's palette (`src/cuemind/demo/theme.py`): felt `#0F4D38`, cream

@@ -52,7 +52,11 @@ def _show(name: str, caption: str = "") -> None:
         st.warning(f"missing picture `{name}` - run "
                    "`PYTHONPATH=src python experiments/build_demo_media.py`")
         return
-    st.image(str(p), use_container_width=True, caption=caption or None)
+    # Deliberately NOT use_container_width: that sets width:100% on the <img>, and the
+    # viewport height cap in the theme then squashes the height to match - which breaks
+    # the aspect ratio and draws the balls as ovals. Left at its natural size, the cap
+    # scales the picture down proportionally instead.
+    st.image(str(p), caption=caption or None)
 
 
 def _side_class(side: Side) -> str:

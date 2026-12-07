@@ -231,7 +231,10 @@ def css() -> str:
      column: two must sit side by side and both be readable without scrolling, on
      whatever screen the talk is given from. */
   .stApp [data-testid="stImage"] img {{
-    max-height: 62vh; width: auto; max-width: 100%;
+    max-height: 62vh; max-width: 100%;
+    /* !important because Streamlit's own rule sets an explicit width, and a width
+       alongside a height cap is what stretches a picture out of shape. */
+    width: auto !important; height: auto !important; object-fit: contain;
     display: block; margin: 0 auto; border-radius: 8px;
   }}
   .stApp [data-testid="stImage"] {{ display: flex; justify-content: center; }}
