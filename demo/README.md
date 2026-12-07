@@ -159,7 +159,7 @@ playing noise, so replay is exact rather than a re-enactment.
 | Symptom | What to do |
 |---|---|
 | A table is a yellow warning box | The pictures are missing. Run the builder above from the repository root. |
-| A table is cut off | The cap is `58vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
+| A table is cut off | The cap is `76vh` in `src/cuemind/demo/theme.py`; lower it for a short window. |
 | Everything is too big or too small | One knob: `html { font-size: 19px }` in `src/cuemind/demo/theme.py`. The page is in `rem` throughout. |
 | `no raw_logs_*.zip archives` | Run from the repository root; the archives are committed under `results/`. |
 | Anything else | The app needs no model and no network, so there is no live dependency to restart. |

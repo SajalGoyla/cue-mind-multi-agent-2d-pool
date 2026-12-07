@@ -303,7 +303,11 @@ def css() -> str:
      column: two must sit side by side and both be readable without scrolling, on
      whatever screen the talk is given from. */
   .stApp [data-testid="stImage"] img {{
-    max-height: 58vh; max-width: 100%;
+    /* The binding constraint on how big a table is drawn. The pictures are 560x1130,
+       so at this cap they are still being scaled *down* on any screen up to about
+       1440 tall - raising it costs no sharpness, only vertical room. Keep the whole
+       of a step (heading, lead line, two tables) inside one screen. */
+    max-height: 76vh; max-width: 100%;
     /* !important because Streamlit's own rule sets an explicit width, and a width
        alongside a height cap is what stretches a picture out of shape. */
     width: auto !important; height: auto !important; object-fit: contain;
