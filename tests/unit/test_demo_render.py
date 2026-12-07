@@ -144,3 +144,20 @@ def test_the_demos_stat_scorer_is_the_experiments_own():
                 assert mine == pytest.approx(theirs), raw["shot_id"]
                 checked += 1
     assert checked >= 30, f"only {checked} candidates compared"
+
+
+def test_the_demos_tool_budget_is_the_experiments_own():
+    """The 32B team's pipeline shows a cap ("up to 6"); pin it to the real budget.
+
+    `demo/tab_duel.py` restates it because importing `cuemind.policies.tool_agents`
+    drags in the physics engine. If the experiment's budget ever moves, the number on
+    screen becomes a lie - so compare them.
+    """
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "demo"))
+    import tab_duel
+
+    from cuemind.policies.tool_agents import BUDGET
+
+    assert tab_duel.TOOL_BUDGET == BUDGET

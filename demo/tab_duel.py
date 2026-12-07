@@ -20,6 +20,11 @@ from cuemind.demo.moments import Moment, Side, load_moment
 MEDIA = Path(__file__).resolve().parent / "media"
 
 #: What each specialist is asked to optimise, in the words the demo uses out loud.
+#: The shot-test simulator budget, from :data:`cuemind.policies.tool_agents.BUDGET`.
+#: Restated rather than imported because that module needs the physics engine;
+#: ``tests/unit/test_demo_render.py`` checks the two still agree.
+TOOL_BUDGET = 6
+
 ROLE_BLURB = {
     "offense": "best chance to pot",
     "position": "best leave for the next shot",
@@ -242,9 +247,16 @@ def _flow_html(side: Side, moment: Moment) -> str:
         parts.append(f'<div class="cm-fan">{fan}</div>')
         parts.append(_pipe())
         d += 0.45
-        n_nom = len({n.shot_id for picks in side.shortlists.values() for n in picks})
-        parts.append(_node("pooled", f"<b>{n_nom} shots</b> nominated between them",
-                           "cm-node-menu", d))
+        if side.tests:
+            # With the tool, pooling is capped: union_round_robin walks the three
+            # shortlists rank by rank and stops at the simulator budget. The cap is
+            # the fact worth showing - how many survived de-duplication this once is
+            # an accident of the instance, and the node below already counts them.
+            body = f"<b>up to {TOOL_BUDGET} shots</b> nominated between them"
+        else:
+            n_nom = len({n.shot_id for picks in side.shortlists.values() for n in picks})
+            body = f"<b>{n_nom} shots</b> nominated between them"
+        parts.append(_node("pooled", body, "cm-node-menu", d))
         parts.append(_pipe())
         d += 0.25
     else:
@@ -263,8 +275,11 @@ def _flow_html(side: Side, moment: Moment) -> str:
         best = max(side.tests, key=lambda t: t.value)
         parts.append(_node(
             "shot-test tool",
-            f"each of <b>{len(side.tests)}</b> shortlisted shots is actually played in "
-            f"the simulator<br><em>best measured: {short_shot(by_id.get(best.shot_id))} "
+            ("each shortlisted shot is actually played in the simulator"
+             if side.is_team else
+             f"each of <b>{len(side.tests)}</b> shortlisted shots is actually played "
+             f"in the simulator")
+            + f"<br><em>best measured: {short_shot(by_id.get(best.shot_id))} "
             f"at {best.value:.2f}</em>", "cm-node-tool", d))
         parts.append(_pipe())
         d += 0.25
