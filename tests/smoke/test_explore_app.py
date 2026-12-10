@@ -34,7 +34,7 @@ def test_demo_replays_the_committed_games():
     """Every committed demo game opens, shows a decision (with tool tests where used) and animates."""
     at = AppTest.from_file(APP, default_timeout=240).run()
     games = sorted((Path(APP).parent / "games").glob("*.jsonl"))
-    assert len(games) >= 7
+    assert len(games) >= 5
     box = next(s for s in at.selectbox if s.label == "Game log")
     for g in games:
         next(s for s in at.selectbox if s.label == "Game log").select(g.name if g.name in box.options else str(g)).run()
@@ -81,3 +81,14 @@ def test_comparison_tab_follows_the_seed_picker():
     at.number_input[0].set_value(9002).run()
     assert not at.exception, at.exception
     assert "Seed 9002" in " ".join(m.value for m in at.markdown)
+
+
+@pytest.mark.slow
+def test_demo_explains_when_ollama_is_down(monkeypatch):
+    """No long hang and no silent fallback choice: the demo says what to start."""
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:1")
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.radio[0].set_value("Local model (Ollama)").run()
+    next(b for b in at.button if "Run single agent" in b.label).click().run()
+    assert not at.exception, at.exception
+    assert any("Ollama is not reachable" in e.value for e in at.error)

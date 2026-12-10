@@ -17,7 +17,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
 
 from cuemind.eval.metrics import game_rows, pairing_summary, selfplay_summary  # noqa: E402
 from cuemind.eval.stats import bootstrap_mean_ci, sign_test  # noqa: E402

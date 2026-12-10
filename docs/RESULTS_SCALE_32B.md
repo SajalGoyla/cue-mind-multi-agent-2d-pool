@@ -5,8 +5,8 @@ Setup: Qwen2.5-32B-Instruct (Ollama Q4_K_M) on one L4 spot VM on GCP, 2 games in
 Seeds 9000-9059, both seats (120 games per system), zero playing noise. Same prompts, menus,
 reference players and code as the 3B runs. 720 games, 0 errors; 37.7 h of VM time
 (14 restarts after spot preemptions, all resumed). Results: `results/s32_shot_test`, `results/s32_v3a`,
-`results/s32_v3b` (games; per-decision traces are kept locally, not in git; the GCP bucket was deleted),
-pipeline logs in `results/s32_logs`. 95% Wilson CIs; MA−SA is paired by seed (bootstrap, 10,000 resamples).
+`results/s32_v3b` (games; per-decision traces are in `results/raw_logs_32b.zip`).
+95% Wilson CIs; MA−SA is paired by seed (bootstrap, 10,000 resamples).
 
 ## 1. Win rates
 

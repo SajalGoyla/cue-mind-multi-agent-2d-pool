@@ -116,7 +116,7 @@ time. The gate did not record per-position picks, so this explanation is not che
 
 ## Run notes
 
-- One Google Cloud spot VM (`g2-standard-8`, 1 × L4, `us-central1-a`), project `cuemind-516017`,
+- One Google Cloud spot VM (`g2-standard-8`, 1 × L4, `us-central1-a`), our own project,
   2026-11-28 16:44 UTC to 2026-11-29 04:58 UTC, no preemption. A smoke pass (6 games, 2 training
   steps, 20 gate positions, 4 games) ran first and stopped once on a script error in the conversion
   step (fixed in `6487f00`); the full run then ran without interruption.
@@ -130,11 +130,11 @@ time. The gate did not record per-position picks, so this explanation is not che
 
 ## Files
 
-- `results/lora_gate/gate.json`, `gate.txt`: gate results. `results/lora_gate_smoke/`: smoke pass.
+- `results/lora_gate/gate.json`, `gate.txt`: gate results.
 - `results/lora_datagen/games.jsonl`: the 300 data-generation games; raw shot logs in
   `results/raw_logs_lora_datagen.zip`.
-- `results/lora3b_artifacts/`: pipeline logs, progress, status, SFT manifest (with file hashes).
+- `results/lora3b_artifacts/`: SFT manifest (with file hashes).
   Not in git (large, reproducible): the SFT files (`sft/`, 127 MB; rebuilt by
   `experiments/build_sft_data.py` from `raw_logs_v2.zip` and `raw_logs_lora_datagen.zip`) and the
-  adapter weights (`adapters/`, 690 MB).
+  adapter weights (`adapters/`, 690 MB). Both are on Google Drive (link in the main README).
 - `experiments/ceiling_lora3b.py`: the text-only ranking model of section 3.

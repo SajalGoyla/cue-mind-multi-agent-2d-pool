@@ -1,6 +1,0 @@
-2 games in total, 0 already done, 2 to run with 8 workers
-[1/2] pilot_mem_sa_mem_sa_vs_stat_none_s30000: error winner=None shots=0 (0.0 min left)
-[2/2] pilot_mem_sa_mem_stat_vs_sa_none_s30000: finished winner=P2 shots=21 (0.0 min left)
-noise system opponent  games  win_rate  win_rate_ci  paired_mean  sign_test_p  mean_shots  pot_success  fouls_per_game  safety_rate  errors  shot_cap
- none   stat       sa      1       0.0 (0.0, 0.793)          NaN          NaN        21.0          1.0             0.0        0.364       0         0
- none     sa     stat      1       1.0 (0.207, 1.0)          NaN          NaN        21.0          1.0             0.0        0.333       0         0

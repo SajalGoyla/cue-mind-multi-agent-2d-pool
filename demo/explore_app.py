@@ -153,6 +153,10 @@ def tab_decide(mode: str, noise: str) -> None:
         st.dataframe(pd.DataFrame([{"id": c.shot_id, "shot": c.description} for c in menu]),
                      hide_index=True, use_container_width=True, height=330)
         if st.button("Run single agent and multi-agent", type="primary"):
+            problem = None if mode == "Offline (fake LLM)" else make_llm_client(llm="ollama").problem()
+            if problem:
+                st.error(problem + " Offline mode and replays work without it.")
+                return
             sa, ma = get_policies(mode)
             ctx = DecisionContext(state=state, candidates=menu)
             out = []
@@ -183,15 +187,15 @@ def tab_decide(mode: str, noise: str) -> None:
             execute_panel(state, menu, pick, noise, key)
 
 
-def _game_files() -> list[str]:
+def _game_files(with_logs: bool) -> list[str]:
     files = sorted(glob.glob(str(ROOT / "demo" / "games" / "*.jsonl")))
-    return files + sorted(glob.glob(str(ROOT / "results" / "v2_*" / "raw" / "*.jsonl")))
+    return files + (sorted(glob.glob(str(ROOT / "results" / "*" / "raw" / "*.jsonl"))) if with_logs else [])
 
 
 def tab_replay() -> None:
-    files = _game_files()
+    files = _game_files(st.checkbox("Also list games unzipped from results/raw_logs_*.zip"))
     if not files:
-        st.info("No logged games found (demo/games/*.jsonl or results/v2_*/raw/*.jsonl).")
+        st.info("No logged games found (demo/games/*.jsonl).")
         return
     f = st.selectbox("Game log", files, format_func=lambda p: Path(p).name)
     recs = [json.loads(x) for x in Path(f).read_text(encoding="utf-8").splitlines() if x.strip()]

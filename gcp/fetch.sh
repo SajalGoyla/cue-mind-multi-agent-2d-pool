@@ -3,7 +3,7 @@
 # analysis), results/raw_logs_ft_v3b.zip, and under results/ft_v3b_artifacts/ (git-ignored except
 # small files) the stage logs, SFT data, adapters, progress and status.
 set -euo pipefail
-P=${PROJECT:-cuemind-516017}; B=${BUCKET:-$P-lora}; D=results/ft_v3b_artifacts
+P=${PROJECT:?set PROJECT to your GCP project id}; B=${BUCKET:-$P-lora}; D=results/ft_v3b_artifacts
 mkdir -p results $D
 gcloud storage rsync -r "gs://$B/out/results" results --project "$P" --quiet
 gcloud storage rsync -r "gs://$B/out/logs" $D/logs --project "$P" --quiet

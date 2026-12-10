@@ -1,30 +1,0 @@
-4000 examples (0 longer than 4608 dropped), 4000 micro-batches, 250 optimizer steps, 9865289 tokens, device cuda
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.10s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.13it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.09it/s]
-logits only for answer positions: num_logits_to_keep
-trainable params: 29,933,568 || all params: 3,115,872,256 || trainable%: 0.9607
-step 10/250 loss 1.0199 lr 1.00e-04 1025 tok/s, eta 150.7 min
-step 20/250 loss 0.0600 lr 9.96e-05 1024 tok/s, eta 146.8 min
-step 30/250 loss 0.0192 lr 9.83e-05 1024 tok/s, eta 140.1 min
-step 40/250 loss 0.0101 lr 9.62e-05 1023 tok/s, eta 134.1 min
-step 50/250 loss 0.0059 lr 9.33e-05 1025 tok/s, eta 127.8 min
-step 60/250 loss 0.0076 lr 8.97e-05 1023 tok/s, eta 121.1 min
-step 70/250 loss 0.0064 lr 8.54e-05 1024 tok/s, eta 114.9 min
-step 80/250 loss 0.0055 lr 8.04e-05 1023 tok/s, eta 108.7 min
-step 90/250 loss 0.0043 lr 7.50e-05 1025 tok/s, eta 102.2 min
-step 100/250 loss 0.0041 lr 6.91e-05 1024 tok/s, eta 95.9 min
-step 110/250 loss 0.0036 lr 6.29e-05 1022 tok/s, eta 89.6 min
-step 120/250 loss 0.0023 lr 5.65e-05 1025 tok/s, eta 83.2 min
-step 130/250 loss 0.0023 lr 5.00e-05 1026 tok/s, eta 76.8 min
-step 140/250 loss 0.0014 lr 4.35e-05 1024 tok/s, eta 70.4 min
-step 150/250 loss 0.0010 lr 3.71e-05 1025 tok/s, eta 64.1 min
-step 160/250 loss 0.0014 lr 3.09e-05 1022 tok/s, eta 57.8 min
-step 170/250 loss 0.0021 lr 2.50e-05 1024 tok/s, eta 51.3 min
-step 180/250 loss 0.0003 lr 1.96e-05 1025 tok/s, eta 44.8 min
-step 190/250 loss 0.0013 lr 1.46e-05 1024 tok/s, eta 38.4 min
-step 200/250 loss 0.0003 lr 1.03e-05 1025 tok/s, eta 32.0 min
-step 210/250 loss 0.0007 lr 6.70e-06 1022 tok/s, eta 25.6 min
-step 220/250 loss 0.0010 lr 3.81e-06 1023 tok/s, eta 19.3 min
-step 230/250 loss 0.0009 lr 1.70e-06 1024 tok/s, eta 12.8 min
-step 240/250 loss 0.0009 lr 4.28e-07 1023 tok/s, eta 6.4 min
-step 250/250 loss 0.0001 lr 0.00e+00 1024 tok/s, eta 0.0 min
-saved /opt/cm/work/adapters/offense after 250 steps, 160.6 min

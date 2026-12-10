@@ -46,3 +46,12 @@ gcp/.last_launch_scale
 CueMind_narrative.md
 Project-Deliverables-slides.pdf
 CueMind*.pptx
+
+# Console logs and trial runs
+results/*.log
+results/*_smoke*/
+results/*_artifacts/logs/
+results/*_artifacts/STATUS
+results/*_artifacts/progress.txt
+docs/report/fig_main.*
+docs/report/fig_effects.*

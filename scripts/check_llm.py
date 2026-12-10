@@ -28,6 +28,9 @@ def main() -> int:
     warm_up()
     client = make_llm_client(llm="ollama")
     print(f"model={client.model} temperature={client.temperature}")
+    if problem := client.problem():
+        print(problem)
+        return 1
     menu = prepare(DEMO, PrepConfig(), rollout_key=("check",))
     print("\n".join(f"  {c.shot_id} | {c.description}" for c in menu))
     ctx = DecisionContext(state=DEMO, candidates=menu)

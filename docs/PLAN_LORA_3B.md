@@ -104,8 +104,7 @@ If the gate fails, we stop and report that. No games are played.
 ## 8. Running everything on GCP in one launch
 
 **Machine:** one `g2-standard-8` VM with 1 × L4 (quota allows one GPU), a 200 GB disk and no
-public IP (org policy). SSH goes through IAP; downloads go through Cloud NAT. The project is
-`cuemind-516017`.
+public IP (org policy). SSH goes through IAP; downloads go through Cloud NAT.
 
 **Preemption:** an on-demand VM is tried first. It is not preempted and restarts on its own after
 host maintenance. A spot VM is used only if no on-demand L4 is available. In that case Cloud
