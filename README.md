@@ -14,27 +14,29 @@ CueMind lets LLM agents play eight-ball in the [pooltool](https://github.com/eki
 
 ## Results
 
-Win rate against **Stat**, our simulation-based reference player (no LLM). 50% means playing as well as Stat. Every bar: the same 60 table setups played from both sides (120 games), no execution noise, simulator numbers in the prompt.
+We ran three experiments, each comparing one agent with a team of four agents: **prompting only**, **fine-tuning**, and a **simulation tool**. Every system plays against **Stat** (the simulation player): no LLM, it plays the menu shot with the highest expected value. 50% means playing as well as Stat. Every bar: the same 60 table setups played from both sides (120 games), no execution noise, simulator numbers in the prompt.
 
-![Main result: win rate against the simulation player](results/figures/slides_main_result.png)
+![All three experiments: win rate against the simulation player](results/figures/slides_main_result.png)
 
-- **Teams don't win more.** Across 13 paired comparisons (model sizes, noise levels, opponents), the team was never significantly better than one agent, at 3.5-3.7× the LLM calls.
-- **Best performance:** a single 32B agent that can test shots in the simulator wins **62.5% [54, 71]**, +28 points over the same model without the tool (p < 0.001). A bot without an LLM that runs the same tests does about as well (60%).
-- **Best value:** a LoRA fine-tuned 3B single agent plays level with Stat (**54.2% [45, 63]**, +20 points, p = 0.017), 20 points above the prompted 32B model.
-- **No significant gain** from game memory or from a bigger model alone.
+### Research questions: what we expected, and what we got
 
-### Answers to the research questions
+| Question | Expected | Got | Evidence |
+|---|---|---|---|
+| **1. Does a team of specialist agents perform better than one agent?** | Yes, clearly better | **Only while agents were weak** (+4 and +8 points with prompting only); **behind once they were stronger** (−9 fine-tuned, −8 with the tool). None of the 13 paired comparisons is significant, at 3.5-3.7× the LLM calls and 6-8× the time per decision. | Experiment 1; report Table 3; [Performance](#performance) |
+| **2. Does fine-tuning on the simulation player's choices help?** | Yes, both the single agent and the team improve | **Yes, both improved:** single agent 34% → 54% (+20, p = 0.017), about level with Stat; team 38% → 45% (+7). Best-shot picks on 398 unseen positions: 26% → 83%. | Experiment 2; [`docs/RESULTS_LORA_V3B.md`](docs/RESULTS_LORA_V3B.md) |
+| **3. Does a simulation tool (test-playing shots) help agents beat the simulation player?** | Yes, by a good margin | **Yes, both improved:** 32B single agent 34% → 62.5% (+28, p < 0.001), above Stat; team 42% → 54% (+13). A bot without an LLM that runs the same 6 tests wins 60%. | Experiment 3; [`docs/RESULTS_SCALE_32B.md`](docs/RESULTS_SCALE_32B.md) |
 
-| Question (from the proposal) | Answer | Evidence |
-|---|---|---|
-| **RQ1.** With the same shots and information, does a team of specialists win more games than one LLM? | **No.** 13 paired comparisons (all listed in the report, Table 3), none significant (team minus single from −9.2 to +11.7 points). This matches Smit et al. (2024). | Figure below; [`results/headline.md`](results/headline.md) |
-| **RQ2.** When does the team help most, and is it worth the extra cost? | It picked slightly better shots in every kind of situation, but won no significantly more games, at 3.5-3.7× the calls and tokens and 6-8× the time. | [Performance](#performance); [`docs/RESULTS_LORA_V3B.md`](docs/RESULTS_LORA_V3B.md) |
-| **RQ3.** How do access to simulation and execution noise change the results? | Information decides. Without the simulator's numbers both agents play worse (25.0% vs 34.2%). Fine-tuning helps only when the numbers are shown (best-shot picks 26% → 83%). A shot-test tool helps when the model follows its results (32B: +28 points; 3B: +13, not significant). With low execution noise, luck matters more: the 3B single agent rises from 36.7% to 48.3%, and the team is still not better (+5.0, p = 0.39). | Figures below; [`docs/RESULTS_SCALE_32B.md`](docs/RESULTS_SCALE_32B.md), [`docs/RESULTS_V3.md`](docs/RESULTS_V3.md) |
+**Training and the tool improved both systems; the single agent gained more each time.**
 
 <table><tr>
-<td width="52%"><img src="results/figures/slides_team_vs_single.png" alt="Team minus single agent in 12 of the 13 comparisons"><br><sub><b>RQ1.</b> Team minus single agent, win-rate points with 95% intervals (12 of the 13 comparisons; the report lists all 13).</sub></td>
-<td width="48%"><img src="results/figures/slides_best_shot_picks.png" alt="Best-shot picks with and without simulator numbers"><br><sub><b>RQ3.</b> How often the 3B single agent picks the best shot on 398 positions it never trained on.</sub></td>
+<td width="33%"><img src="results/figures/slides_exp1_prompting.png" alt="Experiment 1: prompting only"><br><sub><b>Experiment 1, prompting only.</b> The team wins slightly more, at about 4× the cost; a bigger model alone adds nothing.</sub></td>
+<td width="33%"><img src="results/figures/slides_exp2_finetuning.png" alt="Experiment 2: fine-tuning"><br><sub><b>Experiment 2, fine-tuning (3B).</b> Both improve; the single agent now leads by 9 points.</sub></td>
+<td width="33%"><img src="results/figures/slides_exp3_tool.png" alt="Experiment 3: simulation tool"><br><sub><b>Experiment 3, simulation tool (32B).</b> The single agent beats Stat; the team trails by 8 points.</sub></td>
 </tr></table>
+
+**Why the plain LLMs lose:** in 42% of their decisions they pick the right ball and pocket but the wrong speed or spin (single agent 39%, team 45%), and the prompted team plays Stat's best shot in only 29% of decisions although its specialists nominate it in 74%. Fine-tuning removes almost all of this.
+
+**Other findings:** a 10× bigger model alone did not help (32B prompted 34.2%, same as 3B); game memory did not help; hiding the simulator's numbers makes both systems worse (25.0% vs 34.2%); with low execution noise the team is still not better (+5 points, p = 0.39).
 
 All numbers with intervals: [`results/headline.md`](results/headline.md) and the notebook [`notebooks/results_overview.ipynb`](notebooks/results_overview.ipynb). Failure analysis and case studies: [`docs/ANALYSIS_GAMES_V3B.md`](docs/ANALYSIS_GAMES_V3B.md). Every experiment's plan and write-up: [`docs/README.md`](docs/README.md).
 
@@ -55,6 +57,7 @@ All numbers with intervals: [`results/headline.md`](results/headline.md) and the
 | Confirm key results on an API model "if feasible" | **Changed:** open-weight Qwen 2.5 at four sizes (3B, 7B, 14B, 32B) instead, because of API quota limits and cost | [`docs/RESULTS_SCALE_32B.md`](docs/RESULTS_SCALE_32B.md) |
 | Extension: critic agent | **Not built.** We spent the time on fine-tuning and the shot-test tool, which the early results pointed to. | - |
 | Extension: caching to keep prompts short over long games | **Partly:** a response cache, and a game-memory pilot that gives agents the whole game so far (it did not help) | `src/cuemind/llm/cache.py`; [`docs/RESULTS_MEMORY_PILOT.md`](docs/RESULTS_MEMORY_PILOT.md) |
+| Research questions | **Refined** after the proposal into the three questions above. The proposal's questions on cost, simulation access and execution noise are still answered: cost and noise in the results above and in [Performance](#performance), simulation access by experiments 2 and 3. | [Results](#results) |
 | **Added beyond the proposal** | LoRA fine-tuning per agent role, the shot-test tool, stronger simulation bots (Stat+), 14B and 32B models | [`docs/README.md`](docs/README.md) |
 
 The TA feedback (try several strategies, and follow the plan) and how we addressed it: [`docs/TA_FEEDBACK.md`](docs/TA_FEEDBACK.md).
