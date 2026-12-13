@@ -81,11 +81,12 @@ src/cuemind/    shared implementation, used by the demo and the experiments
   llm/          Ollama client, cache, output schemas, prompts (prompts/*.md)
   eval/         tournaments, metrics, statistics
   train/        fine-tuning data
-  viz/          table drawing
-demo/           Streamlit app, sample positions, recorded games
-experiments/    tournament runner, analysis scripts, configs/ (one YAML per experiment)
+  viz/          2D table rendering
+  demo/         demo logic: archived-log reading, the duels, table rendering, theme
+demo/           the demo (app.py, tab_duel.py, media/), the exploratory app, positions and games
+experiments/    tournament runner, analysis and demo-moment scripts, configs/ (one YAML per experiment)
 notebooks/      results overview notebook
-scripts/        live model check, raw-log restore, long-run queue
+scripts/        live model check, raw-log restore, long-run queue, Ollama watchdog
 gcp/            cloud GPU pipelines (14B, 32B, memory, LoRA); see gcp/README.md
 results/        game results, figures, raw log archives
 docs/           report/, architecture, decisions, plans/ and write-ups; see docs/README.md
@@ -164,19 +165,33 @@ All settings are optional; the defaults work. [`.env.example`](.env.example) lis
 streamlit run demo/app.py
 ```
 
-The app opens at http://localhost:8501. It runs without a GPU or model in *Offline (fake LLM)* mode; choose *Local model (Ollama)* in the sidebar for live 3B decisions. It has three tabs:
+The app opens at http://localhost:8501. It replays archived game logs and shows tables rendered ahead of time, so it needs **no model, no GPU, no network and no physics engine**, and cannot stall during a presentation. The full script, act by act, is in [`demo/README.md`](demo/README.md).
+
+**What it shows.** Two tabs, about three minutes. Each tab takes one real experiment game and stops at a position late in it that **both** the single agent and the team reached, with the same balls on the table and the same menu of shots. It then shows, in four steps: the shared position, the two decision pipelines drawn top-down (with what Stat would have played from the same menu), the two strokes as animations, and how differently the rest of the game went.
+
+| Tab | The moment |
+|---|---|
+| **Fine-tuned 3B** | Thirteen identical shots, then the same pot at two speeds: same ball, pocket, aim and spin, cue speed 2.5 (single agent) against 1.5 (team). Both pot it, but the cue ball stops 17 cm apart: the single agent runs out the table, the team misses two shots later and loses. *The right ball, the wrong speed* - the study's error analysis in one picture. |
+| **32B with the shot-test tool** | Both sides test shots in the simulator and get the same measurements. The single agent plays the best shot it measured and runs out; the team plays its consensus pick instead, at twice the model calls, and loses. |
+
+These two moments are chosen by a published rule (`experiments/pick_demo_moment.py`), not by eye, and a test checks that the committed choice is still what the rule selects. Each duel shows a case where the single agent won, which matches the headline result; they are examples, not typical games.
+
+### The exploratory app (live decisions)
+
+```bash
+streamlit run demo/explore_app.py
+```
+
+The developer-facing app. In the sidebar, choose *Offline (fake LLM)* (no model needed) or *Local model (Ollama)* for live 3B decisions.
 
 | Tab | What you do | What it shows |
 |---|---|---|
-| **Decide a shot** | Pick one of four sample positions ([`demo/sample_inputs.json`](demo/sample_inputs.json)) and click *Run single agent and multi-agent*. Then select a choice and click *Play shot*. | The table, the single agent's and the team's choices with their reasons, each specialist's nominations, and Stat's choice. *Play shot* animates the chosen shot in pooltool. |
-| **Replay a game** | Pick one of five recorded games, move the slider, click *Animate this shot*. | Every turn of a real experiment game with each agent's reasoning: the 32B single agent and team with the tool beating Stat, the fine-tuned 3B agent beating Stat, the 32B agent without the tool losing, and Rule losing. All five start from the same table (seed 9006). Games 1 and 2 also show which shots the agent tested. |
+| **One seed, every system** | Pick a seed in the sidebar. | The same table played by every system, side by side. |
+| **Decide a shot** | Pick one of four sample positions ([`demo/sample_inputs.json`](demo/sample_inputs.json)), click *Run single agent and multi-agent*, then select a choice and click *Play shot*. | The table, the single agent's and the team's choices with their reasons, each specialist's nominations, and Stat's choice; *Play shot* animates the shot in pooltool. |
+| **Replay a game** | Pick a recorded game, move the slider, click *Animate this shot*. | Every turn of a real experiment game with each agent's reasoning, including the shots the tool agents tested. |
 | **Results** | Scroll. | The main table, the effect of each change, and the figures. |
 
-**Live or recorded.** Live mode uses the prompted 3B model without the simulator's numbers or the tool. The 32B and fine-tuned agents are shown as replays of logged games only. These five games were picked as examples, not as typical results.
-
-**Speed.** The first live decision can take about a minute while the model loads, so make one before presenting. After that, 3B decisions took about 2 s (single agent) and 8 s (team) on our laptop.
-
-**When something is wrong**, the app says so instead of hanging: if Ollama is not running or the model is missing it shows the command to fix it, an invalid position is listed with its problems, and a failed decision shows its error while the rest of the page keeps working.
+Live mode uses the prompted 3B model without the simulator's numbers or the tool; the 32B and fine-tuned agents are replays only. The first live decision can take about a minute while the model loads; after that, 3B decisions took about 2 s (single agent) and 8 s (team) on our laptop. If Ollama is not running or the model is missing, the app shows the command to fix it instead of hanging; an invalid position is listed with its problems, and a failed decision shows its error while the rest of the page keeps working.
 
 ## Usage examples
 
@@ -337,7 +352,7 @@ All tests run offline with a fake LLM, so no GPU or model is needed. GitHub Acti
 |---|---|---|
 | Unit | `tests/unit/` | Rules, table state, physics and noise, menus and hints, agents (prompt fairness, invalid answers, retries, fallbacks, coordinator limits), Ollama client (cache, retries, server down, model missing), statistics, fine-tuning data, config checks, raw-log restore |
 | Integration | `tests/integration/` | Full games, reproducibility, mid-game starts, paired and resumed tournaments, the v3 information conditions |
-| Demo smoke | `tests/smoke/` | The app runs offline, replays the committed games, and explains when Ollama is down |
+| Demo | `tests/smoke/`, `tests/unit/test_demo_*.py` | Both apps run offline; every duel step renders; both sides of a duel really faced the same table and menu; every replayed stroke reproduces the logged result; the committed moments are what the published rule selects; the exploratory app explains when Ollama is down |
 
 ## Troubleshooting
 

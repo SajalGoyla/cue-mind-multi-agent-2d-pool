@@ -7,9 +7,73 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  demo:
+    # The demo replays archived game logs, so it needs nothing but the standard
+    # library and pytest. That keeps this job fast and, more importantly, green:
+    # the full suite needs pooltool, which pins a Panda3D dev build served only
+    # from the Panda3D archive index (see requirements.txt) and is not worth
+    # fighting on CI. Run the full suite locally with `pytest -q`.
+    name: demo replay and moment choice
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test runner
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Check the archived game logs are present
+        run: |
+          ls -lh results/raw_logs_*.zip
+          test "$(ls results/raw_logs_*.zip | wc -l)" -ge 8
+
+      - name: Run the demo tests
+        env:
+          PYTHONPATH: src
+        run: >
+          pytest -q
+          tests/unit/test_demo_moments.py
+          tests/unit/test_demo_compare.py
+          tests/unit/test_demo_seed_choice.py
+          tests/unit/test_demo_render.py
+
+      - name: The committed demo moments are what the published rule selects
+        env:
+          PYTHONPATH: src
+        run: python experiments/pick_demo_moment.py --top 3
+
+      - name: Every picture the demo shows is committed
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          media = pathlib.Path("demo/media")
+          listed = json.loads((media / "manifest.json").read_text())["files"]
+          missing = [f for f in listed if not (media / f).exists()]
+          assert not missing, f"manifest lists missing pictures: {missing}"
+          assert len(listed) == 10, f"expected 10 pictures, found {len(listed)}"
+          print(f"{len(listed)} pictures present")
+          EOF
+
+  syntax:
+    name: every module parses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile all sources
+        run: python -m compileall -q src demo experiments tests
+
+  full:
+    # The whole suite with the real simulator (fake LLM, offline). pooltool needs a
+    # Panda3D dev build from the Panda3D archive index, hence the extra install flags.
+    name: lint and full test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     env:
       PYTHONUTF8: "1"
       CUEMIND_LLM: fake
@@ -24,5 +88,5 @@ jobs:
           uv pip install --python .venv/bin/python -e . ruff
       - name: Lint
         run: .venv/bin/python -m ruff check .
-      - name: Tests (offline, fake LLM; slow tests skipped)
-        run: .venv/bin/python -m pytest -q -m "not slow and not live" --timeout=600
+      - name: Tests (offline, fake LLM)
+        run: .venv/bin/python -m pytest -q --timeout=600
