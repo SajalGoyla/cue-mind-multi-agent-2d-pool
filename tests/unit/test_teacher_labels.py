@@ -1,4 +1,4 @@
-"""Stat+ teacher labels plug into the training labels (docs/PLAN_STAT_PLUS.md)."""
+"""Stat+ teacher labels plug into the training labels (docs/plans/PLAN_STAT_PLUS.md)."""
 
 import json
 

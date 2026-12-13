@@ -1,4 +1,4 @@
-"""Relabel logged decision positions with a Stat+ variant (docs/PLAN_STAT_PLUS.md, step 3).
+"""Relabel logged decision positions with a Stat+ variant (docs/plans/PLAN_STAT_PLUS.md, step 3).
 
 Reads every decision record (state + full menu with forecasts) from a raw-log zip or folder,
 runs the Stat+ variant on the identical menu, and writes one JSON line per position:

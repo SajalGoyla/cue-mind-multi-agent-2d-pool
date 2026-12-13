@@ -7,7 +7,7 @@ strategy knowledge, verbatim (tested in tests/unit/test_llm_agents.py).
 from __future__ import annotations
 
 import hashlib
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from cuemind.candidates.describe import state_summary, where
@@ -18,7 +18,7 @@ PROMPT_DIR = Path(__file__).parent / "prompts"
 PERSPECTIVES = ("offense", "position", "safety")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _read(name: str) -> str:
     return (PROMPT_DIR / f"{name}.md").read_text(encoding="utf-8").strip()
 
@@ -119,7 +119,7 @@ def user_coordinator(ctx_text: str, shortlists: dict[str, list[dict]],
             + f"\n\nChoose one of the nominated shots: {', '.join(nominated)}.")
 
 
-# --- Game memory (pilot, docs/PLAN_MEMORY_PILOT.md). Prompt files live in prompts/memory/, outside
+# --- Game memory (pilot, docs/plans/PLAN_MEMORY_PILOT.md). Prompt files live in prompts/memory/, outside
 # the prompt_version hash, so runs without memory keep their logged prompt version.
 
 BRIEFING_HEADER = "## Game briefing from your team's game analyst"
@@ -199,7 +199,7 @@ def with_briefing(ctx_text: str, briefing: str) -> str:
     return f"{ctx_text}\n{BRIEFING_HEADER}\n{briefing}"
 
 
-# --- Shot-test tool (docs/PLAN_SHOT_TEST.md). Prompt files live in prompts/tools/, outside the
+# --- Shot-test tool (docs/plans/PLAN_SHOT_TEST.md). Prompt files live in prompts/tools/, outside the
 # prompt_version hash, so runs without the tool keep their logged prompt version.
 
 def tools_prompt_version() -> str:

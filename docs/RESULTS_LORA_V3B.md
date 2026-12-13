@@ -1,7 +1,7 @@
 # Teaching the LLM to use the simulator's numbers (LoRA, Qwen 2.5 3B, v3-B): results
 
 Plan, predictions and technical checks, written before any training or game:
-[`PLAN_LORA_V3B.md`](PLAN_LORA_V3B.md). Numbers: `results/ft_v3b/analysis.txt`
+[`plans/PLAN_LORA_V3B.md`](plans/PLAN_LORA_V3B.md). Numbers: `results/ft_v3b/analysis.txt`
 (`python experiments/analyze_ft_v3b.py`), `results/ft_eval_sa/eval.txt`, `results/ft_eval_ma/eval.txt`.
 
 **Outcome.**

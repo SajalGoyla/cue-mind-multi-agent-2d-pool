@@ -28,7 +28,7 @@ class Stroke:
     b: float = 0.0
     theta: float = 0.0
 
-    def clipped(self) -> "Stroke":
+    def clipped(self) -> Stroke:
         return Stroke(phi=self.phi % 360.0, V0=min(max(self.V0, V0_MIN), V0_MAX),
                       a=min(max(self.a, -TIP_MAX), TIP_MAX), b=min(max(self.b, -TIP_MAX), TIP_MAX),
                       theta=self.theta)

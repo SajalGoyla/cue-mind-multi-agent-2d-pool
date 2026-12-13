@@ -1,4 +1,4 @@
-"""Shot-test tool agents (docs/PLAN_SHOT_TEST.md)."""
+"""Shot-test tool agents (docs/plans/PLAN_SHOT_TEST.md)."""
 
 from cuemind.llm import promptlib as P
 from cuemind.llm.schemas import Pick, Shortlist

@@ -1,4 +1,4 @@
-# Stat+ go/no-go check (docs/PLAN_STAT_PLUS.md): does a stronger simulation player beat Stat?
+# Stat+ go/no-go check (docs/plans/PLAN_STAT_PLUS.md): does a stronger simulation player beat Stat?
 # Bots only, dev seeds (never the 9000+ test seeds), zero playing noise, seats swapped,
 # the v3-B menu (forecasts at low noise, 3 strokes per shot) for both players.
 exp_id: statplus_check

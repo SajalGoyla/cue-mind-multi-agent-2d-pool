@@ -1,4 +1,4 @@
-"""Stat+: a stronger simulation-based player, used as a teacher (docs/PLAN_STAT_PLUS.md).
+"""Stat+: a stronger simulation-based player, used as a teacher (docs/plans/PLAN_STAT_PLUS.md).
 
 Stat scores each menu shot from 3 noisy test strokes and looks one shot ahead only through a
 geometric "ease" number. Stat+ starts from the same menu and the same objective and adds three
@@ -21,16 +21,15 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 
-
 from cuemind.candidates.annotate import _outcome
 from cuemind.candidates.direct import direct_pots
 from cuemind.candidates.model import POWERS, Candidate
+from cuemind.game.rules import Call, judge
 from cuemind.policies.base import Decision, DecisionContext, intent_of
 from cuemind.policies.search_bot import SearchWeights, expected_value
-from cuemind.sim.execute import SimulationError, Stroke, extract_events, simulate
+from cuemind.sim.execute import Stroke, extract_events, simulate
 from cuemind.sim.noise import get_noise, rng_for
 from cuemind.sim.state import TableState, group_balls, to_system
-from cuemind.game.rules import Call, judge
 
 
 @dataclass(frozen=True)
@@ -83,7 +82,7 @@ def next_pot_chance(state: TableState, key: tuple, cfg: StatPlusConfig) -> float
         for i in range(cfg.look_strokes):
             try:
                 shot = simulate(to_system(state), nm.apply(base, rng_for(*key, g.target_ball, g.pocket, i)))
-            except (SimulationError, Exception):  # noqa: BLE001
+            except Exception:  # noqa: BLE001 - SimulationError or a pooltool failure: no pot
                 continue
             j = judge(state, extract_events(shot), call)
             made += int(bool(j.called_ball_made and j.legal) or (j.game_over and j.winner == state.shooter))
@@ -174,7 +173,7 @@ VARIANTS = {
 }
 
 
-# --- Shot-test tool for the LLM agents (docs/PLAN_SHOT_TEST.md) -------------------------------
+# --- Shot-test tool for the LLM agents (docs/plans/PLAN_SHOT_TEST.md) -------------------------------
 
 TOOL_CFG = VARIANTS["statp_exact"]
 

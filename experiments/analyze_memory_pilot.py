@@ -1,4 +1,4 @@
-"""Game-memory pilot results (docs/PLAN_MEMORY_PILOT.md).
+"""Game-memory pilot results (docs/plans/PLAN_MEMORY_PILOT.md).
 
     python experiments/analyze_memory_pilot.py      # writes results/pilot_memory/analysis.{txt,json}
 

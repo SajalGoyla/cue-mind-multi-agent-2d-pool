@@ -1,6 +1,6 @@
 # Role-specific fine-tuning (LoRA, Qwen 2.5 3B): plan (written before any training)
 
-**Question.** Prompting showed no team benefit at 3B or at 14B ([`RESULTS_SCALE_14B.md`](RESULTS_SCALE_14B.md)).
+**Question.** Prompting showed no team benefit at 3B or at 14B ([`RESULTS_SCALE_14B.md`](../RESULTS_SCALE_14B.md)).
 The remaining objection is that the roles were never trained. Here each agent gets its own LoRA
 adapter, trained on its own part of Stat's objective. SA and the team learn from the same
 positions and the same information, so the comparison is between one trained model and a team of

@@ -1,4 +1,4 @@
-"""Decision quality on held-out positions (docs/PLAN_LORA_V3B.md, section 4A).
+"""Decision quality on held-out positions (docs/plans/PLAN_LORA_V3B.md, section 4A).
 
     python experiments/eval_decisions.py --positions data/sft_v3b/gate.jsonl --out results/ft_eval_sa \
         --system "SA-v3B prompted|sa|forecasts|qwen2.5:3b-instruct" \
@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--positions", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--teacher-labels", default=None,
-                    help="Stat+ label file (docs/PLAN_STAT_PLUS.md); default: Stat's choice")
+                    help="Stat+ label file (docs/plans/PLAN_STAT_PLUS.md); default: Stat's choice")
     ap.add_argument("--system", action="append", default=[], help="name|sa or ma|geometry or forecasts|model(s)")
     ap.add_argument("--compare", action="append", default=[], help="A,B (system names)")
     ap.add_argument("--control", action="append", default=[], help="A,B: must not differ (technical check)")

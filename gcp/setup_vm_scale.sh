@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time VM setup for the model-size runs (docs/PLAN_SCALE_32B.md; run by pipeline_scale.sh as
+# One-time VM setup for the model-size runs (docs/plans/PLAN_SCALE_32B.md; run by pipeline_scale.sh as
 # root): game Python environment and Ollama with the model. No training stack.
 # The 32B model (~20 GB at Q4_K_M) fits the L4's 24 GB with two parallel requests only if the
 # KV cache is quantised (q8_0, needs flash attention).

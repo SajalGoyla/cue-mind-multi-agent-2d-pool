@@ -1,4 +1,4 @@
-# Game-memory pilot (docs/PLAN_MEMORY_PILOT.md). SA without game memory (last 3 shots, as in every earlier run).
+# Game-memory pilot (docs/plans/PLAN_MEMORY_PILOT.md). SA without game memory (last 3 shots, as in every earlier run).
 # Qwen 2.5 3B, v2 information (no forecasts), against Stat, both seats, practice seeds 30000-30019
 # (never used before), zero playing noise.
 exp_id: pilot_mem_sa_base

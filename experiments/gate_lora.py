@@ -1,4 +1,4 @@
-"""Gate before any LoRA game (docs/PLAN_LORA_3B.md, section 4).
+"""Gate before any LoRA game (docs/plans/PLAN_LORA_3B.md, section 4).
 
     python experiments/gate_lora.py --gate data/sft/gate.jsonl --out results/lora_gate \
         --base qwen2.5:3b-instruct --control cuemind-base --sa cuemind-sa \

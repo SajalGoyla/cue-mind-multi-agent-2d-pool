@@ -1,4 +1,4 @@
-"""v3-B fine-tuning data (docs/PLAN_LORA_V3B.md): prompts with forecasts, coordinator examples from
+"""v3-B fine-tuning data (docs/plans/PLAN_LORA_V3B.md): prompts with forecasts, coordinator examples from
 nominations, decision-quality statistics."""
 
 import importlib.util

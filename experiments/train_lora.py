@@ -1,4 +1,4 @@
-"""Train one LoRA adapter on a chat-format SFT file (docs/PLAN_LORA_3B.md, section 3).
+"""Train one LoRA adapter on a chat-format SFT file (docs/plans/PLAN_LORA_3B.md, section 3).
 
     python experiments/train_lora.py --base <hf model dir> --data data/sft/sa.jsonl --out adapters/sa
 

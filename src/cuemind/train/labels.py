@@ -1,4 +1,4 @@
-"""Training labels from the menu's stored forecasts (docs/PLAN_LORA_3B.md, section 1).
+"""Training labels from the menu's stored forecasts (docs/plans/PLAN_LORA_3B.md, section 1).
 
 Stat's objective splits exactly into one part per specialist role:
 
@@ -58,7 +58,7 @@ class Labels:
         return len({v[0] for v in self.top.values()}) == 1
 
 
-# Optional teacher (docs/PLAN_STAT_PLUS.md): Stat+ labels keyed by "game_id:shot_index".
+# Optional teacher (docs/plans/PLAN_STAT_PLUS.md): Stat+ labels keyed by "game_id:shot_index".
 _TEACHER: dict[str, dict] = {}
 
 

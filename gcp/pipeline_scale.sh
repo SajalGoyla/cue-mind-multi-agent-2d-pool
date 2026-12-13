@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Model-size runs with Qwen2.5-32B (docs/PLAN_SCALE_32B.md). Runs on the GCP VM as root, started
+# Model-size runs with Qwen2.5-32B (docs/plans/PLAN_SCALE_32B.md). Runs on the GCP VM as root, started
 # by gcp/startup.sh on every boot; resumable (stage markers in $ROOT/state; games already played
 # are kept). Order = priority: smoke checks, shot-test tool vs Stat, condition A vs Rule.
 # Condition B vs Stat runs only if gs://<bucket>/enable_v3b exists (checked when it is reached).

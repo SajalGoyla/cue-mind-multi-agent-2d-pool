@@ -1,4 +1,4 @@
-"""SA and MA with a shot-test tool (docs/PLAN_SHOT_TEST.md).
+"""SA and MA with a shot-test tool (docs/plans/PLAN_SHOT_TEST.md).
 
 Both systems get the same test budget B (default 6) per decision. Each test plays a shot once on
 a copy of the table, scored exactly like Stat+ "exact" (stat_plus.run_shot_test).

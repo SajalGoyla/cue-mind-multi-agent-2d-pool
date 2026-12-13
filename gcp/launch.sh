@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the v3-B fine-tuning pipeline (docs/PLAN_LORA_V3B.md) on GCP in one go (run locally from
+# Launch the v3-B fine-tuning pipeline (docs/plans/PLAN_LORA_V3B.md) on GCP in one go (run locally from
 # the repo root, branch main). Needs results/lora3b_artifacts/adapters/sa (the v2 SA adapter).
 #   PROJECT=<your-project> bash gcp/launch.sh
 # Creates: bucket, IAP SSH firewall rule, one L4 VM (on-demand first, spot only if no on-demand

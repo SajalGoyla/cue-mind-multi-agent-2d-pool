@@ -1,6 +1,6 @@
 # Shot tests: giving SA and MA the tool that makes Stat+ better (plan, branch `stat-plus`)
 
-Written before the shot-test games finished. Follows `docs/PLAN_STAT_PLUS.md`.
+Written before the shot-test games finished. Follows `docs/plans/PLAN_STAT_PLUS.md`.
 
 ## 1. What the Stat+ work showed
 

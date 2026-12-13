@@ -20,6 +20,8 @@ import yaml
 from cuemind.candidates.pipeline import PrepConfig
 from cuemind.eval.metrics import pairing_summary, selfplay_summary
 from cuemind.eval.tournament import build_jobs, run_tournament
+from cuemind.policies.registry import known_policies
+from cuemind.sim.noise import NOISE_PRESETS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,6 +34,55 @@ def git_commit() -> str:
         return "unknown"
 
 
+class ConfigError(ValueError):
+    """A tournament config that cannot be run; the message says what to fix."""
+
+
+def load_config(path: str | Path) -> dict:
+    """Read and check a tournament config before any game is played.
+
+    Every problem found is reported at once, so a long run never fails halfway on a typo.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise ConfigError(f"config file not found: {path} (see experiments/configs/ for examples)")
+    try:
+        cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"{path} is not valid YAML: {exc}") from None
+    if not isinstance(cfg, dict):
+        raise ConfigError(f"{path} must contain a YAML mapping with exp_id, pairings and seeds")
+
+    problems = []
+    if not isinstance(cfg.get("exp_id"), str) or not cfg.get("exp_id"):
+        problems.append("exp_id must be a non-empty string")
+    known = set(known_policies())
+    pairings = cfg.get("pairings")
+    if not isinstance(pairings, list) or not pairings:
+        problems.append("pairings must be a non-empty list of [policy, policy] pairs")
+    else:
+        for pair in pairings:
+            if not (isinstance(pair, list) and len(pair) == 2):
+                problems.append(f"pairing {pair!r} must be a list of two policy names")
+                continue
+            problems += [f"unknown policy {name!r}; known: {sorted(known)}"
+                         for name in pair if str(name).lower() not in known]
+    seeds = cfg.get("seeds")
+    if seeds is not None and not (isinstance(seeds, dict) and isinstance(seeds.get("start"), int)
+                                  and isinstance(seeds.get("count"), int) and seeds["count"] > 0):
+        problems.append("seeds must look like {start: 9000, count: 60}")
+    for noise in cfg.get("noise_levels", ["medium"]):
+        if noise not in NOISE_PRESETS:
+            problems.append(f"unknown noise level {noise!r}; choose from {list(NOISE_PRESETS)}")
+    try:
+        PrepConfig(**cfg.get("prep", {}))
+    except (TypeError, ValueError) as exc:
+        problems.append(f"prep: {exc}")
+    if problems:
+        raise ConfigError(f"{path} has {len(problems)} problem(s):\n  - " + "\n  - ".join(problems))
+    return cfg
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", required=True)
@@ -40,7 +91,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", default=None, help="output directory (default results/<exp_id>)")
     a = ap.parse_args(argv)
 
-    cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
+    try:
+        cfg = load_config(a.config)
+    except ConfigError as exc:
+        ap.exit(2, f"error: {exc}\n")
     exp_id = cfg["exp_id"]
     out = Path(a.out) if a.out else ROOT / "results" / exp_id
     seeds: list[int] = []

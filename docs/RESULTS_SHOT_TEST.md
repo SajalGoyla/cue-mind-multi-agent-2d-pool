@@ -1,6 +1,6 @@
 # Stat+, learnability and the 3B shot-test tool: results
 
-Plans and predictions: [`PLAN_STAT_PLUS.md`](PLAN_STAT_PLUS.md) and [`PLAN_SHOT_TEST.md`](PLAN_SHOT_TEST.md).
+Plans and predictions: [`plans/PLAN_STAT_PLUS.md`](plans/PLAN_STAT_PLUS.md) and [`plans/PLAN_SHOT_TEST.md`](plans/PLAN_SHOT_TEST.md).
 All games have zero playing noise, with each seed played from both seats. Win rates are against Stat,
 with 95% Wilson intervals. The same tool with a 32B model is in [`RESULTS_SCALE_32B.md`](RESULTS_SCALE_32B.md).
 

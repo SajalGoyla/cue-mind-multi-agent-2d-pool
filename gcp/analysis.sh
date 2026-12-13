@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Analysis on the VM (docs/PLAN_LORA_V3B.md): collect training logs and nomination statistics,
+# Analysis on the VM (docs/plans/PLAN_LORA_V3B.md): collect training logs and nomination statistics,
 # zip the raw game logs, run experiments/analyze_ft_v3b.py. Safe to run after the single-agent
 # half (missing parts are skipped) and again at the end.
 set -euo pipefail

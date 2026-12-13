@@ -1,7 +1,7 @@
 # Beating Stat: a stronger teacher for the fine-tuned agents (plan, branch `stat-plus`)
 
 Written before any Stat+ result. Builds on `docs/RESULTS_V3.md` (v3-B: forecasts for everyone)
-and `docs/PLAN_LORA_V3B.md` (LoRA on v3-B prompts, labels = Stat's choice).
+and `docs/plans/PLAN_LORA_V3B.md` (LoRA on v3-B prompts, labels = Stat's choice).
 
 ## 1. Why imitating Stat cannot beat Stat
 

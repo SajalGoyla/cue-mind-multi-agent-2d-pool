@@ -1,4 +1,4 @@
-"""Model-size check (docs/PLAN_SCALE_14B.md): the three pre-registered metrics, 3B vs 14B.
+"""Model-size check (docs/plans/PLAN_SCALE_14B.md): the three pre-registered metrics, 3B vs 14B.
 
     python experiments/analyze_scale14b.py
 

@@ -1,6 +1,6 @@
-# Model-size results: Qwen2.5-32B (branch `stat-plus`)
+# Model-size results: Qwen2.5-32B
 
-Plan and predictions: `docs/PLAN_SCALE_32B.md` (written before any 32B game).
+Plan and predictions: `docs/plans/PLAN_SCALE_32B.md` (written before any 32B game).
 Setup: Qwen2.5-32B-Instruct (Ollama Q4_K_M) on one L4 spot VM on GCP, 2 games in parallel.
 Seeds 9000-9059, both seats (120 games per system), zero playing noise. Same prompts, menus,
 reference players and code as the 3B runs. 720 games, 0 errors; 37.7 h of VM time

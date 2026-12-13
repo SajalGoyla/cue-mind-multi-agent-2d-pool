@@ -1,4 +1,4 @@
-"""Results of the v3-B fine-tuning experiment (docs/PLAN_LORA_V3B.md, sections 4-5).
+"""Results of the v3-B fine-tuning experiment (docs/plans/PLAN_LORA_V3B.md, sections 4-5).
 
     python experiments/analyze_ft_v3b.py            # writes results/ft_v3b/analysis.{txt,json}
 

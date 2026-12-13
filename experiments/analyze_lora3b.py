@@ -1,4 +1,4 @@
-"""LoRA 3B results (docs/PLAN_LORA_3B.md, section 5): the three metrics for 3B prompted, 14B
+"""LoRA 3B results (docs/plans/PLAN_LORA_3B.md, section 5): the three metrics for 3B prompted, 14B
 prompted and 3B fine-tuned, plus training GPU-hours.
 
     python experiments/analyze_lora3b.py

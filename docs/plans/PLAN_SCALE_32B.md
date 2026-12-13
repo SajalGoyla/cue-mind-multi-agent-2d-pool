@@ -1,6 +1,6 @@
 # Model-size ladder with Qwen2.5-32B (plan, branch `stat-plus`)
 
-Written before any 32B game. Follows `docs/PLAN_SHOT_TEST.md` and `docs/RESULTS_SCALE_14B.md`.
+Written before any 32B game. Follows `docs/plans/PLAN_SHOT_TEST.md` and `docs/RESULTS_SCALE_14B.md`.
 
 ## 1. Where things stand (3B)
 

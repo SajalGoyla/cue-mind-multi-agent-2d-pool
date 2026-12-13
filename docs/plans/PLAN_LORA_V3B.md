@@ -1,7 +1,7 @@
 # Teaching the LLM to use the simulator's numbers (LoRA, Qwen 2.5 3B, v3-B): plan
 
-Written before any training or game. Builds on [`RESULTS_LORA_3B.md`](RESULTS_LORA_3B.md) (v2
-fine-tuning, gate failed) and [`RESULTS_V3.md`](RESULTS_V3.md) (condition B: forecasts for everyone).
+Written before any training or game. Builds on [`RESULTS_LORA_3B.md`](../RESULTS_LORA_3B.md) (v2
+fine-tuning, gate failed) and [`RESULTS_V3.md`](../RESULTS_V3.md) (condition B: forecasts for everyone).
 
 ## 1. The problem, in one paragraph
 

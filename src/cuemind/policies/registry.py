@@ -22,8 +22,9 @@ from typing import Any
 from cuemind.candidates.pipeline import PrepConfig
 from cuemind.policies.rule_bot import RuleBot
 from cuemind.policies.search_bot import SearchBot
-from cuemind.policies.stat_plus import VARIANTS as STATPLUS_VARIANTS, StatPlus
 from cuemind.policies.simple_bots import GeometricBot
+from cuemind.policies.stat_plus import VARIANTS as STATPLUS_VARIANTS
+from cuemind.policies.stat_plus import StatPlus
 
 
 def make_llm_client(**kw: Any):
@@ -84,14 +85,14 @@ def _ma_test(**kw):
 _BUILDERS = {
     "stat": lambda **kw: SearchBot(),
     "b1": lambda **kw: GeometricBot(),
-    **{name: (lambda cfg, name: (lambda **kw: StatPlus(cfg, name=name)))(cfg, name)
+    **{name: (lambda cfg, name: (lambda **kw: StatPlus(cfg, name=name)))(cfg, name)  # noqa: B023 - bound by the outer call
        for name, cfg in STATPLUS_VARIANTS.items()},
     "rule": lambda **kw: RuleBot(),
     # Rule with its own simulation-free menu, for games against Stat (which needs forecasts)
     "rule_geo": lambda **kw: RuleBot(PrepConfig(menu="geometric", info="hints")),
     "sa": _sa,
     "ma": _ma,
-    "sa_test": _sa_test,  # shot-test tool (docs/PLAN_SHOT_TEST.md)
+    "sa_test": _sa_test,  # shot-test tool (docs/plans/PLAN_SHOT_TEST.md)
     "ma_test": _ma_test,
 }
 

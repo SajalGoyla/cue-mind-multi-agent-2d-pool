@@ -1,4 +1,4 @@
-# docs/PLAN_LORA_V3B.md, section 4B. SA, v3-B prompts (numbers shown), prompted base model.
+# docs/plans/PLAN_LORA_V3B.md, section 4B. SA, v3-B prompts (numbers shown), prompted base model.
 # Against Stat, both seat orders, seeds 9000-9059, zero playing noise; menu as in v2/v3-B.
 exp_id: ft_v3b_sa_prompted
 pairings:

@@ -1,4 +1,4 @@
-# Stat+ go/no-go, round 2 (docs/PLAN_STAT_PLUS.md step 1): round 1 failed (statp_rla 53%,
+# Stat+ go/no-go, round 2 (docs/plans/PLAN_STAT_PLUS.md step 1): round 1 failed (statp_rla 53%,
 # statp_r 50%). Same seeds and settings; a larger budget, and test strokes at the playing noise.
 exp_id: statplus_check2
 pairings:

@@ -1,6 +1,6 @@
 # Model-size check results: Qwen 2.5 14B vs 3B
 
-Plan and predictions, written before any 14B game: [`PLAN_SCALE_14B.md`](PLAN_SCALE_14B.md).
+Plan and predictions, written before any 14B game: [`plans/PLAN_SCALE_14B.md`](plans/PLAN_SCALE_14B.md).
 Data: `results/v2_scale14b/` (14B) and `results/v2_main/` (3B, zero-noise half). Numbers below come
 from `python experiments/analyze_scale14b.py`.
 

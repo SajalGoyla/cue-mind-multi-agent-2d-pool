@@ -8,12 +8,18 @@ version = "0.1.0"
 description = "Multi-agent LLM strategic decision-making for 2D pool (COMS E6998-007 project)"
 requires-python = ">=3.12,<3.14"
 readme = "README.md"
+license = "MIT"
+authors = [
+    {name = "Sajal Kumar Goyla"},
+    {name = "Shambhawi Bhure"},
+    {name = "Alimurtaza Mustafa Merchant"},
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-cuemind = ["llm/prompts/*.md"]
+cuemind = ["llm/prompts/*.md", "llm/prompts/*/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -24,3 +30,18 @@ markers = [
     "live: calls the real LLM API (skipped unless selected with -m live)",
 ]
 addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".venv", "results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E731",  # small lambdas in policy tables read better inline
+    "B905",  # zip() over lists built together; strict= adds nothing here
+]
+
+[tool.ruff.lint.per-file-ignores]
+"experiments/*.py" = ["E501"]  # analysis scripts write long Markdown table rows

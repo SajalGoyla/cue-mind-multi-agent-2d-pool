@@ -1,6 +1,6 @@
 # Role-specific fine-tuning (LoRA, Qwen 2.5 3B): results
 
-Plan and predictions, written before any training: [`PLAN_LORA_3B.md`](PLAN_LORA_3B.md).
+Plan and predictions, written before any training: [`plans/PLAN_LORA_3B.md`](plans/PLAN_LORA_3B.md).
 
 **Outcome: the gate failed, so no games were played.** The plan set one condition before any game:
 on 200 held-out positions, the fine-tuned single agent (SA-LoRA) had to pick Stat's exact shot in at

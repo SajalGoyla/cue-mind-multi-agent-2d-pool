@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the 32B model-size runs (docs/PLAN_SCALE_32B.md) on GCP (run locally from the repo root,
+# Launch the 32B model-size runs (docs/plans/PLAN_SCALE_32B.md) on GCP (run locally from the repo root,
 # branch main). Like gcp/launch.sh (the LoRA launcher) without the adapter upload; strips CR
 # line endings from the scripts it uploads, so it also works from a Windows checkout.
 #   PROJECT=<your-project> BUCKET=<your-bucket> bash gcp/launch_scale.sh

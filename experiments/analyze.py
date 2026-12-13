@@ -199,7 +199,7 @@ def shot_quality(exp: str) -> dict:
 
 def section_compare(md: list[str]) -> None:
     rows = []
-    for exp, ref, title, _ in CONDITIONS:
+    for exp, _ref, title, _ in CONDITIONS:
         for (noise, s), d in sorted(shot_quality(exp).items()):
             if d["n"]:
                 rows.append((title.split(":")[0], noise, s, d))

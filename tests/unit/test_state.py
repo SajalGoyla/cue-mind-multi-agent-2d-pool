@@ -1,7 +1,6 @@
 import math
 
-from cuemind.sim.state import (BALL_R, TableState, positions_from_system, rack_state, state_hash,
-                               to_system, validate)
+from cuemind.sim.state import BALL_R, TableState, positions_from_system, rack_state, state_hash, to_system, validate
 
 
 def test_rack_is_deterministic_per_seed():

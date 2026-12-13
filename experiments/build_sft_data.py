@@ -1,5 +1,5 @@
-"""Build the LoRA training sets and the held-out set from raw game logs (docs/PLAN_LORA_3B.md,
-docs/PLAN_LORA_V3B.md).
+"""Build the LoRA training sets and the held-out set from raw game logs (docs/plans/PLAN_LORA_3B.md,
+docs/plans/PLAN_LORA_V3B.md).
 
     python experiments/build_sft_data.py --zip results/raw_logs_v2.zip \
         --zip results/raw_logs_lora_datagen.zip --gate-seeds 20270-20299 --out data/sft
@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
     ap.add_argument("--teacher-labels", default=None,
-                    help="Stat+ label file (docs/PLAN_STAT_PLUS.md); default: Stat's choice")
+                    help="Stat+ label file (docs/plans/PLAN_STAT_PLUS.md); default: Stat's choice")
     a = ap.parse_args(argv)
     from cuemind.train.labels import set_teacher
     set_teacher(a.teacher_labels)

@@ -1,4 +1,4 @@
-# Model-size check (prediction in docs/PLAN_SCALE_14B.md): identical to v2_main (same code,
+# Model-size check (prediction in docs/plans/PLAN_SCALE_14B.md): identical to v2_main (same code,
 # frozen prompts-v2, menu, Stat, seeds, seat swap, common random numbers) except the LLM is
 # Qwen 2.5 14B Instruct instead of 3B, and only the primary condition (zero playing noise).
 # The Stat vs Stat control does not depend on the LLM and is reused from v2_main.

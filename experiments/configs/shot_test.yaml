@@ -1,4 +1,4 @@
-# Shot-test tool (docs/PLAN_SHOT_TEST.md): SA and MA shortlist shots, each shortlisted shot is
+# Shot-test tool (docs/plans/PLAN_SHOT_TEST.md): SA and MA shortlist shots, each shortlisted shot is
 # test-played once (scored like Stat+ "exact"), then SA / MA's coordinator chooses from the
 # results. Same budget (6 tests per decision) for both. statp_exact6 = the same test on Stat's
 # top 6 with no LLM. v3-B information (forecasts for everyone), test seeds, zero playing noise.

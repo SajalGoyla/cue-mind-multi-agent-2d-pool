@@ -1,4 +1,4 @@
-"""Training data for the LoRA adapters (docs/PLAN_LORA_3B.md): labels, prompt rebuilding, targets."""
+"""Training data for the LoRA adapters (docs/plans/PLAN_LORA_3B.md): labels, prompt rebuilding, targets."""
 
 import json
 import zipfile

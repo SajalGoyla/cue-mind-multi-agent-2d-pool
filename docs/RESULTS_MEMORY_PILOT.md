@@ -1,6 +1,6 @@
 # Game-memory pilot: results
 
-Plan, measures and decision rule, written before any pilot game: [`PLAN_MEMORY_PILOT.md`](PLAN_MEMORY_PILOT.md).
+Plan, measures and decision rule, written before any pilot game: [`plans/PLAN_MEMORY_PILOT.md`](plans/PLAN_MEMORY_PILOT.md).
 Numbers: `results/pilot_memory/analysis.txt` (`python experiments/analyze_memory_pilot.py`).
 
 **Outcome: game memory did not help, so by the decision rule it is reported as a negative result

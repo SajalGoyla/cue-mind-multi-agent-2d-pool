@@ -1,4 +1,4 @@
-# Game-memory pilot (docs/PLAN_MEMORY_PILOT.md). SA with game memory (every turn so far: shot, own reason, result).
+# Game-memory pilot (docs/plans/PLAN_MEMORY_PILOT.md). SA with game memory (every turn so far: shot, own reason, result).
 # Qwen 2.5 3B, v2 information (no forecasts), against Stat, both seats, practice seeds 30000-30019
 # (never used before), zero playing noise.
 exp_id: pilot_mem_sa_mem

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # HISTORICAL: ran the v2 LoRA run (docs/RESULTS_LORA_3B.md) at commit 60115fc as gcp/pipeline.sh;
 # its final stage called gcp/analysis.sh, now gcp/analysis_lora3b.sh. The current pipeline is gcp/pipeline.sh.
-# CueMind LoRA 3B pipeline (docs/PLAN_LORA_3B.md, section 8). Runs on the GCP VM as root, started
+# CueMind LoRA 3B pipeline (docs/plans/PLAN_LORA_3B.md, section 8). Runs on the GCP VM as root, started
 # by gcp/startup.sh on every boot. Resumable: each finished stage leaves a marker in $ROOT/state.
 # A smoke pass (tiny data, 2 training steps, 4 games) runs first, then the full run.
 # Progress: gs://<bucket>/progress.txt, gs://<bucket>/heartbeat.txt; final gs://<bucket>/STATUS

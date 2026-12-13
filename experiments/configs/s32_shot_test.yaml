@@ -1,4 +1,4 @@
-# Model-size ladder, 32B (docs/PLAN_SCALE_32B.md), experiment 1: the shot-test tool vs Stat.
+# Model-size ladder, 32B (docs/plans/PLAN_SCALE_32B.md), experiment 1: the shot-test tool vs Stat.
 # Same as shot_test.yaml (3B) except the model and 60 seeds instead of 30.
 exp_id: s32_shot_test
 pairings:

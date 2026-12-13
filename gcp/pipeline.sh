@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CueMind v3-B fine-tuning pipeline (docs/PLAN_LORA_V3B.md, section 8). Runs on the GCP VM as
+# CueMind v3-B fine-tuning pipeline (docs/plans/PLAN_LORA_V3B.md, section 8). Runs on the GCP VM as
 # root, started by gcp/startup.sh on every boot. Resumable: each finished stage leaves a marker in
 # $ROOT/state, training resumes from its last checkpoint and games already played are kept.
 # A smoke pass (tiny data, 2 training steps, 12 held-out positions, 1 seed per game cell) runs

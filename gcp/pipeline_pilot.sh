@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CueMind game-memory pilot (docs/PLAN_MEMORY_PILOT.md). Runs on the GCP VM as root, started by
+# CueMind game-memory pilot (docs/plans/PLAN_MEMORY_PILOT.md). Runs on the GCP VM as root, started by
 # gcp/startup.sh on every boot; resumable (stage markers in $ROOT/state; games already played are
 # kept). A 1-seed smoke check of both memory systems runs first. Progress: gs://<bucket>/progress.txt;
 # final gs://<bucket>/STATUS (PILOT_DONE or FAILED:<stage>), then the VM shuts itself down. The VM

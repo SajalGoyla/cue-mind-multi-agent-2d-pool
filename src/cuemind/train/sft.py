@@ -1,5 +1,5 @@
-"""Supervised fine-tuning examples, one set per adapter (docs/PLAN_LORA_3B.md, section 1;
-docs/PLAN_LORA_V3B.md for the v3-B prompts).
+"""Supervised fine-tuning examples, one set per adapter (docs/plans/PLAN_LORA_3B.md, section 1;
+docs/plans/PLAN_LORA_V3B.md for the v3-B prompts).
 
 Inputs are the exact prompts each agent sees in play (cuemind.llm.promptlib) at the given
 information level: "geometry" (v2: candidate lines without forecasts) or "forecasts" (v3-B: the

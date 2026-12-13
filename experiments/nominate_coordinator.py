@@ -1,4 +1,4 @@
-"""Coordinator training data from the trained specialists' real nominations (docs/PLAN_LORA_V3B.md).
+"""Coordinator training data from the trained specialists' real nominations (docs/plans/PLAN_LORA_V3B.md).
 
     python experiments/nominate_coordinator.py --positions data/sft_v3b/train_positions.jsonl \
         --roles cuemind-offense,cuemind-position,cuemind-risk --info forecasts \
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--info", default="forecasts")
     ap.add_argument("--out", required=True)
     ap.add_argument("--teacher-labels", default=None,
-                    help="Stat+ label file (docs/PLAN_STAT_PLUS.md); default: Stat's choice")
+                    help="Stat+ label file (docs/plans/PLAN_STAT_PLUS.md); default: Stat's choice")
     ap.add_argument("--max-examples", type=int, default=3000)
     ap.add_argument("--limit", type=int, default=0, help="use only the first N positions (smoke runs)")
     ap.add_argument("--workers", type=int, default=8)

@@ -1,4 +1,4 @@
-# docs/PLAN_LORA_V3B.md, section 4B. MA, v3-B prompts, prompted base model for every role.
+# docs/plans/PLAN_LORA_V3B.md, section 4B. MA, v3-B prompts, prompted base model for every role.
 # Against Stat, both seat orders, seeds 9000-9059, zero playing noise; menu as in v2/v3-B.
 exp_id: ft_v3b_ma_prompted
 pairings:

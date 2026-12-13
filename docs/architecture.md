@@ -1,6 +1,6 @@
-# Architecture (v2)
+# Architecture
 
-How CueMind v2 is put together and how one shot is decided. Design rationale: [`decisions.md`](decisions.md) (v2: D-029); plan: [`PLAN_V2.md`](PLAN_V2.md). The v1 architecture (positions benchmark, oracle, forecast menus for LLMs) is preserved under the tag `v1-positions-benchmark`.
+How CueMind v2 is put together and how one shot is decided. Design rationale: [`decisions.md`](decisions.md) (v2: D-029); plan: [`plans/PLAN_V2.md`](plans/PLAN_V2.md). The v1 architecture (positions benchmark, oracle, forecast menus for LLMs) is preserved under the tag `v1-positions-benchmark`.
 
 ## 1. One shot, end to end
 
@@ -75,7 +75,7 @@ A game is determined by (seed, policies, `PrepConfig`, playing noise), except fo
 
 ## 6. Tests
 
-`pytest -q`: state, simulation, noise, rules, candidates and ball in hand, robustness regressions, the v2 menu rule, LLM agents with fake clients (prompt fairness, no forecast numbers in LLM text, retries and fallbacks, unanimity shortcut, coordinator restricted to nominations), Ollama client (mocked), stats, game runner, tournaments, demo smoke test.
+`pytest -q` (`-m "not slow"` skips 4 slow tests): state, simulation, noise, rules, candidates and ball in hand, robustness regressions, the v2 menu rule, LLM agents with fake clients (prompt fairness, no forecast numbers in LLM text, retries and fallbacks, unanimity shortcut, coordinator restricted to nominations), Ollama client (mocked), stats, config checks, raw-log restore, game runner, tournaments, demo smoke test. CI: `.github/workflows/tests.yml`.
 
 ## 7. Added after v2
 
