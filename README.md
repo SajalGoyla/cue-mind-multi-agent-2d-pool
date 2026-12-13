@@ -1,5 +1,7 @@
 # CueMind: Multi-Agent LLM Strategic Decision-Making for 2D Pool
 
+[![tests](https://github.com/SajalGoyla/cue-mind-multi-agent-2d-pool/actions/workflows/tests.yml/badge.svg)](https://github.com/SajalGoyla/cue-mind-multi-agent-2d-pool/actions/workflows/tests.yml)
+
 Course project for **COMS E6998-007: Introduction to LLM Based Generative AI Systems** (Columbia University, Fall 2026).
 
 **Team:** Sajal Kumar Goyla · Shambhawi Bhure · Alimurtaza Mustafa Merchant
@@ -341,7 +343,7 @@ The 3B runs used one laptop RTX 4060 and the 32B runs one cloud L4, so compare S
 ## Tests
 
 ```bash
-pytest -q --timeout=400        # all 96 tests: about 7 minutes on a laptop CPU
+pytest -q --timeout=400        # all 148 tests: about 7 minutes on a laptop CPU
 pytest -q tests/unit           # unit tests only
 pytest -q tests/smoke          # the demo alone
 ```
