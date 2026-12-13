@@ -18,7 +18,7 @@ Win rate against **Stat**, our simulation-based reference player (no LLM). 50% m
 
 ![Main result: win rate against the simulation player](results/figures/slides_main_result.png)
 
-- **Teams don't win more.** Across 12 paired comparisons (model sizes, noise levels, opponents), the team was never significantly better than one agent, at 3.5-3.7× the LLM calls.
+- **Teams don't win more.** Across 13 paired comparisons (model sizes, noise levels, opponents), the team was never significantly better than one agent, at 3.5-3.7× the LLM calls.
 - **Best performance:** a single 32B agent that can test shots in the simulator wins **62.5% [54, 71]**, +28 points over the same model without the tool (p < 0.001). A bot without an LLM that runs the same tests does about as well (60%).
 - **Best value:** a LoRA fine-tuned 3B single agent plays level with Stat (**54.2% [45, 63]**, +20 points, p = 0.017), 20 points above the prompted 32B model.
 - **No significant gain** from game memory or from a bigger model alone.
@@ -27,12 +27,12 @@ Win rate against **Stat**, our simulation-based reference player (no LLM). 50% m
 
 | Question (from the proposal) | Answer | Evidence |
 |---|---|---|
-| **RQ1.** With the same shots and information, does a team of specialists win more games than one LLM? | **No.** 12 paired comparisons, none significant (team minus single from −9.2 to +11.7 points). This matches Smit et al. (2024). | Figure below; [`results/headline.md`](results/headline.md) |
+| **RQ1.** With the same shots and information, does a team of specialists win more games than one LLM? | **No.** 13 paired comparisons (all listed in the report, Table 3), none significant (team minus single from −9.2 to +11.7 points). This matches Smit et al. (2024). | Figure below; [`results/headline.md`](results/headline.md) |
 | **RQ2.** When does the team help most, and is it worth the extra cost? | It picked slightly better shots in every kind of situation, but won no significantly more games, at 3.5-3.7× the calls and tokens and 6-8× the time. | [Performance](#performance); [`docs/RESULTS_LORA_V3B.md`](docs/RESULTS_LORA_V3B.md) |
 | **RQ3.** How do access to simulation and execution noise change the results? | Information decides. Without the simulator's numbers both agents play worse (25.0% vs 34.2%). Fine-tuning helps only when the numbers are shown (best-shot picks 26% → 83%). A shot-test tool helps when the model follows its results (32B: +28 points; 3B: +13, not significant). With low execution noise, luck matters more: the 3B single agent rises from 36.7% to 48.3%, and the team is still not better (+5.0, p = 0.39). | Figures below; [`docs/RESULTS_SCALE_32B.md`](docs/RESULTS_SCALE_32B.md), [`docs/RESULTS_V3.md`](docs/RESULTS_V3.md) |
 
 <table><tr>
-<td width="52%"><img src="results/figures/slides_team_vs_single.png" alt="Team minus single agent across 12 comparisons"><br><sub><b>RQ1.</b> Team minus single agent, win-rate points with 95% intervals.</sub></td>
+<td width="52%"><img src="results/figures/slides_team_vs_single.png" alt="Team minus single agent in 12 of the 13 comparisons"><br><sub><b>RQ1.</b> Team minus single agent, win-rate points with 95% intervals (12 of the 13 comparisons; the report lists all 13).</sub></td>
 <td width="48%"><img src="results/figures/slides_best_shot_picks.png" alt="Best-shot picks with and without simulator numbers"><br><sub><b>RQ3.</b> How often the 3B single agent picks the best shot on 398 positions it never trained on.</sub></td>
 </tr></table>
 
