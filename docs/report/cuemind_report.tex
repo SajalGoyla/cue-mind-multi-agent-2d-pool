@@ -1,618 +1,317 @@
-% CueMind -- final report, COMS E6998-007, Fall 2026.
-% Build:  pdflatex cuemind_report && pdflatex cuemind_report
-% Figure: python experiments/make_report_figures.py  (writes fig_report.pdf)
-% The main report is pages 1-2 exactly; everything after \appendixpart is appendix.
-\documentclass[9pt,letterpaper,twocolumn]{extarticle}  % extsizes: a real 9pt body
+\documentclass[sigconf,nonacm]{acmart}
 
-\usepackage[letterpaper,top=0.46in,bottom=0.46in,left=0.50in,right=0.50in,columnsep=0.20in]{geometry}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}   % scalable Type 1 (microtype expansion needs it)
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage[font=footnotesize,labelfont=bf,skip=2pt]{caption}
-\usepackage[hidelinks]{hyperref}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{xspace}
 
-\definecolor{SA}{HTML}{257DE0}
-\definecolor{MA}{HTML}{F47230}
+\newcommand{\SA}{SA\xspace}
+\newcommand{\MA}{Team\xspace}
+\newcommand{\SP}{SP\xspace}
+\newcommand{\pp}{\,pts}
 
-% --- compact sectioning (titlesec is unavailable in BasicTeX) -----------------
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}%
-  {-1.2ex \@plus -0.3ex \@minus -0.2ex}{0.4ex \@plus 0.1ex}%
-  {\normalfont\large\bfseries}}
-\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
-  {0.7ex \@plus 0.2ex}{-0.5em}{\normalfont\normalsize\bfseries}}
-\makeatother
-\setlength{\parskip}{0pt}
-\setlength{\textfloatsep}{4pt plus 2pt minus 2pt}
-\setlength{\floatsep}{4pt plus 2pt minus 2pt}
-\setlength{\intextsep}{4pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{2pt}
-\setlength{\belowcaptionskip}{0pt}
-\renewcommand{\arraystretch}{1.04}
-\newcommand{\appendixpart}{\clearpage\appendix\setcounter{section}{0}%
-  \renewcommand{\thesection}{\Alph{section}}}
-\newcommand{\ci}[2]{\,[{#1},\,{#2}]}
-\makeatletter   % compact References heading
-\renewenvironment{thebibliography}[1]{%
-  \paragraph*{References}\list{\@biblabel{\@arabic\c@enumiv}}%
-    {\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth
-     \advance\leftmargin\labelsep \@openbib@code
-     \usecounter{enumiv}\let\p@enumiv\@empty \renewcommand\theenumiv{\@arabic\c@enumiv}}%
-  \sloppy\clubpenalty4000\@clubpenalty\clubpenalty\widowpenalty4000\sfcode`\.\@m}%
-  {\def\@noitemerr{\@latex@warning{Empty bibliography}}\endlist}
-\makeatother
-
-\title{\vspace{-3.0em}\textbf{CueMind: Does a Team of LLM Agents Decide Better Than One?}\\[1pt]
-\large A Controlled Study of Five Techniques in Simulated Eight-Ball Pool\vspace{-0.4em}}
-\author{\normalsize Sajal Kumar Goyla \quad Shambhawi Bhure \quad Alimurtaza Mustafa Merchant\\[1pt]
-\normalsize Columbia University \quad\textbullet\quad COMS E6998-007, Introduction to LLM Based Generative AI Systems\vspace{-1.3em}}
-\date{}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
 
 \begin{document}
-\maketitle
+
+\title{CueMind: Does a Team of LLM Agents Make Better Decisions Than One?}
+
+
+\author{Sajal Kumar Goyla}
+\email{sg4607@columbia.edu}
+\affiliation{\institution{Columbia University}\city{New York}\state{NY}\country{USA}}
+\author{Shambhawi Bhure}
+\email{sb5185@columbia.edu}
+\affiliation{\institution{Columbia University}\city{New York}\state{NY}\country{USA}}
+\author{Alimurtaza Mustafa Merchant}
+\email{amm2640@columbia.edu}
+\affiliation{\institution{Columbia University}\city{New York}\state{NY}\country{USA}}
+
+\renewcommand{\shortauthors}{Goyla, Bhure and Merchant}
 
 \begin{abstract}
-\noindent\small
-Multi-agent LLM systems are widely assumed to decide better than a single agent given the same
-tools. We test that where the answer is unambiguous: eight-ball pool in a physics simulator, where
-every game ends in a win or a loss. Code enumerates and simulates legal shots and the LLM only
-picks one, so systems differ \emph{only} in which shot they choose. Against a fixed
-simulation-based reference player we add one technique at a time --- forecasts in the prompt, game
-memory, a larger model, LoRA fine-tuning, a shot-test tool --- to both a single agent and a
-four-agent team, over 4{,}112 paired-seed games. The team never won significantly more in any of
-four settings, at $3.7\times$ the calls. What helped was better
-information and teaching the model to use it: fine-tuning a 3B model lifts it
-$+20$ points\ci{+8}{+32}, level with the reference player, and a 32B model with a shot-test tool
-reaches 62.5\%\ci{54}{71} --- about what a no-LLM bot with the same tests achieves.
+LLM agent systems increasingly split one decision across specialized agents, yet whether a team beats a single agent with the same information is rarely measured against a clean outcome. We introduce \emph{CueMind}, a reproducible testbed in which LLM agents play full games of eight-ball pool in a physics simulator. Code does the physics: a shot generator turns every table into a menu of up to 15 candidate shots, each forecast by simulation. The LLM makes the choice. We compare a single agent with a four-agent team (offense, position and risk specialists plus a coordinator, orchestrated in LangGraph) under identical information, across three experiments with Qwen2.5 models from 3B to 32B parameters, each played against a non-LLM simulation player that maximizes expected value: prompting only, LoRA fine-tuning on the simulation player's choices, and a shot-test tool that lets agents test-play their nominated shots before deciding. Across 2,624 games and 17,703 LLM decisions, the team never won significantly more games than the single agent in 13 paired comparisons, while costing 3.5--3.7$\times$ the LLM calls. Information, and the ability to use it, made the difference. Fine-tuning raised the 3B single agent's agreement with the simulation player from 26\% to 83\% and its win rate from 34.2\% to 54.2\%, level with the simulation player. With the shot-test tool, the 32B single agent won 62.5\% of its games, beating the simulation player. Error analysis shows why: untrained models pick the right ball and pocket but the wrong speed or spin, and they read the simulator's numbers correctly but weigh them badly. Adding agents does not fix that; training and tools do.
 \end{abstract}
 
+\keywords{LLM agents, multi-agent systems, tool use, fine-tuning, LoRA, game playing, billiards}
+
+\maketitle
+
+%======================================================================
 \section{Introduction}
 
-A common design pattern for LLM agents is to split a hard decision across specialists and let a
-coordinator combine their views. It is intuitive but rarely tested against a well-matched single
-agent on a task with an objective outcome. \textbf{CueMind} asks: \emph{when an LLM makes decisions
-with long-term consequences, does splitting each across specialised agents beat one agent given
-the same tools?}
+Multi-agent LLM systems divide work among roles such as planner, critic and domain expert~\cite{wu2023autogen,hong2024metagpt,li2023camel}, and multi-agent debate has been reported to improve reasoning~\cite{du2024debate,liang2024divergent}. Controlled comparisons are less encouraging: when a single agent receives the same compute, debate often fails to beat it~\cite{smit2024mad}, and simple sampling and voting scales well on its own~\cite{li2024moreagents,wang2023selfconsistency}. The question matters most for \emph{sequential} decisions with long-term consequences, where a wrong choice compounds. Yet most agent benchmarks have no single right answer per step and no clean outcome per episode, so it is hard to tell whether a better organization of agents actually produced better decisions.
 
-Eight-ball pool is a good testbed: each shot trades an immediate reward against position and the
-risk of handing over the table --- the structure of agentic planning --- and the game ends in a win
-or a loss, so there is no judge and no rubric. Following PoolBench and
-CueTip~\cite{poolbench,cuetip} we never ask the model for numbers: code enumerates and simulates
-feasible shots and the LLM picks one by identifier, so illegal actions are impossible by
-construction. The study is a ladder: we fix a \emph{floor} (a no-LLM geometric rule) and a \emph{bar} (a no-LLM
-simulation-based player, ``Stat''), then add one technique at a time to a single agent (SA) and a
-team (MA).
+Eight-ball pool provides all three ingredients. Every game ends in a win or a loss. A physics simulator can score every option. And every shot changes what is possible on the next one, so position play and safety trade off against immediate gain. Pool also has a known pitfall: LLMs cannot do its numerical control. When six LLMs output aim angle and cue speed directly, they potted no balls in 300 shots~\cite{patra2026poolbench}, and the closest LLM pool system wraps the model in an optimizer that runs hundreds of simulations per shot~\cite{memery2025cuetip}. We therefore separate the two: \textbf{code computes, the LLM judges.} A shot generator enumerates and simulates candidate shots; the agents choose which one to play.
 
-\paragraph{Research questions (from the proposal).} \textbf{RQ1} Given identical candidates and
-information, do specialised agents win more games than a single LLM? \textbf{RQ2} Does any benefit
-justify the extra inference cost? \textbf{RQ3} How do simulation-tool access and execution noise
-affect the result?
+We ask three research questions:
+\begin{itemize}
+  \item \textbf{RQ1.} Does a team of specialist agents decide better than one agent with the same information, and is it worth the extra cost?
+  \item \textbf{RQ2.} Does fine-tuning on an expert's choices help, and does it help the single agent and the team alike?
+  \item \textbf{RQ3.} Does a simulation tool that test-plays nominated shots let LLM agents beat a simulation-based expert?
+\end{itemize}
 
-\paragraph{Contributions.} (i) A \emph{fairness contract} --- identical menus, information, random
-streams and fallbacks, enforced in code and tests --- that makes an SA/MA comparison interpretable.
-(ii) A ladder of five independent interventions, each a paired tournament, yielding a clear
-negative result for the multi-agent pattern and a positive one for information and training.
-(iii) A reproducible harness: 4{,}112 logged games with per-decision traces, plans with numbered
-predictions written before each run, and a live demo.
+\noindent\textbf{Contributions.}
+\begin{enumerate}
+  \item \textbf{CueMind}, an open, fully reproducible testbed: an eight-ball engine on pooltool~\cite{kiefl2024pooltool} with called shots, fouls and ball in hand; a shot generator that turns any table into a menu of simulated shots; an expected-value \emph{simulation player} (\SP) as a strong non-LLM opponent; and a paired tournament protocol in which every system plays the same 120 games.
+  \item \textbf{A controlled team-versus-single comparison} at matched information across four model sizes (3B--32B), three information regimes, prompting, fine-tuning and tool use, with costs measured per decision.
+  \item \textbf{A role-decomposed fine-tuning recipe}: the expert's objective is split exactly into offense, position and risk terms, one LoRA adapter is trained per role, and the coordinator is trained on its trained teammates' \emph{real} nominations.
+  \item \textbf{A shot-test tool} with a fixed budget shared fairly between the single agent and the team.
+  \item \textbf{An error analysis} of LLM decision-making that isolates four failure modes (wrong stroke for the right pot, accurate reading but poor weighting, aggregation loss in the team, list-order bias), and a \emph{divergence analysis} that turns paired games into controlled experiments on single decisions.
+\end{enumerate}
 
+\noindent\textbf{Headline findings.} The team never won significantly more games than the single agent (Fig. 2). Untrained, it won 38.3\% against the single agent's 34.2\% at 3B and 41.7\% against 34.2\% at 32B. Once the agents were fine-tuned or had the tool, it fell behind: 45.0\% against 54.2\% after fine-tuning, and 54.2\% against 62.5\% with the tool. What moved win rates was information and the ability to use it. Fine-tuning raised the 3B single agent from 34.2\% to 54.2\%, level with the simulation player. The shot-test tool raised the 32B single agent from 34.2\% to 62.5\%, the only system to win clearly more than half its games against the simulation player.
+
+%======================================================================
 \section{Related Work}
 
-Archibald et al.~\cite{archibald} established pool as a benchmark for decisions under execution
-uncertainty, searching over physically parameterised shots with a hand-built value function. We
-keep their framing --- value a shot by simulating it --- but replace the search agent with a
-language model; physics comes from \texttt{pooltool}~\cite{pooltool}. Two LLM studies bracket our
-design: PoolBench~\cite{poolbench} asks an LLM for raw aim angles and reports near-zero potting, so
-the bottleneck is numerical, not strategic, while CueTip~\cite{cuetip} lets a physics-aware policy
-decide and the LLM explain, its LLM-chosen play winning only 26--32\% --- close to our prompted
-agents' 25--34\%. Neither varies \emph{what the model is told}, the axis our results say matters
-most.
+\textbf{Computational pool.} Computer pool tournaments established billiards as a testbed for planning under execution noise~\cite{archibald2010computational}. Winning programs such as CueCard generate candidate shots, simulate each many times under noise and search a shallow tree~\cite{archibald2009cuecard}. Our simulation player follows this recipe with a one-shot expected-value objective; it is the opponent every LLM system must beat.
 
-Debate and role specialisation~\cite{debate} report gains over single-agent prompting, but Smit et
-al.~\cite{mad} find much of that advantage disappears once the single-agent baseline is well
-prompted and compute is matched. We strengthen that critique on a task with a ground-truth outcome
-and extend it from debate to \emph{role} decomposition, holding domain knowledge constant: the
-single agent's prompt contains the union of all three specialists' strategy blocks, verified by a
-test, so the team cannot win by being told more. Tool-augmented agents~\cite{react,toolformer} are
-usually judged on whether a tool is \emph{called}; ours fires on a fixed schedule, isolating the
-harder question of whether its output is \emph{used}. Where it is not, LoRA~\cite{lora} repairs it
-far more cheaply than a larger model, and our negative memory result instantiates the known decay
-of long-context recall~\cite{lostmiddle}. Appendix~\ref{ap:rw} compares these critically.
+\textbf{LLMs in pool.} PoolBench~\cite{patra2026poolbench} asks LLMs for continuous cue parameters and finds that single-pass LLMs cannot translate a table description into a successful stroke. CueTip~\cite{memery2025cuetip} pairs pooltool with an LLM as an explainable coaching assistant, delegating shot choice to optimization and a learned surrogate. Both treat the LLM as the controller or the explainer. CueMind isolates the part LLMs are plausibly good at, which is judgement among pre-computed options, and asks how agent organization, training and tools change that judgement.
+
+\textbf{Multi-agent LLM systems.} Role-based frameworks~\cite{wu2023autogen,hong2024metagpt,li2023camel} and debate~\cite{du2024debate,liang2024divergent} motivate specialist teams. Smit et al.~\cite{smit2024mad} show that, at equal compute, debate rarely beats strong single-agent baselines such as self-consistency~\cite{wang2023selfconsistency}. Kapoor et al.~\cite{kapoor2024agents} argue that agent evaluations must report cost alongside accuracy. We adopt both lessons: every team result is paired with a single agent that sees the same information, and calls, tokens and latency are reported per decision.
+
+\textbf{Tools and fine-tuning.} Tool-augmented LLMs interleave reasoning with external actions~\cite{yao2023react,schick2023toolformer}. Our tool is a simulator call on agent-nominated shots, with a fixed budget so that the single agent and the team can be compared fairly. For training we use LoRA~\cite{hu2022lora} to distill a non-LLM expert's choices into a small open model~\cite{qwen2024qwen25}. Known LLM selection pathologies, such as sensitivity to option order~\cite{zheng2024selectors} and shortcut learning~\cite{geirhos2020shortcut}, appear in our analysis and are measured directly.
+
+%======================================================================
+\section{The CueMind Testbed}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_report.pdf}
-\caption{\textbf{(a)} Win rate against Stat (50\% = level with it), 95\% Wilson intervals; 120 games
-per system, seeds 9000--9059 in both seat orders, zero execution noise (60 for the starred rows of
-Table~\ref{tab:main}). \textbf{(b)} Effect of each technique, paired by seed, 95\% bootstrap
-intervals; below the rule, the research question itself. Every team interval includes zero.}
-\label{fig:main}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=black!60, rounded corners=2pt, align=center, inner sep=4pt, fill=white},
+  hl/.style={box, fill=blue!6, minimum width=62mm},
+  tm/.style={box, fill=orange!10, minimum width=62mm},
+  tl/.style={box, fill=green!8, minimum width=62mm},
+  arr/.style={-{Stealth[length=5pt]}, thick, black!70}]
+\node[box] (tab) at (0,0) {\textbf{Table state}\\ positions, groups,\\ shooter, ball in hand};
+\node[box] (gen) at (4.6,0) {\textbf{Shot generator} (pooltool)\\ direct pots $\times$ 3 speeds $\times$ 3 spins\\ + safeties; each simulated 3$\times$\\ with small stroke errors};
+\node[box] (menu) at (10.0,0) {\textbf{Menu}: $\le$15 shots, shuffled\\ one line per shot: pot, scratch\\ and foul chance, cue end,\\ next-shot ease, opponent's chance};
+\node[tm] (ma) at (17.0,0) {\textbf{Team} (LangGraph): offense $\parallel$ position $\parallel$ risk\\ each nominate their top 3 shots;\\ unanimous \#1 is played, else a coordinator\\ picks one of the nominated shots};
+\node[hl, above=2.5mm of ma] (sa) {\textbf{Single agent}: one call, all three strategy\\ blocks in one prompt $\rightarrow$ shot id + reason};
+\node[tl, below=2.5mm of ma] (tool) {\textbf{+ Shot-test tool}: shortlist 6 shots $\rightarrow$ each\\ test-played once $\rightarrow$ LLM weighs results, picks};
+\node[box] (sp) at (10.0,-2.75) {\textbf{Simulation player (SP)}\\ argmax of expected value\\ over the same menu};
+\node[box] (exe) at (4.6,-4.1) {\textbf{pooltool executes the shot}\\ rules judge: called shot, fouls,\\ ball in hand; next turn};
+\begin{scope}[on background layer]
+\node[draw=black!40, dashed, rounded corners=3pt, fit=(sa)(ma)(tool), inner sep=4pt,
+      label={[font=\footnotesize]above:LLM decision makers (one per experiment arm)}] (llm) {};
+\end{scope}
+\draw[arr] (tab) -- (gen);
+\draw[arr] (gen) -- (menu);
+\draw[arr] (menu.east) -- (llm.west);
+\draw[arr] (menu) -- (sp);
+\draw[arr] (llm.south) |- ([yshift=-2mm]exe.east);
+\draw[arr] (sp.south) |- ([yshift=2mm]exe.east);
+\draw[arr] (exe.west) -| (tab.south);
+\end{tikzpicture}}
+\caption{One turn in CueMind. Code does all physics; the LLM only chooses among simulated options. The single agent, the team and the simulation player read the same menu.}
+\label{fig:arch}
 \end{figure*}
 
-\section{Method}
+\subsection{Game engine}
+pooltool~\cite{kiefl2024pooltool} simulates ball physics; we implement our own called-shot eight-ball rules on top of its event stream. Every shot after the break must name a ball and pocket. A foul (scratch, no contact, wrong first contact, or no cushion after contact) gives the opponent ball in hand. The turn continues only if the called ball drops in the called pocket. Pocketing the eight legally after clearing one's group wins; pocketing it early, in the wrong pocket or with a foul loses. The rack, the break stroke and every random draw are derived from a per-game seed, and the ball dictionary is kept in a fixed order, because pooltool's physics loop is order-sensitive. As a result, a seed, a pair of policies and the execution-noise setting determine a game exactly. LLM responses are seeded and cached by a hash of the exact request text, so every game replays bit for bit.
 
-\paragraph{Environment and the shared menu.} We implement called-shot eight-ball on a 7-foot table
-over \texttt{pooltool}, judging legality from its event log; the break and ball-in-hand placement
-are shared, deterministic, non-LLM procedures, so the comparison isolates shot selection. Before
-every decision, code builds the menu that \emph{all} players see: every feasible direct pot
-(ghost-ball construction, cut $\le 80^\circ$, clear cue and pocket paths) crossed with three cue
-speeds (1.5, 2.5, 4.0\,m/s) and three tip offsets (draw $-0.3R$, stun, follow $+0.3R$), plus legal
-safeties. Each variant is forecast with three noisy simulations, and at most 15 survive --- the
-best variant of every legal ball first, then the best remaining --- shuffled per decision so list
-order carries no information (Appendix~\ref{ap:method}).
+\subsection{Shot menu}
+For each legal object ball and pocket with a viable direct path (cut angle up to $80^\circ$, occlusion-checked), the generator aims by ghost-ball geometry and creates nine variants: speed $V_0 \in \{1.5, 2.5, 4.0\}$\,m/s $\times$ spin $b \in \{-0.3, 0, +0.3\}$ (draw, stun, follow). It adds safeties (contact shots at cut $0^\circ, \pm 35^\circ$, soft or medium, kept only if legal). Each variant is simulated three times with small Gaussian stroke errors (aim $\sigma{=}0.25^\circ$, speed 3\%, tip offset $0.01R$), giving a forecast: pot, scratch and foul probabilities, probability of keeping the turn, where the cue ball ends, the ease of the best next pot from there, and the opponent's chance if the turn passes. The menu keeps the best variant per legal ball, then the best remaining ones, for at most 12 pots and 3 safeties. It is shuffled per decision and rendered as one line per shot in diamonds and named table zones. A logged example: \emph{``Pot 4 into the top-right corner, soft speed, stun; cut 31 deg, hard geometry. Over 3 realistic strokes: pots 100\%, scratch 0\%, foul 0\%; cue ends (0.7, 7.6) near the top rail; next shot if I continue: moderate (0.70); opponent's chance if turn passes: none (0.00).''}
 
-\paragraph{Players.} \textbf{Rule} (the floor) sees geometry and simulation-free physics hints only.
-\textbf{Stat} (the bar) scores each option from its forecasts with a transparent objective,
-$\mathrm{EV} = p_{\text{pot}}(1 + 0.5\,e_{\text{next}}) - 1.5\,p_{\text{scratch}} -
-1.0\,(p_{\text{foul}} - p_{\text{scratch}}) - 0.6\,(1 - p_{\text{keep}})\,t_{\text{opp}}$, and plays
-the argmax; a \textbf{test bot} that tests six shots exactly is the no-LLM control for the
-tool-using agents. \textbf{SA} is one LLM call over the menu; \textbf{MA} is a LangGraph team whose
-offense, position and risk specialists each nominate three shots, with a coordinator picking from
-the union when they disagree.
+\subsection{The simulation player}
+\SP is a transparent non-LLM expert that reads the same forecasts and plays the shot that maximizes
+\begin{equation}
+\mathrm{EV} = p_{\mathrm{pot}}(1 + 0.5\,e_{\mathrm{next}}) - 1.5\,p_{\mathrm{scr}} - 1.0\,(p_{\mathrm{foul}} - p_{\mathrm{scr}}) - 0.6\,(1 - p_{\mathrm{keep}})\,t_{\mathrm{opp}},
+\label{eq:ev}
+\end{equation}
+where $e_{\mathrm{next}}$ is next-shot ease and $t_{\mathrm{opp}}$ the opponent's threat. \SP is the opponent in every main experiment, so a 50\% win rate means playing as well as the expert. Because it reads exactly the numbers the agents read, any gap between an LLM and \SP is a gap in judgement, not in information.
 
-\paragraph{The five techniques.} Each is applied to \emph{both} SA and MA, changing nothing else.
-\textbf{(1) Forecasts in the prompt}: each option carries the statistics Stat decides on.
-\textbf{(2) Game memory}: the running game log, or a fifth ``analyst'' agent that summarises it.
-\textbf{(3) Model size}: Qwen~2.5 3B\,$\to$\,14B\,$\to$\,32B~\cite{qwen}, prompts unchanged.
-\textbf{(4) LoRA}: rank 16, 1 epoch, 4{,}000 examples per adapter, answer-only loss, trained to
-reproduce Stat's choice; for MA, one adapter per role with the coordinator trained on the
-\emph{trained} specialists' real nominations. \textbf{(5) Shot-test tool}: six exact simulator
-tests per decision --- SA-test shortlists, tests, then chooses (2 calls); MA-test fills the same
-budget from the specialists' nominations (4 calls).
+\subsection{LLM decision makers}
+\textbf{Single agent (\SA).} One call receives the rules, all three strategy blocks (offense, position, risk) and the menu, and returns a JSON object with a shot id and a rationale. Output is schema-constrained; an invalid id triggers one corrective retry, then a deterministic fallback, which was rarely needed (at most 0.5\% of decisions).
 
-\paragraph{Fairness contract.} For any SA/MA comparison we hold fixed, and assert in code: the
-candidate list and its hash; the information level; the execution-noise draws (common random
-numbers); the model, temperature and output schema; the domain knowledge in the prompts; and the
-fallback rule for an invalid answer. Prompts were frozen on development seeds beforehand.
+\textbf{Team.} A LangGraph~\cite{langgraph} graph runs three specialists concurrently. Each sees the rules, \emph{only its own} strategy block and the full menu, and nominates its top three shots with a one-line reason each. \emph{Offense} weighs the pot chance, \emph{position} weighs what the shot leaves, and \emph{risk} weighs fouls, scratches and the opponent's chances. If all three rank the same shot first, it is played without a further call. Otherwise a coordinator, which sees all strategy blocks, the menu and every nomination with its reason, chooses one of the nominated shots. The single agent's prompt contains every strategy block, so the team never knows anything the single agent does not (enforced by a test). In development, the specialist named \emph{safety} put a safety shot first in 91\% of decisions; reframing it as a \emph{risk} specialist that prefers low-risk pots brought this down to 51\%. We froze the prompts after two such tuning rounds on development seeds.
 
-\section{Experimental Setup}
+\textbf{Shot-test tool.} In \SA-test, one call shortlists six shots, each is test-played once in the simulator on a copy of the table, and a second call chooses among the tested shots (2 calls). In \MA-test, the specialists nominate as above, up to six shots from the union of their nominations are tested (round-robin by rank), and the coordinator chooses (4 calls, no unanimity shortcut). Each test returns one line in the form \emph{``called ball potted; you keep the turn; your next pot is makeable; cue ends \ldots; test value $v$''}. The test value scores the test outcome with \SP's objective, augmented with a lookahead that test-shoots the next position and with situation-dependent weights, and pools it with the shot's three menu forecasts. The LLM decides which shots are tested and how to weigh the results; the budget is identical for both systems.
 
-Every system plays Stat on seeds 9000--9059 in both seat orders (120 games each). Seeds fix the
-rack, the break and the simulator's random streams, so paired systems meet identical tables and
-stroke errors, removing luck from the \emph{difference} between them. Headline runs use zero
-execution noise, where decisions rather than strokes decide games (Appendix~\ref{ap:full} reports
-low-noise runs). Win rates carry 95\% Wilson intervals; effects are paired by seed (0, 1 or 2 wins
-each) and given in win-rate points with a 95\% bootstrap interval (10{,}000 resamples) and a sign
-test. Because win rates are noisy we also score
-decisions on 398 held-out positions using \emph{EV regret}: Stat's best shot's value minus the
-chosen shot's, where a random pick loses about 0.58. The 3B systems run locally; 14B, 32B and all
-fine-tuning ran on single-L4 GCP VMs (Appendix~\ref{ap:cost}).
+\subsection{Evaluation protocol}
+Every system plays 60 game setups (seeds 9000--9059), each twice with seats swapped: 120 games against \SP. Execution is deterministic in the main runs: every stroke, including the tool's test strokes, is played exactly as chosen, so differences between systems come from decisions alone. A low-noise replication is reported in \S\ref{sec:robust}. Systems are compared on the same games. We report Wilson 95\% intervals~\cite{wilson1927} for win rates, paired bootstrap intervals (10,000 resamples) on per-setup win differences, and sign tests. Decision quality is measured separately on 398 held-out positions (seeds 20270--20299, never trained on): how often a system picks \SP's best shot, and its \emph{EV regret}, the EV of \SP's best shot minus the EV of the chosen shot (a random pick loses 0.58). Cost is reported as LLM calls, tokens and seconds per decision.
 
+\textbf{Models and infrastructure.} Qwen2.5-Instruct~\cite{qwen2024qwen25} at 3B, 7B, 14B and 32B parameters (Q4\_K\_M) served by Ollama~\cite{ollama} with schema-constrained decoding, temperature 0.7 and per-sample seeds. The 3B runs used a laptop RTX 4060 (8\,GB). The 14B and 32B runs and all training used a single NVIDIA L4 on Google Cloud. All prompts, configurations and raw shot logs are in the repository; most experiments had a written plan with predictions before they ran.
+
+%======================================================================
 \section{Results}
 
-\paragraph{The ladder (Fig.~\ref{fig:main}a).} Without forecasts the 3B agents win 25\% of games.
-Forecasts lift the single agent to 34.2\%\ci{26}{43}; a 32B model with the same prompt reaches the
-same 34.2\%; fine-tuning the 3B model reaches 54.2\%\ci{45}{63}; the 32B model with the shot-test
-tool reaches 62.5\%\ci{54}{71}. Only the last has an interval entirely above 50\%, and the
-fine-tuned 3B agent plays level with Stat using one call to a small model, beating the prompted
-32B by 20 points\ci{+9}{+31}. The two are not distinguishable ($+8$\ci{-3}{+20}), so neither is
-proven better.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/main_results.pdf}
+\caption{Win rate against the simulation player, same 120 games for every bar (95\% Wilson intervals). The team leads only while agents are untrained; fine-tuning and the tool help the single agent more. The dotted line is a no-LLM program that tests the expert's top six shots.}
+\label{fig:main}
+\end{figure}
 
-\paragraph{What each technique was worth (Fig.~\ref{fig:main}b).} Only two interventions moved win
-rate significantly, and both act on the single agent: LoRA ($+20$\ci{+8}{+32}) and the shot-test
-tool at 32B ($+28$\ci{+18}{+39}). Forecasts improved \emph{decisions} clearly but wins only
-suggestively ($+9$\ci{-2}{+20}). Model size alone did nothing ($0$\ci{-13}{+13}); a 14B check moved
-both systems about $+10$ points, also not significant (Appendix~\ref{ap:size}). Game memory did not
-help: the raw log made the single agent's decisions significantly \emph{worse} (EV regret
-$+0.089$\ci{+0.006}{+0.172}, $+0.299$ late in the game), and an analyst agent softened this without
-reversing it (Appendix~\ref{ap:mem}).
-
-\paragraph{RQ1 and RQ2: the team never won significantly more.} In all four settings run on matched
-seeds the paired MA$-$SA interval includes zero: $+4$ with forecasts at 3B, $+8$ at 32B, $-9$ once
-fine-tuned, $-8$ with the tool. The test was as favourable to the team as we could make it ---
-every agent sees the forecasts, every agent is trained, and we first repaired a coordinator that
-had learned a shortcut (Appendix~\ref{ap:dec}) --- yet the fine-tuned team only matched the
-fine-tuned single agent on held-out decisions (84\% vs.\ 83\% agreement with Stat), at
-$3.7\times$ the calls and $6.7\times$ the time.
-
-\paragraph{RQ3: why the tool needs the bigger model.} Given identical test results, the 3B single
-agent plays the best-tested shot in 56\% of decisions and the 32B agent in 93\% --- which is why
-the tool is worth $+13$\ci{-5}{+32} at 3B and $+28$\ci{+18}{+39} at 32B. Fine-tuning reaches the
-same place by another route: the prompted 3B model picks Stat's best shot in 26\% of held-out
-positions and the fine-tuned one in 83\%, cutting EV regret from 0.277 to 0.011. The team tests
-fewer distinct shots (4.2 vs.\ 5.5) because its nominations overlap, so specialisation actively
-narrows the search.
-
-\paragraph{Error analysis.} Valuing every choice exactly as Stat values it, the prompted model
-usually picks the \emph{right pot but the wrong stroke}: speed and spin account for 48--65\% of the
-value it loses. It quotes the forecast numbers accurately and then weighs them badly, preferring
-soft speeds (49--54\% of pots vs.\ Stat's 44\%) and safeties (21--24\% vs.\ 17\%), and is weakest
-on the 8-ball, where games are decided. Fouls do not separate the systems, and a list-position bias
-survived per-decision shuffling (Appendix~\ref{ap:err}). Finally, the LLM adds little over a
-formula: the no-LLM test bot wins 60.0\%\ci{51}{68} against the tool-using agent's 62.5\%
-($+2.5$\ci{-9}{+14}), so the claim we can defend is about \emph{when an LLM can use simulation
-output}, not that one is needed to play pool.
-
-\section{Discussion and Limitations}
-
-Across five interventions the ranking is consistent: what the agent is \emph{told}, and whether it
-has been taught to use it, dominates how it is \emph{organised}. Extra compute spent on a larger
-model, a short fine-tune, or more simulator calls each beat spending it on more agents --- a
-3-GPU-hour LoRA on a 3B model matched a prompted 32B by a wide margin.
-
-Five limitations bound these claims. (i) 120 games per system gives roughly $\pm9$ points, so the
-team effect is \emph{not} shown to be zero, only not detectable. (ii) Headline runs use zero
-execution noise; LoRA and the tool were not tested with noise. (iii) At zero noise an exact shot
-test reveals the true outcome while Stat sees three noisy simulations, so the tool is a real
-information advantage --- hence the no-LLM test bot beside it. (iv) Fine-tuning copies Stat and
-cannot beat it; 54\% means \emph{level with} Stat. (v) One model family, one game, one training
-run per adapter, and simulated rather than human stroke noise.
-
-\paragraph{Conclusion.} On a task with an unambiguous outcome and a strictly enforced fairness
-contract, a four-agent team never beat a single LLM agent given the same tools, at $3.7\times$ the
-cost; better information, and training the model to use it, did.
-
-{\scriptsize\linespread{0.92}\selectfont
-\begin{thebibliography}{99}
-\setlength{\itemsep}{-1.5pt}\setlength{\parsep}{0pt}\setlength{\labelsep}{3pt}%
-\setlength{\leftmargin}{11pt}\setlength{\itemindent}{0pt}
-\bibitem{archibald} C.~Archibald, A.~Altman, and Y.~Shoham. Computational pool: A new challenge for game theory pragmatics. \emph{AI Magazine}, 31(4), 2010.
-\bibitem{debate} Y.~Du et al. Improving factuality and reasoning in language models through multiagent debate. \emph{ICML}, 2024.
-\bibitem{lora} E.~J. Hu et al. LoRA: Low-rank adaptation of large language models. \emph{ICLR}, 2022.
-\bibitem{pooltool} E.~Kiefl. Pooltool: A Python package for realistic billiards simulation. \emph{JOSS}, 2024.
-\bibitem{lostmiddle} N.~F. Liu et al. Lost in the middle: How language models use long contexts. \emph{TACL}, 2024.
-\bibitem{cuetip} S.~Memery et al. CueTip: An interactive and explainable physics-aware pool assistant. \emph{arXiv:2501.18291}, 2025.
-\bibitem{poolbench} P.~Patra and D.~Kumar. PoolBench. \emph{ICML Workshop on New Frontiers in Game-Theoretic Learning}, 2026.
-\bibitem{toolformer} T.~Schick et al. Toolformer: Language models can teach themselves to use tools. \emph{NeurIPS}, 2023.
-\bibitem{mad} A.~P. Smit et al. Should we be going MAD? A look at multi-agent debate strategies for LLMs. \emph{ICML}, 2024.
-\bibitem{qwen} Qwen Team. Qwen2.5 technical report. \emph{arXiv:2412.15115}, 2024.
-\bibitem{react} S.~Yao et al. ReAct: Synergizing reasoning and acting in language models. \emph{ICLR}, 2023.
-\end{thebibliography}}
-
-% =============================================================================
-\appendixpart
-% =============================================================================
-\begin{center}{\large\textbf{Appendix}}\end{center}
-\vspace{0.3em}
-
-\section{Extended Related Work}\label{ap:rw}
-
-\paragraph{Pool as a decision benchmark.} Archibald et al.~\cite{archibald} argue that pool is
-attractive precisely because the action space is continuous, the physics is known, and execution
-is noisy, so a good decision can still lose. Their agents search over aim, speed and spin with a
-hand-built value function. That assumption --- that the agent can \emph{choose} real numbers ---
-is exactly what fails for LLMs, and it is why our candidate generator exists: it converts a
-continuous control problem into a 15-way choice an LLM can express. The cost is a ceiling: if the
-best shot is not on the menu, no system can play it. We bound this by keeping every legal ball
-represented and by reporting EV regret relative to the best shot \emph{on the menu}, not to an
-unconstrained optimum.
-
-\paragraph{What PoolBench and CueTip assume.} PoolBench~\cite{poolbench} evaluates an LLM as a
-controller and finds near-zero potting. The natural reading is that LLMs cannot play pool; the
-more useful reading, which we adopt, is that the \emph{interface} was wrong.
-CueTip~\cite{cuetip} assumes the opposite extreme: a neural policy decides and the LLM explains.
-Its reported 26--32\% for LLM-chosen play is close to our prompted agents' 25--34\%, which is a
-useful external check on our baseline. Neither work varies the information given to the model,
-which is the axis our results say matters most.
-
-\paragraph{Is the multi-agent null result expected?} Smit et al.~\cite{mad} show that debate-style
-multi-agent gains often vanish against a well-tuned single agent at matched compute, and argue
-that many reported gains are confounded by extra compute or asymmetric prompting. Our design
-removes both confounds by construction (identical knowledge, identical menus, identical random
-streams) and finds the same thing on a task with a ground-truth outcome. The difference is that
-our specialists are \emph{role}-specialised rather than debating, so our result extends the
-critique from debate to role decomposition. The one mechanism we identified is specific and
-measurable: under a tool budget, overlapping nominations make the team test fewer distinct shots
-than a single agent (4.2 vs.\ 5.5).
-
-\paragraph{Tool use, adaptation and memory.} ReAct~\cite{react} and Toolformer~\cite{toolformer}
-treat the hard part as deciding \emph{when} to call a tool. Here the tool is called on a fixed
-schedule, which isolates a different failure: a 3B model reads correct simulator output and then
-ignores it in 44\% of decisions. LoRA~\cite{lora} repairs this for about \$20 of compute, a
-better return than a 10$\times$ larger model --- a practical point about where to spend an
-adaptation budget. Our memory result is a concrete instance of the ``lost in the middle''
-effect~\cite{lostmiddle}: a growing raw game log (about 2{,}800 prompt tokens) pushed a 3B
-model's late-game choices below random selection from the same menu, even though the lessons it
-extracted were accurate.
-
-\section{Full Results}\label{ap:full}
-
-\begin{table}[h]
-\centering\small
-\caption{Win rate against Stat, zero execution noise, 95\% Wilson intervals. 120 games per system
-on seeds 9000--9059 in both seat orders; $^\ast$ = 60 games on seeds 9000--9029. Recomputed by
-\texttt{experiments/make\_report\_figures.py}.}
+\begin{table*}[t]
+\caption{Main results: 120 games per system against the simulation player, simulator numbers in the prompt. $\Delta$ is team minus single agent, paired by game setup (bootstrap 95\% CI, sign test). Pot success, fouls and calls are per decision or per game for single agent / team.}
 \label{tab:main}
-\begin{tabular}{@{}lcc@{}}
+\centering
+\small
+\begin{tabular}{lcccccc}
 \toprule
-System & Single agent (SA) & Team (MA)\\
+Setting & Single agent & Team & $\Delta$ team $-$ single (pts) & Pot success & Fouls / game & LLM calls / decision \\
 \midrule
-3B, no forecasts            & 25.0\%\,[18,\,33] & 25.0\%\,[16,\,37]$^\ast$\\
-3B + forecasts              & 34.2\%\,[26,\,43] & 38.3\%\,[30,\,47]\\
-32B + forecasts             & 34.2\%\,[26,\,43] & 41.7\%\,[33,\,51]\\
-3B + forecasts + LoRA       & \textbf{54.2\%\,[45,\,63]} & 45.0\%\,[36,\,54]\\
-3B + shot-test tool         & 48.3\%\,[36,\,61]$^\ast$ & 45.0\%\,[33,\,58]$^\ast$\\
-32B + shot-test tool        & \textbf{62.5\%\,[54,\,71]} & 54.2\%\,[45,\,63]\\
+3B, prompted & 34.2 [26.3, 43.0] & 38.3 [30.1, 47.3] & $+4.2$ [$-7.5$, $+15.0$], $p{=}0.38$ & 92 / 92\% & 0.44 / 0.40 & 1.0 / 3.7 \\
+32B, prompted & 34.2 [26.3, 43.0] & 41.7 [33.2, 50.6] & $+7.5$ [$-5.0$, $+20.0$], $p{=}0.53$ & 95 / 96\% & 0.33 / 0.33 & 1.0 / 3.5 \\
+3B, fine-tuned (LoRA) & \textbf{54.2} [45.3, 62.8] & 45.0 [36.4, 53.9] & $-9.2$ [$-19.2$, $+0.8$], $p{=}0.15$ & 95 / 94\% & 0.41 / 0.44 & 1.0 / 3.7 \\
+32B + shot-test tool & \textbf{62.5} [53.6, 70.6] & 54.2 [45.3, 62.8] & $-8.3$ [$-18.3$, $+1.7$], $p{=}0.12$ & 99.6 / 99.7\% & 0.28 / 0.25 & 2.0 / 4.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Figure~\ref{fig:main} and Table~\ref{tab:main} summarize the three experiments. Read across, the four settings show what helps; read within each pair, they answer RQ1.
+
+\subsection{Experiment 1: prompting only}
+With the simulator's numbers in the prompt, the 3B single agent wins 34.2\% against \SP and the team 38.3\% ($+4.2$\pp, $p{=}0.38$). At 32B the single agent is unchanged at 34.2\%: a ten-fold larger model alone adds nothing (paired difference $0.0$, $p{=}1.0$). The 32B team reaches 41.7\% ($+7.5$\pp, $p{=}0.53$). A mid-size check with the numbers hidden from both systems shows the same pattern at 14B (31.7\% vs.\ 35.0\%, $+3.3$\pp, 60 games each). The team is not free. Per decision it needs 3.5--3.7 calls instead of 1, about 9.3--10k input tokens instead of 2.7k, and 6--8$\times$ the wall-clock time. All prompted systems lose clearly to \SP.
+
+\subsection{Why the prompted agents lose}
+\label{sec:errors}
+\textbf{The right ball, the wrong stroke.} On the 398 held-out positions, the prompted 3B single agent picks \SP's best shot in 25.9\% of cases and the team in 25.4\%. Figure~\ref{fig:analysis}b decomposes the EV they give up in games. The largest share, 48--65\%, comes from choosing \SP's ball and pocket with a different speed or spin. This happens in 39\% (single) and 45\% (team) of all decisions. Compared with \SP's stroke for the same pot, these strokes pot less often (75\% vs.\ 86\%), leave a harder next shot (ease 0.38 vs.\ 0.54) and sometimes risk a scratch (2.8\% vs.\ 0\%). The prompted single agents prefer soft speeds (49--54\% of pots vs.\ 44\% for \SP), and all prompted systems play more safeties (21--24\% vs.\ 17\%). Choosing the ball is geometry; choosing the stroke requires a feel for where the cue ball goes, which is exactly what the forecasts supply.
+
+\textbf{They read the numbers but weigh them badly.} When the single agent quotes a pot percentage in its rationale, the number is the chosen shot's true forecast 93\% of the time, and its rationales mention position (84\%), scratch risk (69\%) and the opponent (87\%). The failure is the trade-off. In a typical logged case the agent picks a stun shot with ``a 67\% pot success rate and no scratch risk'' when the same pot with follow had 100\% and an equally easy next shot, losing 0.66 EV.
+
+\textbf{The team loses the best shot in aggregation.} The prompted specialists put \SP's best shot among their nominations in 74\% of decisions, but the team played it in only 29\%: in 45\% of decisions the best shot was on the table and the coordinator passed it over. Division of labour works at the nomination stage and breaks at the combination stage.
+
+\textbf{List-order bias.} Although menus are shuffled and the prompt states that order is meaningless, prompted systems pick the second-listed shot 25--35\% of the time, about twice chance (11--12\%), consistent with known option-order sensitivity~\cite{zheng2024selectors}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/analysis.pdf}
+\caption{(a) Agreement with the simulation player's best shot on 398 held-out positions. Fine-tuning helps only when the simulator's numbers are in the prompt. (b) EV lost per decision in games, split by the kind of deviation from the expert's choice (``right pot, wrong stroke'': the expert's ball and pocket with a different speed or spin). Most of the loss is the right pot played with the wrong stroke; fine-tuning removes almost all of it.}
+\label{fig:analysis}
+\end{figure*}
+
+\subsection{Experiment 2: fine-tuning}
+\textbf{Recipe.} Equation~\ref{eq:ev} splits exactly into an offense term ($p_{\mathrm{pot}}$), a position term ($0.5\,p_{\mathrm{pot}}\,e_{\mathrm{next}}$) and a risk term (the three penalties). Each role gets its own label. The single agent learns \SP's argmax. Offense learns its top three shots by pot chance, position its top three by $p_{\mathrm{pot}}\,e_{\mathrm{next}}$, and risk its three lowest-risk shots. The coordinator is trained in a second stage on the nominations that the \emph{trained} specialists actually produce on the training positions (2,950 examples where they disagree), with the best-EV nominated shot as its label. An earlier variant trained the coordinator on perfect nominations; it learned to follow the position specialist and reached only 9\% agreement with real teammates. Each adapter is LoRA~\cite{hu2022lora} of rank 16 on all linear layers of the 3B model, trained for one epoch on 4,000 positions from \SP's games with learning rate $10^{-4}$, effective batch 16, answer-only loss and context up to 4,608 tokens. Adapters are merged, quantized like the base model and served through the same stack. A check confirmed that our conversion of the untouched base model matches it (25.6\% vs.\ 25.9\% agreement, McNemar $p{=}1.0$). Training took 14.4 GPU-hours on one L4 for all five adapters.
+
+\begin{table}[t]
+\caption{Fine-tuning, 3B model. Decisions on 398 held-out positions; wins over 120 games against the simulation player.}
+\label{tab:ft}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+System & Picks best & EV regret & Wins vs.\ \SP \\
 \midrule
-\multicolumn{3}{@{}l}{\textit{No-LLM reference players}}\\
-Rule (geometry + hints)     & \multicolumn{2}{c}{30.8\%\,[23,\,40]}\\
-Test bot (tests 6 shots)    & \multicolumn{2}{c}{60.0\%\,[51,\,68]}\\
-Stat (self-play)            & \multicolumn{2}{c}{50\% by definition}\\
+\SA, numbers hidden, prompted & 18.1\% & 0.446 & 25.0\% \\
+\SA, numbers hidden, fine-tuned & 19.8\% & 0.398 & 32.5\% \\
+\SA, numbers shown, prompted & 25.9\% & 0.277 & 34.2\% \\
+\SA, numbers shown, fine-tuned & \textbf{83.2\%} & \textbf{0.011} & \textbf{54.2\%} \\
+\MA, numbers shown, prompted & 25.4\% & 0.176 & 38.3\% \\
+\MA, numbers shown, fine-tuned & \textbf{84.4\%} & \textbf{0.009} & 45.0\% \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\textbf{Results.} Table~\ref{tab:ft} and Figure~\ref{fig:analysis}a show a large, clean effect. The fine-tuned single agent picks \SP's best shot in 83.2\% of held-out positions, up from 25.9\% ($+57.3$\pp, McNemar $p<10^{-4}$), and its EV regret falls 25-fold to 0.011, so its remaining deviations are near-ties. In games it rises from 34.2\% to 54.2\% ($+20.0$\pp\ [$+8.3$, $+31.7$], $p{=}0.017$), level with the expert it learned from. The specialists learned their roles: their first picks match their labels in 100\% (offense), 88\% (position) and 94\% (risk) of held-out positions, up from 43\%, 29\% and 42\%. \SP's best shot is now always among the nominations (100\%, up from 74\%), and the coordinator selects it in 84\% of positions. The stroke-level failure disappears: the fine-tuned agent's mix of speeds and safeties matches \SP's, and lost value per decision falls from 0.238 to 0.011 (Fig.~\ref{fig:analysis}b). Fine-tuning also made decisions cheaper, with shorter answers (64 vs.\ 107 output tokens) and faster decisions (1.4 vs.\ 2.1\,s for \SA).
+
+\textbf{Information is necessary; training unlocks it.} The same recipe with the numbers hidden barely moves agreement (18.1\% $\rightarrow$ 19.8\%). Without the information that determines the label, the model instead learned a shortcut~\cite{geirhos2020shortcut}: it picked the first-listed shot 54\% of the time. With the numbers shown, the fine-tuned model has no order bias at all (it picks a non-best first or second-listed shot in only 1--2\% of cases).
+
+\textbf{Why the team gains less.} On decisions, the trained team is as good as the trained single agent: 84.4\% vs.\ 83.2\% best-shot agreement ($p{=}0.63$) and EV regret 0.009 vs.\ 0.011. It even gained slightly more agreement than the single agent ($+59.0$ vs.\ $+57.3$\pp). The smaller gain in wins has two sources. First, the prompted team started higher: its EV regret was already significantly lower than the single agent's (0.176 vs.\ 0.277, paired difference $-0.10$ [$-0.15$, $-0.06$]), and training takes both to the same ceiling, a copy of \SP. Second, the 9-point gap in wins is within noise, as the divergence analysis below shows directly. Once every agent is trained on the same teacher, the team reconstructs the same decision from its parts at 3.7$\times$ the calls.
+
+\subsection{Experiment 3: the shot-test tool}
+With the tool, the 32B single agent wins 62.5\% [53.6, 70.6] of its games, the only system whose interval lies above 50\%. That is $+28.3$\pp\ over the same model without the tool ($p<0.001$). The team improves to 54.2\%, 8.3 points behind ($p{=}0.12$). The traces explain both results. The 32B model uses the tests: it plays the best-tested shot in 92.8\% (single) and 90.2\% (team) of decisions, and \SP's top shot is among the tested ones in 96.7\% and 93.0\%. The team tests fewer distinct shots (4.2 vs.\ 5.5 of the six-shot budget) because its specialists nominate overlapping shots, often the same pot at different speeds, so its budget covers less of the menu. Model capability is a prerequisite: at 3B the agent plays the best-tested shot only 56\% of the time, and the tool lifts it to just 48.3\% (60 games).
+
+How good is 62.5\%? A no-LLM program that tests \SP's top six shots and plays the best one wins 60.0\% on the same 120 games, and testing all 15 shots wins 60.8\%. The 32B single agent therefore extracts as much from the tool as a hand-written rule with the same budget, while choosing \emph{which} shots to test itself.
+
+\subsection{Same table, one different decision}
+\label{sec:diverge}
+Because execution is deterministic, two systems on the same setup play identical games until their first different choice. Each split is a controlled experiment: same position, one different decision, then whatever follows. Figure~\ref{fig:divergence} counts, for each pair, the games that only one system won. Fine-tuning turns better single choices into wins: at the split, the fine-tuned agent's choice has higher EV in 91\% of games, and it wins 40 of the 56 games that only one of the two won ($p{=}0.002$). Its games also look like the expert's: 2.9 balls per turn (vs.\ 2.1 prompted), 27\% of its turns end the game with a win (vs.\ 13\%), and when \SP hands over the table it wins on that very turn 33\% of the time, the same rate as \SP in the other direction (32\%). The fine-tuned single agent and team, by contrast, play 35 of 120 games shot for shot identically. Where they split, neither choice is better on average (EV gap $-0.006$), and the split games go 25 to 14 ($p{=}0.11$), which is what chance looks like in a chaotic game.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/divergence.pdf}
+\caption{Paired games after the first different decision. Bars count games won by only one system of each pair; $p$ from a sign test. Fine-tuning converts better choices into wins; team versus single agent does not separate.}
+\label{fig:divergence}
+\end{figure}
+
+\subsection{Robustness of the team result}
+\label{sec:robust}
+The null result for RQ1 holds wherever we looked. Across 13 paired team-versus-single comparisons in games, we covered 3B, 14B and 32B models, three information regimes (numbers hidden, simulation-free physics hints with a rule-based opponent, numbers shown), two execution-noise levels, fine-tuned agents and tool use. None of them is significant (smallest $p{=}0.12$), and the sign of the difference flips with the setting. At low execution noise (aim $\sigma{=}0.25^\circ$) with the numbers shown, both 3B systems approach parity (single 48.3\%, team 53.3\%, $p{=}0.39$). In an earlier decision-level benchmark with a 7B model on 180 positions, the team was no better than the single agent (regret difference $+0.013$, $p{=}0.80$) or than a single agent voting over four samples at matched calls ($p{=}0.86$). Fouls do not separate the systems either: all of them, \SP included, foul at similar rates, and about half of all fouls occur on shots the forecast rated as safe.
+
+%======================================================================
+\section{Discussion}
+
+\textbf{Information beats organization.} Across every setting, what the agent knew and whether it could use that knowledge determined performance. Training on the simulator's numbers and testing shots moved win rates by 20--28 points; a ten-fold larger model alone moved them by zero, and adding agents by at most 9 in either direction. For practitioners the order of investment is clear: give one agent better information and the means to use it, measure it against a single agent at matched budget~\cite{smit2024mad,kapoor2024agents}, and only then consider more agents.
+
+\textbf{Why the team did not add value.} The specialists read the same menu, run on the same base model and make correlated errors, so their combination adds little independent signal. Aggregation is a bottleneck of its own: untrained, the coordinator discarded the best nomination 45\% of the time. Trained, the team decomposes and recombines a known objective into the same choice the single agent learns directly. With a tool, overlapping nominations spend the shared test budget on near-duplicates. A team should help when its members hold \emph{different} information, tools or objectives, not different instructions over the same information. CueMind makes that hypothesis directly testable.
+
+\textbf{What the LLM contributes.} The tool result shows that a capable LLM, given a reliable test, chooses what to test and reliably acts on the results, matching a hand-coded tester. Fine-tuning shows that a 3B model can absorb an expert's trade-off between pot chance, position and risk from 4,000 examples. Both are capabilities that transfer to settings where no hand-written rule exists, which is the reason to study them in a domain where every choice can be scored.
+
+\textbf{Scope.} Our games are simulated eight-ball on one table with direct shots and a discrete stroke set. The main runs use deterministic execution to isolate decisions, and all models come from one family. Each system plays 120 games, so team effects smaller than about $\pm$10 points cannot be excluded, whereas the fine-tuning and tool effects are well outside that range.
+
+%======================================================================
+\section{Conclusion and Future Work}
+CueMind turns a general question about agent design into a measurable one. With matched information, a four-agent team of LLM specialists never won significantly more games than a single agent, at 3.5--3.7$\times$ the calls. The decisive factors were information and the ability to use it: role-decomposed LoRA fine-tuning brought a 3B single agent level with a simulation-based expert, and a shot-test tool let a 32B single agent beat it, at 62.5\% of games. Next we will (i) run the tool and fine-tuned agents under execution noise, (ii) fine-tune on a stronger teacher such as the tool-equipped tester, (iii) extend the menu with bank and kick shots and continuous stroke control, and (iv) build teams whose members hold genuinely different information or tools.
+
+\section*{Author Contributions and Code}
+All three authors contributed equally to the design, implementation, experiments, analysis, demo and writing. Code, prompts, configurations, game logs and analysis scripts: \href{https://github.com/SajalGoyla/cue-mind-multi-agent-2d-pool}{\texttt{github.com/SajalGoyla/\allowbreak cue-mind-multi-agent-2d-pool}}.
+
+\section*{TA Feedback and Changes from the Proposal}
+The TA discussion raised no specific technical issues; the feedback was to try several strategies and to carry the work out as planned. We folded it into our final proposal and acted on it in two ways. Beyond the team-versus-single comparison, we tested five techniques against the same opponent: simulator numbers hidden or shown, game memory, model size, LoRA fine-tuning and the shot-test tool. And every experiment had a written plan with predictions before its games were played. Relative to the proposal, the research questions were refined to the two techniques that changed outcomes (RQ2, RQ3), while cost and execution noise are still reported (Experiment~1, \S\ref{sec:robust}); open-weight Qwen2.5 models replaced the optional API-model check because of API quota limits; the safety specialist became a risk specialist; and the optional critic agent and bank and kick shots were left out.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\appendix
+
+\section{Every team-versus-single comparison}
+\label{app:all}
+Table~\ref{tab:all} lists all 13 paired game comparisons between the team and the single agent. Within a row, both systems play the same setups from both seats against the same opponent. ``Hidden'': the LLMs see geometry only. ``Hints'': nobody sees forecasts; every line carries simulation-free physics hints, and the opponent is a fixed rule over the same hints. ``Shown'': the forecast numbers are in every line. Low noise applies the forecast noise model (aim $\sigma{=}0.25^\circ$, speed 3\%, tip $0.01R$) to every executed stroke.
 
 \begin{table}[h]
-\centering\small
-\caption{Paired effects in win-rate points, 95\% bootstrap interval over seeds (10{,}000
-resamples). Bold = interval excludes zero.}
-\label{tab:effects}
-\begin{tabular}{@{}lcc@{}}
+\caption{Team minus single agent in every paired game comparison. Win rates in \%; $\Delta$ in points with a paired bootstrap 95\% CI; $p$ from a sign test.}
+\label{tab:all}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrccl}
 \toprule
-Technique & Effect on SA & Effect on MA\\
+Model, information, noise & Games & \SA & Team & $\Delta$ [95\% CI], $p$ \\
 \midrule
-Forecasts in the prompt (3B) & $+9$\,[$-2$,\,$+20$] & not on matched seeds\\
-Bigger model (3B\,$\to$\,32B) & $0$\,[$-13$,\,$+13$] & $+3$\,[$-8$,\,$+15$]\\
-LoRA fine-tuning (3B) & \textbf{$+20$\,[$+8$,\,$+32$]} & $+7$\,[$-7$,\,$+20$]\\
-Shot-test tool (3B) & $+13$\,[$-5$,\,$+32$] & $+3$\,[$-12$,\,$+18$]\\
-Shot-test tool (32B) & \textbf{$+28$\,[$+18$,\,$+39$]} & $+13$\,[$0$,\,$+24$]\\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Team minus single agent (RQ1)}}\\
-3B + forecasts & \multicolumn{2}{c}{$+4$\,[$-7$,\,$+15$]}\\
-32B + forecasts & \multicolumn{2}{c}{$+8$\,[$-5$,\,$+20$]}\\
-3B + forecasts + LoRA & \multicolumn{2}{c}{$-9$\,[$-20$,\,$+2$]}\\
-32B + shot-test tool & \multicolumn{2}{c}{$-8$\,[$-19$,\,$+2$]}\\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Head-to-head}}\\
-32B SA-test $-$ test bot & \multicolumn{2}{c}{$+2.5$\,[$-9$,\,$+14$]}\\
-32B SA-test $-$ 3B LoRA SA & \multicolumn{2}{c}{$+8$\,[$-3$,\,$+20$]}\\
-3B LoRA SA $-$ Rule & \multicolumn{2}{c}{\textbf{$+23$\,[$+13$,\,$+33$]}}\\
-32B SA-test $-$ Rule & \multicolumn{2}{c}{\textbf{$+32$\,[$+21$,\,$+42$]}}\\
+3B, hidden, none & 60 & 21.7 & 25.0 & $+3.3$ [$-8.3$, $+15.0$], 0.77 \\
+3B, hidden, low & 60 & 36.7 & 33.3 & $-3.3$ [$-18.3$, $+11.7$], 1.00 \\
+14B, hidden, none & 60 & 31.7 & 35.0 & $+3.3$ [$-11.7$, $+16.7$], 0.61 \\
+3B, hints, none & 60 & 38.3 & 50.0 & $+11.7$ [$-6.7$, $+30.0$], 0.48 \\
+3B, hints, low & 60 & 45.0 & 45.0 & $0.0$ [$-11.7$, $+13.3$], 1.00 \\
+3B, shown, none & 60 & 36.7 & 33.3 & $-3.3$ [$-18.3$, $+11.7$], 1.00 \\
+3B, shown, low & 60 & 48.3 & 53.3 & $+5.0$ [$-10.0$, $+20.0$], 0.39 \\
+32B, hints, none & 120 & 42.5 & 47.5 & $+5.0$ [$-8.3$, $+18.3$], 0.53 \\
+32B, shown, none & 120 & 34.2 & 41.7 & $+7.5$ [$-5.0$, $+20.0$], 0.53 \\
+3B, shown, none (rerun) & 120 & 34.2 & 38.3 & $+4.2$ [$-7.5$, $+15.0$], 0.38 \\
+3B fine-tuned, shown, none & 120 & 54.2 & 45.0 & $-9.2$ [$-19.2$, $+0.8$], 0.15 \\
+3B + tool, shown, none & 60 & 48.3 & 45.0 & $-3.3$ [$-23.3$, $+16.7$], 0.83 \\
+32B + tool, shown, none & 120 & 62.5 & 54.2 & $-8.3$ [$-18.3$, $+1.7$], 0.12 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Execution noise (RQ3).} An earlier round compared SA and MA at two noise levels under
-three information regimes (600 games). No paired MA$-$SA interval excluded zero in any of the six
-comparisons. Equal information closed most of the gap to Stat: with forecasts for everyone, SA
-and MA reached 48--53\% at low noise against 22--25\% without forecasts. Both LLM systems do
-\emph{better} at low noise than at zero noise, because stroke errors hurt the stronger,
-simulation-guided opponent more than they hurt the weaker chooser. That is why the headline runs
-use zero noise, where decisions rather than luck decide games --- it is the harder test for our
-systems, not the easier one.
-
-\section{Decision-Level Benchmark}\label{ap:dec}
-
-Win rates are noisy, so decisions were also scored on 398 positions from seeds 20270--20299,
-never used in training. EV regret is the value of Stat's best shot minus the value of the shot
-chosen; a random pick loses about 0.58.
-
-\begin{table}[h]
-\centering\small
-\caption{Decision quality on 398 held-out positions; calls and seconds per decision measured in
-the games.}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-System & Picks Stat's best & EV regret & Calls & Sec.\\
-\midrule
-Geometric rule (no LLM) & 16.6\% & 0.411 & 0 & --\\
-Rule on printed numbers & 98.0\% & 0.000 & 0 & --\\
-SA, numbers hidden, prompted & 18.1\% & 0.446 & 1.02 & 1.8\\
-SA, numbers hidden, tuned & 19.8\% & 0.398 & 1.00 & 1.0\\
-SA, numbers shown, prompted & 25.9\% & 0.277 & 1.01 & 2.1\\
-\textbf{SA, numbers shown, tuned} & \textbf{83.2\%} & \textbf{0.011} & 1.00 & 1.4\\
-MA, numbers shown, prompted & 25.4\% & 0.176 & 3.66 & 16.4\\
-MA, numbers shown, tuned & 84.4\% & 0.009 & 3.71 & 9.4\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent Paired tests on the same positions (McNemar for agreement, paired bootstrap for
-regret): fine-tuning with the numbers shown is worth $+57.3$ points of agreement ($p<0.0001$) and
-$-0.266$ regret\ci{-0.313}{-0.222}; with the numbers \emph{hidden} the same training gives only
-$+1.8$ points ($p=0.49$). The interaction --- the fine-tuning gain with the numbers shown minus
-the gain with them hidden --- is $+0.250$ wins per seed\ci{-0.033}{+0.533}. The prompted team's
-advantage over the prompted single agent is real but small and does not reach games: regret 0.176
-vs.\ 0.277, yet $+0.08$ wins per seed ($p=0.38$). That row is the strongest evidence we have
-\emph{for} the multi-agent pattern, and it still does not convert into wins.
-
-\paragraph{The coordinator fix.} In an earlier run the coordinator was trained on \emph{perfect}
-nominations and learned a shortcut (``follow the position specialist'') that failed with real
-teammates: 9\% agreement with Stat. Retraining it on the trained specialists' \emph{actual}
-nominations raised it to 84\%. After fine-tuning, each specialist's first pick matches its own
-role in 100\% (offense), 88\% (position) and 94\% (safety) of held-out positions, against 43\%,
-29\% and 42\% when prompted, and Stat's best shot was always among the nominations (prompted:
-74\%). The team was therefore repaired before being judged: its null result is not an artefact of
-a broken coordinator.
-
-\section{Game Memory: a Negative Result}\label{ap:mem}
-
-Qwen~2.5 3B, no forecasts in the prompt, 40 games per system on practice seeds 30000--30019, zero
-noise. Memory was supplied either as the raw running game log (SA, MA) or through a fifth
-``analyst'' agent that summarises it (MA). The decision rule --- written before the pilot --- was
-that memory would advance to a main run only if it reduced EV regret.
-
-\begin{table}[h]
-\centering\small
-\caption{Game memory: decision quality. ``Late'' = the shooter's 6th own decision onward.}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-System & Regret & Late & Stat's best & Scratch & Calls\\
-\midrule
-SA, no memory & 0.381 & 0.455 & 15\% & 5.6\% & 1.01\\
-SA, memory & 0.470 & 0.754 & 11\% & 2.4\% & 1.11\\
-MA, no memory & 0.390 & 0.475 & 16\% & 7.5\% & 3.87\\
-MA, analyst & 0.406 & 0.585 & 15\% & 4.3\% & 4.74\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent Memory hurt the single agent significantly (regret $+0.089$\ci{+0.006}{+0.172};
-late-game $+0.299$\ci{+0.121}{+0.502}) and did nothing for the team
-($+0.016$\ci{-0.082}{+0.111}). The behavioural change was in a sensible direction --- scratches
-fell in both systems and the team's pot success rose from 85\% to 92\% --- and the analyst's
-briefings read well (``you have missed with harder geometry and firm speed shots, so aim for easy
-geometry with softer speed''). But choices became safer and lower-value, and late in the game the
-single agent with memory chose \emph{worse than a random pick from the same menu} ($1.08\times$ a
-random pick's regret, against $0.73\times$ without memory), so the drop is not explained by
-reaching harder positions. For a 3B model the bottleneck is judging each shot, not remembering
-the game: more context does not substitute for missing information about shots, and a long raw
-log actively hurts.
-
-\section{Model Size}\label{ap:size}
-
-A 14B check (same prompts, menu, seeds and reference player; 60 games per system) gave SA
-21.7\%\,$\to$\,31.7\% and MA 25.0\%\,$\to$\,35.0\% relative to 3B --- about $+10$ points each,
-with both paired intervals including zero ($+0.20$ wins per seed, $p=0.14$ and $0.36$). The team
-effect was identical at both sizes ($+0.067$ wins per seed), so the objection ``3B is too weak to
-use the specialist roles'' is not supported. One 14B single-agent call (31.7\%) beat the
-four-call 3B team (25.0\%). At 32B with forecasts the single agent did not improve over 3B at
-all, which is why we conclude that size alone is not the missing ingredient.
-
-\section{Method Details}\label{ap:method}
-
-\paragraph{Noise model.} Execution noise perturbs four stroke parameters independently: aim
-$\phi$, speed $V_0$ (relative), and the two tip offsets. Presets are \texttt{low}
-$(0.25^\circ, 3\%, 0.01R)$, \texttt{medium} $(0.5^\circ, 5\%, 0.02R)$ and \texttt{high}
-$(1.0^\circ, 10\%, 0.04R)$. Menu forecasts use \texttt{low}; headline games use zero noise. All
-random streams derive from SHA-256 of (seed, shot index, purpose), so two systems that choose the
-same shot at the same point of a paired game receive the same stroke error.
-
-\paragraph{Rules.} Legal break or foul; the table stays open until a called pot assigns groups;
-fouls (scratch, no contact, wrong first contact, no cushion after contact) give ball in hand
-anywhere; the turn continues only when the called ball drops in the called pocket; pocketing the
-8 legally wins, and pocketing it early, in the wrong pocket, or with a foul loses; a 150-shot cap
-is a draw. Banks and kicks are not generated.
-
-\paragraph{Prompts.} Positions are described in diamonds (0--4 across, 0--8 along) and named
-zones rather than metres, because LLMs reason poorly over raw coordinates. Each candidate is one
-line --- ball, pocket, speed, spin, cut angle, a difficulty word, and in the forecast conditions
-the simulator statistics. Outputs are constrained by JSON schemas; an invalid identifier triggers
-one corrective retry and then a shared fallback rule (highest pot probability). Fallback rates
-were at most 0.5\%.
-
-\paragraph{Fine-tuning.} LoRA rank 16 on all linear layers, 1 epoch, learning rate $10^{-4}$,
-effective batch 16, answer-only loss, maximum length 4{,}608 tokens; 4{,}000 training positions
-per adapter drawn from Stat's games, with the 398 test positions excluded. Adapters are merged,
-converted to GGUF and quantised Q4\_K\_M like the base model, then served through Ollama with the
-base template. Our conversion of the \emph{untouched} base model agrees with the base model
-(25.6\% vs.\ 25.9\%, McNemar $p=1.0$), so the pipeline introduces no shift of its own.
-Fine-tuning also made the model cheaper to run: 64 output tokens per answer against 107, and
-1.4\,s per decision against 2.1\,s. A mild distribution shift remains: training positions come
-from Stat's games, while in play the tuned model reaches its own positions.
-
-\paragraph{Shot-test tool.} Each test plays one stroke on a copy of the table and scores it
-exactly as the strongest no-LLM player does, including a one-ply lookahead. The agents see one
-line per tested shot in words: potted or not, foul, who shoots next, where the cue ball stops,
-and a test value. The budget is six tests per decision for both SA-test and MA-test.
-
-\section{Cost and Compute}\label{ap:cost}
-
-\begin{table}[h]
-\centering\small
-\caption{Per-decision cost and play, over all games of each system against Stat.}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-System & Calls & In-tok. & Pot & Fouls & Scratch\\
-       &       &         & succ. & /game & /dec.\\
-\midrule
-Rule (no LLM) & 0 & 0 & 0.865 & 0.50 & 6.3\%\\
-3B SA, prompted & 1.01 & 2{,}695 & 0.916 & 0.46 & 4.6\%\\
-3B SA, fine-tuned & 1.00 & 2{,}698 & 0.947 & 0.43 & 3.4\%\\
-32B SA-test & 2.00 & 6{,}450 & 0.996 & 0.29 & 0.1\%\\
-32B MA-test & 4.00 & 12{,}343 & 0.997 & 0.26 & 0.4\%\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent The team costs about $3.7\times$ the calls, $3.4\times$ the input tokens and
-$4$--$7\times$ the wall-clock time of the single agent in every condition. Project compute: the
-3B systems ran locally; 14B $\approx$ \$3; LoRA training plus games $\approx$ \$20 (14.4
-GPU-hours); the 32B round used 37.7\,h of L4 spot time with 14 preemptions, all resumed. In total
-4{,}112 games are logged, of which one did not finish.
-
-\section{Error Analysis}\label{ap:err}
-
-Every logged decision keeps its whole menu with forecasts, so any choice can be valued exactly as
-Stat values it. Decomposing the gap to Stat by the kind of difference:
-
-\begin{table}[h]
-\centering\small
-\caption{Where the lost value comes from, per decision.}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-System & Lost & Same pot, & Other ball & Pot vs.\\
-       & value & other stroke & or pocket & safety\\
-\midrule
-SA hidden, prompted & 0.417 & 0.209 (50\%) & 0.125 (30\%) & 0.083 (20\%)\\
-SA shown, prompted & 0.238 & 0.115 (48\%) & 0.071 (30\%) & 0.052 (22\%)\\
-Team, prompted & 0.177 & 0.116 (65\%) & 0.048 (27\%) & 0.013 (7\%)\\
-SA shown, tuned & 0.011 & 0.007 & 0.001 & 0.002\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent In 39\% of its decisions the prompted single agent picks Stat's ball and pocket but a
-different speed or spin; against Stat's stroke for the same pot, its choice pots less often (75\%
-vs.\ 86\%), leaves a harder next shot (ease 0.38 vs.\ 0.54) and risks a scratch (2.8\% vs.\ 0\%).
-Other observed failure modes:
-
-\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
-\item \textbf{List-position bias.} Prompted agents prefer the \emph{second}-listed shot although
-the menu is shuffled per decision. With the numbers hidden, fine-tuning taught the model a
-different shortcut --- pick the \emph{first}-listed shot --- rather than the task itself.
-\item \textbf{The coordinator is the weak link when prompted.} The best shot is often nominated
-by a specialist and then passed over; fine-tuning the coordinator on real nominations fixes this.
-\item \textbf{Fouls are not discriminative.} Every system fouls at a similar rate and about half
-of all fouls happen on shots the forecast rated safe, so foul avoidance does not explain the
-ranking --- value lost on legal shots does.
-\item \textbf{Where the tuned model wins.} It wins by running balls and finishing: it pots more
-balls per turn and closes games more often. After the first choice that differs between them, it
-won 40 of the 56 games that only one of the two systems won.
+\section{Prompts and output schemas}
+\label{app:prompts}
+Every system prompt is assembled from the same blocks: the eight-ball rules, strategy knowledge, a block explaining the information in the menu lines, and a role. The single agent receives all three strategy blocks; each specialist receives only its own; the coordinator receives all three. The user message holds a position summary and the shuffled menu. Outputs are constrained to three JSON schemas:
+\begin{itemize}\setlength{\itemsep}{0pt}\small
+\item \texttt{SingleDecision\{shot\_id, rationale\}}
+\item \texttt{Shortlist\{picks: [\{shot\_id, reason\}]\}}
+\item \texttt{CoordinatorDecision\{shot\_id, rationale, followed\}}
 \end{itemize}
+\noindent Excerpts (verbatim):
 
-\section{Reproducibility}\label{ap:repro}
+\addvspace{\smallskipamount}\noindent\textbf{Single-agent role.} \emph{``You are the shot selector. Consider offense (potting), position (where the cue ball goes and the next shot) and safety (risk and the opponent's chances) together, then choose exactly one shot id. [\ldots] Start by restating the chosen shot exactly as listed (ball, pocket, speed, spin), then explain the choice, including why this speed and spin.''}
 
-Everything in this report is recomputed from the per-game logs in the repository:
+\addvspace{\smallskipamount}\noindent\textbf{Position knowledge (excerpt).} \emph{``The same pot can leave very different next shots depending on speed and spin. Think about where the cue ball will stop: draw brings it back towards where it started, stun sends it off at a right angle to the object ball's path, follow sends it forward along that path. [\ldots] A slightly harder pot that leaves an easy next shot can be better than an easy pot that leaves nothing, but never trade away a likely pot for a long, thin one.''}
 
-\begin{verbatim}
-pytest -q             # 82 tests, offline (fake LLM)
-python experiments/make_report_figures.py
-python experiments/run_tournament.py \
-  --config experiments/configs/s32_shot_test.yaml
-streamlit run demo/app.py   # demo + game replay
-\end{verbatim}
+\addvspace{\smallskipamount}\noindent\textbf{Risk knowledge (excerpt).} \emph{``The lowest-risk shot is usually an easy pot played softly, not a safety: a pot you make keeps the turn. Put a safety first only when every pot on the list has hard geometry, or when the opponent is on the 8 and your pots are risky.''}
 
-\noindent \texttt{docs/report/numbers.txt} lists every value quoted above together with its
-source, so the report cannot drift from the data. Per-game results are in
-\texttt{results/*/games.jsonl}; full per-shot traces (menus, forecasts, prompts, answers,
-outcomes) are in the \texttt{results/raw\_logs\_*.zip} archives and can be replayed in the demo's
-Replay tab. Each experiment has a plan document written \emph{before} the run with numbered
-predictions (\texttt{docs/PLAN\_*.md}) and a results document that scores those predictions
-against the outcome (\texttt{docs/RESULTS\_*.md}); design choices are recorded as numbered
-decisions in \texttt{docs/decisions.md}, and headline numbers in \texttt{results/headline.md}.
+\addvspace{\smallskipamount}\noindent\textbf{Coordinator role (excerpt).} \emph{``Weigh their nominations against the game situation (balls left on each side, who is closer to the 8, ball in hand) and choose exactly one shot. You must choose one of the nominated shots. A shot nominated by several specialists is usually a good choice, but do not follow any single specialist by default.''}
 
-\section{Response to TA Feedback and Changes from the Proposal}\label{ap:ta}
-
-\paragraph{TA feedback.} \textcolor{red}{\textbf{[TEAM --- fill in before submission: paste the
-October TA discussion items and our response to each. The rubric awards credit for feedback that
-was demonstrably acted on, and \texttt{docs/ta\_feedback.md} is still a blank template.]}}
-
-\paragraph{Changes from the October 26 proposal.} The research questions are unchanged; three
-implementation choices moved.
-\textbf{(i) Rules.} We wrote our own simplified called-shot eight-ball layer over the simulator's
-event log instead of using its built-in ruleset, because our evaluation starts games from
-arbitrary positions and must judge hypothetical shots.
-\textbf{(ii) Model.} The proposal assumed a hosted frontier model; we ran open-weight Qwen~2.5
-(3B/14B/32B) locally and on single-GPU VMs instead. This was a strict improvement for the study:
-it made fine-tuning possible at all, removed per-token cost as a constraint on sample size, and
-made runs exactly reproducible from a seeded local model with a response cache.
-\textbf{(iii) Scope.} Banks and kicks are not generated, so the menu is direct pots and safeties.
-The proposal's planned extensions --- a compute-matched SA-vote control and an MA+critic variant
---- were replaced by the five-technique ladder, which addresses the same underlying question
-(is the team's advantage real, or just extra compute?) with a stronger design, since every rung
-is itself a compute-matched comparison.
-
-\section{Team Contributions}\label{ap:team}
-
-\textcolor{red}{\textbf{[TEAM --- confirm this split before submission.]}} Simulation, rules,
-candidate generation and the evaluation harness; the LLM agent layer, prompts and the LoRA
-training pipeline; experiment orchestration on GCP, analysis, figures and the demo application.
-All three authors contributed to the experimental design, the plan and results documents, and to
-this report.
+\addvspace{\smallskipamount}\noindent\textbf{Forecast block (excerpt).} \emph{``Use these numbers: a high pot percentage with no scratch risk and a good next shot is usually best; choose a safety when no pot is likely.''}
 
 \end{document}
