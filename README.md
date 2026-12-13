@@ -57,6 +57,8 @@ All numbers with intervals: [`results/headline.md`](results/headline.md) and the
 | Extension: caching to keep prompts short over long games | **Partly:** a response cache, and a game-memory pilot that gives agents the whole game so far (it did not help) | `src/cuemind/llm/cache.py`; [`docs/RESULTS_MEMORY_PILOT.md`](docs/RESULTS_MEMORY_PILOT.md) |
 | **Added beyond the proposal** | LoRA fine-tuning per agent role, the shot-test tool, stronger simulation bots (Stat+), 14B and 32B models | [`docs/README.md`](docs/README.md) |
 
+The TA feedback (try several strategies, and follow the plan) and how we addressed it: [`docs/TA_FEEDBACK.md`](docs/TA_FEEDBACK.md).
+
 ## How it works
 
 1. **Code builds a menu** of up to 15 shots: direct pots at 3 speeds and 3 spins, plus safeties. Each is simulated 3 times with small stroke errors.

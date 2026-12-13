@@ -9,6 +9,7 @@ Start with the main [README](../README.md) (setup, demo, results) and the [final
 | [`architecture.md`](architecture.md) | How one shot is decided, module by module; the team graph; rules; reproducibility; what each later experiment added |
 | [`decisions.md`](decisions.md) | Design decisions (D-001 ...) with the reason and the evidence behind each |
 | [`progress_log.md`](progress_log.md) | Dated log of every run, including problems found and fixed |
+| [`TA_FEEDBACK.md`](TA_FEEDBACK.md) | The TA feedback and how we addressed it |
 
 ## Experiments: plan, then result
 
