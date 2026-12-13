@@ -4,7 +4,7 @@
 
 Course project for **COMS E6998-007: Introduction to LLM Based Generative AI Systems** (Columbia University, Fall 2026).
 
-**Team:** Sajal Kumar Goyla · Shambhawi Bhure · Alimurtaza Mustafa Merchant
+**Team:** Sajal Kumar Goyla (sg4607) · Shambhawi Bhure (sb5185) · Alimurtaza Mustafa Merchant (amm2640)
 
 **[Presentation slides](https://docs.google.com/presentation/d/1ZsPOk9LGUBVwg_IoEYlBy368D_vCDwHUepeKuvZl7dY/edit?usp=sharing)** · **[Demo video](https://drive.google.com/file/d/1-2oylbWZyNYXRkm3hqWdlmvXf2GcRDIp/view?usp=sharing)** · **[Final report (PDF)](docs/report/cuemind_report.pdf)**
 
